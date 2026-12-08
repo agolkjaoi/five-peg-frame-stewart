@@ -6,7 +6,7 @@ import HanoiFrameLevels
 The time coordinate counts only moves of the small disks. -/
 namespace Hanoi.IntervalBound
 
-private theorem coordinates (u : Nat) : ∃ v k, tri v+k=u ∧ k ≤ v ∧ v ≤ u := by
+theorem coordinates (u : Nat) : ∃ v k, tri v+k=u ∧ k ≤ v ∧ v ≤ u := by
   induction u with
   | zero => exact ⟨0,0,rfl,Nat.le_refl _,Nat.le_refl _⟩
   | succ u ih =>
@@ -27,7 +27,7 @@ private theorem common_multiple (f : Nat → Nat) (pos : ∀ j, 0 < f j) (n : Na
     · subst j; exact Nat.dvd_mul_left ..
     · exact Nat.dvd_trans (all j (by omega)) (Nat.dvd_mul_right ..)
 
-private theorem common_distances (levels : Nat) :
+theorem common_distances (levels : Nat) :
     ∃ q, 0 < q ∧ ∀ v k, v < levels → k ≤ v → distanceFormula v k ∣ q := by
   induction levels with
   | zero => exact ⟨1,by decide,by omega⟩
@@ -62,10 +62,10 @@ As i increases, this rises by one exactly when D ≤ i+u*s < D+s.
 Every bin has capacity s, including bins truncated at time zero. -/
 private def filled (D s u i : Nat) := min s (i + u*s - D)
 
-private def credit (D s q i v k : Nat) :=
+def credit (D s q i v k : Nat) :=
   filled D s (tri v+k) i * (q / distanceFormula v k)
 
-private def potential (D s q start levels i : Nat) :=
+def potential (D s q start levels i : Nat) :=
   sumFrom (block (credit D s q i) start) 0 levels
 
 private theorem credit_mono {D s q i j : Nat} (le : i ≤ j) (v k : Nat) :
@@ -74,7 +74,7 @@ private theorem credit_mono {D s q i j : Nat} (le : i ≤ j) (v k : Nat) :
   apply Nat.mul_le_mul_right
   unfold filled; omega
 
-private theorem potential_mono {D s q start levels i j : Nat} (le : i ≤ j) :
+theorem potential_mono {D s q start levels i j : Nat} (le : i ≤ j) :
     potential D s q start levels i ≤ potential D s q start levels j := by
   apply sum_mono
   intro v
@@ -101,13 +101,16 @@ private theorem potential_step {D s q start levels i u v k : Nat}
   rw [inc,Nat.succ_mul]
   exact Nat.le_refl _
 
+theorem credit_budget (D s q i v k : Nat) : distanceFormula v k * credit D s q i v k ≤ s*q := by
+  unfold credit
+  rw [Nat.mul_left_comm]
+  exact Nat.mul_le_mul (Nat.min_le_left ..) (Nat.mul_div_le ..)
+
 private theorem potential_cap {D s q start levels v : Nat} (hv : 17 ≤ v) (cut : tri v ≤ start) (i : Nat) :
     2^v * potential D s q start levels i ≤ 9*(s*q) := by
   apply cutoff_tail hv start levels cut
   intro w k _
-  unfold credit
-  rw [Nat.mul_left_comm]
-  exact Nat.mul_le_mul (Nat.min_le_left ..) (Nat.mul_div_le ..)
+  exact credit_budget ..
 
 /-- For even a=2s, the ceiling in the paper picks the unique bin of
 width s containing the current small move. -/
@@ -134,7 +137,7 @@ private theorem time_bin {D s i start y : Nat} (hs : 0 < s) (before : i < D)
 /-- The distance may change on every time step in the block. Multiplying
 the gains by the block length m and cancelling at the end avoids a
 divisibility assumption about m. -/
-private theorem interval_credit {D s q start levels i m y : Nat} (hs : 0 < s)
+theorem interval_credit {D s q start levels i m y : Nat} (hs : 0 < s)
     (inRange : y < levels) (above : i < D) (endBound : i+m+start*s ≤ D)
     (size : D ≤ i+y*s) (exactDiv : ∀ v k, v < levels → k ≤ v → distanceFormula v k ∣ q)
     (cost : ∀ v k, k ≤ v → start ≤ tri v+k → tri v+k ≤ y → distanceFormula v k ≤ m) :
@@ -551,7 +554,7 @@ theorem diskPrefix_succ (r : Nat) (le : r+1 ≤ n) :
     diskPrefix (r+1) le = diskPrefix r (by omega) ++ [⟨r,le⟩] := by
   simp [diskPrefix,List.finRange_succ_last,List.map_map,Function.comp_def]
 
-private theorem diskPrefix_cut (r t : Nat) (le : r ≤ n) :
+theorem diskPrefix_cut (r t : Nat) (le : r ≤ n) :
     ((diskPrefix r le).filter (fun d => decide (d.val < t))).length = min r t := by
   induction r with
   | zero => simp [diskPrefix]

@@ -134,7 +134,7 @@ def logShift (L : Nat) := ((L+2)^24-1).log2+1
 
 def cap (L : Nat) := 49*tri (L-logShift L)/50
 
-private def witness (L : Nat) := 5*L^2/12+L+2
+def witness (L : Nat) := 5*L^2/12+L+2
 
 set_option exponentiation.threshold 320 in
 private theorem shift_bound (L : Nat) (large : 4096 ≤ L) : 40*logShift L ≤ 3*L := by
@@ -242,7 +242,7 @@ private theorem below_charged {n : Nat} (b : Fin n) (ys : List (Move n 5)) :
 strict suffix charge disjoint small moves. Even the manuscript's capped
 index is unreachable, without any assumption on the number of large disks
 or on mark costs. -/
-theorem deficitCut_lt_cap {n : Nat} (L : Nat) (large : 4096 ≤ L) (b : Fin n)
+theorem deficitCut_le_witness {n : Nat} (L : Nat) (large : 4096 ≤ L) (b : Fin n)
     (level : tet L ≤ b.val) (endLevel : b.val < tet (L+1))
     (smaller : ∀ k, k ≤ b.val+1 → TowerLowerBound k 5 (frameFive k))
     (four : ∀ y, 3 ≤ y → EssentialLowerBound y 4 ((frameFour y+7)/4))
@@ -250,7 +250,7 @@ theorem deficitCut_lt_cap {n : Nat} (L : Nat) (large : 4096 ≤ L) (b : Fin n)
     (src : Fin 5) (ms : List (Move n 5)) (legal : LegalPath (fun _ => src) ms)
     (cleared : run (fun _ => src) ms b ≠ src)
     (bottom : ∀ i, ∃ d, b ≤ d ∧ run (fun _ => src) ms d = run (fun _ => src) ms i) :
-    deficitCut L (b.val+1) (movesOf (MarkProblem.diskPrefix (b.val+1) b.isLt) ms) < cap L := by
+    deficitCut L (b.val+1) (movesOf (MarkProblem.diskPrefix (b.val+1) b.isLt) ms) ≤ witness L := by
   let small := MarkProblem.diskPrefix (b.val+1) b.isLt
   have visits : Essential.Visits ms b := by
     apply Classical.byContradiction
@@ -276,7 +276,21 @@ theorem deficitCut_lt_cap {n : Nat} (L : Nat) (large : 4096 ≤ L) (b : Fin n)
   have mul := Nat.mul_le_mul_left (2^L) (show 12*(L^2/12) ≤ L^2 by omega)
   rw [Nat.mul_left_comm (2^L) 12] at mul
   have paid : frameFive (b.val+1-witness L) ≤ movesOf small (xs++(b,dst)::ys) := by omega
-  exact Nat.lt_of_le_of_lt ((deficitCut_spec L _ _).2 _ (Or.inr paid)) (witness_lt_cap L large)
+  exact (deficitCut_spec L _ _).2 _ (Or.inr paid)
+
+
+
+theorem deficitCut_lt_cap {n : Nat} (L : Nat) (large : 4096 ≤ L) (b : Fin n)
+    (level : tet L ≤ b.val) (endLevel : b.val < tet (L+1))
+    (smaller : ∀ k, k ≤ b.val+1 → TowerLowerBound k 5 (frameFive k))
+    (four : ∀ y, 3 ≤ y → EssentialLowerBound y 4 ((frameFour y+7)/4))
+    (seed : EssentialLowerBound (tet (L-11)) 5 ((L-12)*2^(L-17)))
+    (src : Fin 5) (ms : List (Move n 5)) (legal : LegalPath (fun _ => src) ms)
+    (cleared : run (fun _ => src) ms b ≠ src)
+    (bottom : ∀ i, ∃ d, b ≤ d ∧ run (fun _ => src) ms d = run (fun _ => src) ms i) :
+    deficitCut L (b.val+1) (movesOf (MarkProblem.diskPrefix (b.val+1) b.isLt) ms) < cap L := by
+  exact Nat.lt_of_le_of_lt (deficitCut_le_witness L large b level endLevel smaller four seed src ms legal cleared bottom)
+    (witness_lt_cap L large)
 
 
 /-- Every removed disk among the first U_L losses saves at least 2^(L-1)

@@ -99,7 +99,7 @@ private theorem sumFrom_zero {f : Nat → Nat} (a n : Nat)
   | zero => rfl
   | succ n ih => rw [sumFrom,zero a (by omega) (by omega),ih (a+1) (fun i hl hh => zero i (by omega) (by omega)),Nat.zero_add]
 
-private theorem sumFrom_split (f : Nat → Nat) (a m n : Nat) :
+theorem sumFrom_split (f : Nat → Nat) (a m n : Nat) :
     sumFrom f a (m+n) = sumFrom f a m + sumFrom f (a+m) n := by
   induction m generalizing a with
   | zero => simp [sumFrom]
@@ -202,8 +202,8 @@ private theorem covered : (List.range 359).all (fun i =>
 /-- For every z in the manuscript's finite interval there is a split j and a
 uniform bound C/scale on the sum starting at 2z-3. The strict margin exceeds
 1/4 even at this upper bound. The combinatorial distance formula is separate. -/
-theorem interval_certificate (z : Nat) (hlo : 41 ≤ z) (hhi : z < 400) :
-    ∃ v k C, k ≤ v ∧ z < tri v+k ∧ tri v+k ≤ 2*z ∧
+theorem interval_certificate_bounded (z : Nat) (hlo : 41 ≤ z) (hhi : z < 400) :
+    ∃ v k C, k ≤ v ∧ z < tri v+k ∧ tri v+k ≤ 2*z ∧ tri v+k ≤ 430 ∧
       4*four v k*C + scale < 4*(tri v+k-z)*scale ∧
       ∀ (w : Nat → Nat → Nat) (q len : Nat),
         (∀ a b, b ≤ a → distanceFormula a b * w a b ≤ q) →
@@ -216,12 +216,24 @@ theorem interval_certificate (z : Nat) (hlo : 41 ≤ z) (hhi : z < 400) :
     rwa [show 41+(z-41) = z by omega] at this
   have hv := of_decide_eq_true (List.all_eq_true.mp checked_rows r hr)
   obtain ⟨hk, hj, h2, hcap⟩ := hv
-  refine ⟨r.v, r.k, cap (2*r.lo-3), hk, ?_, ?_, ?_, ?_⟩
+  refine ⟨r.v, r.k, cap (2*r.lo-3), hk, ?_, ?_, ?_, ?_, ?_⟩
   · change z < r.j; omega
   · change r.j ≤ 2*z; omega
+  · have maxRow : rows.all (fun row => decide (row.j ≤ 430)) = true := by decide
+    exact of_decide_eq_true (List.all_eq_true.mp maxRow _ hr)
   · apply Nat.lt_of_lt_of_le hcap
     exact Nat.mul_le_mul_right scale (Nat.mul_le_mul_left 4 (by change r.j-r.hi ≤ r.j-z; omega))
   · intro w q len budget
     exact cap_bounds_weights (by omega) len budget
+
+
+theorem interval_certificate (z : Nat) (hlo : 41 ≤ z) (hhi : z < 400) :
+    ∃ v k C, k ≤ v ∧ z < tri v+k ∧ tri v+k ≤ 2*z ∧
+      4*four v k*C + scale < 4*(tri v+k-z)*scale ∧
+      ∀ (w : Nat → Nat → Nat) (q len : Nat),
+        (∀ a b, b ≤ a → distanceFormula a b * w a b ≤ q) →
+        scale * (sumFrom (block w (2*z-3)) 0 40 + sumFrom (block w (2*z-3)) 40 len) ≤ q*C := by
+  obtain ⟨v,k,C,hk,lo,hi,_,gap,cap⟩ := interval_certificate_bounded z hlo hhi
+  exact ⟨v,k,C,hk,lo,hi,gap,cap⟩
 
 end Hanoi.IntervalBound

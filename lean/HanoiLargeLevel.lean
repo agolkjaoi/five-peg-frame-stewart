@@ -1,8 +1,8 @@
 import HanoiWindows
-import HanoiSaturated
+import HanoiInteriorMarks
 
-/-! The large-level endgame starting from a shortest path. The deficit
-bound and the external four- and five-peg distance bounds are explicit. -/
+/-! The large-level endgame starting from a shortest path. The final cutoff
+uses three external four- and five-peg distance bounds. -/
 namespace Hanoi.MarkProblem
 open FrameLevels IntervalBound Endgame
 
@@ -627,5 +627,76 @@ theorem least_failure_le_cutoff_of_interior_marks
     counterexample_requires_costly_marks failure huge smaller four fiveEssential fourEssential seed
   exact expensive (marks huge A X ms b L ne shortest short large lo hi bottom minimal first last
     blocks scheduled replay legal)
+
+
+/-- Original explicit cutoff with no deficit or mark-budget premise.
+The distance inputs are the four-peg transfer and essential bounds and
+Grosu's five-peg essential lower bound at tetrahedral sizes. -/
+theorem least_failure_le_cutoff_from_distances
+    (failure : ¬ TowerLowerBound (n+1) 5 (frameFive (n+1)))
+    (smaller : ∀ k, k ≤ n → TowerLowerBound k 5 (frameFive k))
+    (four : ∀ k, TowerLowerBound k 4 (frameFour k))
+    (fourEssential : ∀ y, 3 ≤ y → EssentialLowerBound y 4 ((frameFour y+7)/4))
+    (five : ∀ w : Nat, 7 ≤ w → EssentialLowerBound (tet w) 5 ((w-1)*2^(w-6))) :
+    n+1 ≤ 11478429700 := by
+  have weak (w : Nat) (big : 7 ≤ w) : EssentialLowerBound (tet w) 5 (2^(w-7)) := by
+    intro c ms legal hit
+    have power := Nat.pow_le_pow_right (by decide : 0 < 2) (show w-7 ≤ w-6 by omega)
+    have coefficient := Nat.mul_le_mul_right (2^(w-6)) (show 1 ≤ w-1 by omega)
+    rw [Nat.one_mul] at coefficient
+    exact Nat.le_trans power (Nat.le_trans coefficient (five w big c ms legal hit))
+  apply least_failure_le_cutoff_of_interior_marks failure smaller four (fun L large => weak _ (by omega)) fourEssential
+    (fun L large => by
+      have bound := five (L-11) (by omega)
+      simpa only [Nat.sub_sub] using bound)
+  intro huge A X ms b L ne shortest short large lo hi
+  let g := bottomProblem A X ms b
+  let r := b.val+1
+  let ℓ := movesOf g.small ms
+  let z := Saturated.deficitCut L r ℓ
+  dsimp only
+  intro bottom minimal first last blocks scheduled _ _
+  have sub (k : Nat) (h : k ≤ r) := smaller k (Nat.le_trans h b.isLt)
+  have seed := five (L-11) (by omega)
+  have witness : z ≤ Saturated.witness L := Saturated.deficitCut_le_witness L large b lo hi sub fourEssential
+    (by simpa only [Nat.sub_sub] using seed) A ms shortest.legal (shortest.evacuated b).1 minimal
+  have spec := (Saturated.deficitCut_spec L r ℓ).2
+  have earlier (y : Nat) (before : y < z) : ℓ < frameFive (r-y) := by
+    apply Nat.lt_of_not_ge
+    intro paid
+    have le : z ≤ y := spec y (Or.inr paid)
+    omega
+  change 41 ≤ z at first
+  have prev := earlier (z-1) (by omega)
+  have less := earlier 0 (by omega)
+  rw [Nat.sub_zero] at less
+  have ordered : g.Ordered := by
+    intro i il d dh
+    have a := (prefix_mem r b.isLt i).mp il
+    have f := (suffix_mem r b.isLt d).mp dh
+    omega
+  obtain ⟨j,afterCut,fit,fee⟩ := g.interior_split L large b rfl lo hi sub fourEssential (weak (L-L/32) (by omega))
+    ms shortest ne ordered rfl bottom z first witness prev less blocks scheduled
+  exact ⟨j,Nat.le_of_lt afterCut,fit,fee⟩
+
+/-- Under exactly the three published distance inputs, proving the five-peg
+lower bound through the cutoff suffices for towers of every size. -/
+theorem all_sizes_of_finite_check
+    (four : ∀ k, TowerLowerBound k 4 (frameFour k))
+    (fourEssential : ∀ y, 3 ≤ y → EssentialLowerBound y 4 ((frameFour y+7)/4))
+    (five : ∀ w : Nat, 7 ≤ w → EssentialLowerBound (tet w) 5 ((w-1)*2^(w-6)))
+    (checked : ∀ k, k ≤ 11478429700 → TowerLowerBound k 5 (frameFive k)) :
+    ∀ k, TowerLowerBound k 5 (frameFive k) := by
+  intro k
+  induction k using Nat.strongRecOn with
+  | ind k ih =>
+    by_cases small : k ≤ 11478429700
+    · exact checked k small
+    · apply Classical.byContradiction
+      intro failure
+      cases k with
+      | zero => omega
+      | succ m => exact small (least_failure_le_cutoff_from_distances failure
+          (fun t le => ih t (by omega)) four fourEssential five)
 
 end Hanoi.MarkProblem
