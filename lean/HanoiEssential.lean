@@ -63,7 +63,7 @@ theorem replay (f : Fin w → Fin n) (order : ∀ i j, i < j → f i < f j)
       · exact False.elim (hit ⟨i,eq⟩)
       · exact vis i ⟨a,ht,eq⟩
 
-private theorem everywhere (c : Board n p) (ms : List (Move n p)) {P : Board n p → Prop}
+theorem everywhere (c : Board n p) (ms : List (Move n p)) {P : Board n p → Prop}
     (all : ∀ b, P b) : Throughout P c ms :=
   throughout_of_prefixes _ _ (fun _ _ _ => all _)
 
@@ -252,7 +252,7 @@ private theorem four_price (L y : Nat) (many : tri (L+8) ≤ y) :
 
 /-- A larger disk initially under a fixed disk cannot move. A larger
 disk initially elsewhere stays away throughout the interval. -/
-private theorem barrier (s d : Fin n) (order : s < d) (c : Board n p)
+theorem barrier (s d : Fin n) (order : s < d) (c : Board n p)
     (ms : List (Move n p)) (legal : LegalPath c ms) (fixed : ¬ Visits ms s) :
     (c d = c s → ¬ Visits ms d) ∧ (c d ≠ c s → Throughout (fun u => u d ≠ c s) c ms) := by
   induction ms generalizing c with
@@ -276,7 +276,7 @@ private theorem barrier (s d : Fin n) (order : s < d) (c : Board n p)
       · simpa [place,e] using (legal.1.2 s (e ▸ order)).2.symm
       · simpa [place,Ne.symm e] using off
 
-private theorem throughout_all {ι : Type} {S : ι → Board n p → Prop} {c : Board n p}
+theorem throughout_all {ι : Type} {S : ι → Board n p → Prop} {c : Board n p}
     {ms : List (Move n p)} (h : ∀ i, Throughout (S i) c ms) : Throughout (fun u => ∀ i, S i u) c ms := by
   induction ms generalizing c with
   | nil => exact h
@@ -289,7 +289,7 @@ private theorem throughout_and {A B : Board n p → Prop} {c : Board n p}
   | nil => exact ⟨a,b⟩
   | cons _ _ ih => exact ⟨⟨a.1,b.1⟩,ih a.2 b.2⟩
 
-private theorem order_get (ds : List (Fin n)) (sorted : ds.Pairwise (· < ·)) :
+theorem order_get (ds : List (Fin n)) (sorted : ds.Pairwise (· < ·)) :
     ∀ i j, i < j → ds.get i < ds.get j :=
   fun i j h => List.pairwise_iff_getElem.mp sorted _ _ i.isLt j.isLt h
 

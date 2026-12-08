@@ -1,8 +1,9 @@
 import HanoiWindows
 import HanoiInteriorMarks
+import HanoiGrosu
 
 /-! The large-level endgame starting from a shortest path. The final cutoff
-uses three external four- and five-peg distance bounds. -/
+uses the four-peg tower and essential lower bounds. -/
 namespace Hanoi.MarkProblem
 open FrameLevels IntervalBound Endgame
 
@@ -698,5 +699,22 @@ theorem all_sizes_of_finite_check
       | zero => omega
       | succ m => exact small (least_failure_le_cutoff_from_distances failure
           (fun t le => ih t (by omega)) four fourEssential five)
+
+/-- The five-peg distance estimate follows from the four-peg essential
+bound by Grosu's induction. Only four-peg literature inputs remain. -/
+theorem least_failure_le_cutoff_from_four_pegs
+    (failure : ¬ TowerLowerBound (n+1) 5 (frameFive (n+1)))
+    (smaller : ∀ k, k ≤ n → TowerLowerBound k 5 (frameFive k))
+    (four : ∀ k, TowerLowerBound k 4 (frameFour k))
+    (fourEssential : ∀ y, 3 ≤ y → EssentialLowerBound y 4 ((frameFour y+7)/4)) :
+    n+1 ≤ 11478429700 :=
+  least_failure_le_cutoff_from_distances failure smaller four fourEssential (Grosu.five_tetrahedral fourEssential)
+
+theorem all_sizes_of_finite_check_from_four_pegs
+    (four : ∀ k, TowerLowerBound k 4 (frameFour k))
+    (fourEssential : ∀ y, 3 ≤ y → EssentialLowerBound y 4 ((frameFour y+7)/4))
+    (checked : ∀ k, k ≤ 11478429700 → TowerLowerBound k 5 (frameFive k)) :
+    ∀ k, TowerLowerBound k 5 (frameFive k) :=
+  all_sizes_of_finite_check four fourEssential (Grosu.five_tetrahedral fourEssential) checked
 
 end Hanoi.MarkProblem

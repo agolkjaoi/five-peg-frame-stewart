@@ -61,6 +61,12 @@ private theorem weight_counts_moves (ms : List (Move n p)) (ds : List (Fin n)) (
       by_cases hd : m.1 = d <;> by_cases ht : m.1 ∈ ds <;>
         simp_all [List.mem_cons] <;> omega
 
+/-- Move counts add across disjoint disk ranks. -/
+theorem movesOf_cons (ms : List (Move n p)) (d : Fin n) (ds : List (Fin n))
+    (distinct : (d::ds).Nodup) : movesOf (d::ds) ms = movesOf [d] ms + movesOf ds ms := by
+  rw [←weight_counts_moves ms _ distinct,←weight_counts_moves ms ds (List.nodup_cons.mp distinct).2]
+  rfl
+
 private theorem sorted_by {α : Type} (w : α → Nat) (ds : List α) :
     (ds.mergeSort (fun a b => decide (w a ≤ w b))).Pairwise (fun a b => w a ≤ w b) := by
   apply List.Pairwise.imp (fun h => of_decide_eq_true h)

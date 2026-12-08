@@ -6,15 +6,6 @@ import HanoiFrameLevels
 The time coordinate counts only moves of the small disks. -/
 namespace Hanoi.IntervalBound
 
-theorem coordinates (u : Nat) : ∃ v k, tri v+k=u ∧ k ≤ v ∧ v ≤ u := by
-  induction u with
-  | zero => exact ⟨0,0,rfl,Nat.le_refl _,Nat.le_refl _⟩
-  | succ u ih =>
-    obtain ⟨v,k,eq,le,small⟩ := ih
-    by_cases last : k = v
-    · exact ⟨v+1,0,by rw [tri_succ]; omega,by omega,by omega⟩
-    · exact ⟨v,k+1,by omega,by omega,by omega⟩
-
 private theorem common_multiple (f : Nat → Nat) (pos : ∀ j, 0 < f j) (n : Nat) :
     ∃ q, 0 < q ∧ ∀ j, j < n → f j ∣ q := by
   induction n with

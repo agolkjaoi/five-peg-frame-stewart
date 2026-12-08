@@ -302,7 +302,7 @@ private theorem below_place_kept (b d : Fin n) (hd : d.val < b.val) (c : Board n
   have he : belowIndex b i = d ↔ i = ⟨d.val, hd⟩ := by simp [belowIndex, Fin.ext_iff]
   simp [he]
 
-private theorem below_place_dropped (b d : Fin n) (hd : ¬ d.val < b.val) (c : Board n p)
+theorem below_place_dropped (b d : Fin n) (hd : ¬ d.val < b.val) (c : Board n p)
     (dst : Fin p) : belowBoard b (place c d dst) = belowBoard b c := by
   funext i
   have he : belowIndex b i ≠ d := by
@@ -327,7 +327,7 @@ theorem project_below (b : Fin n) (c : Board n p) (ms : List (Move n p)) (h : Le
     · rw [below_place_dropped b d hd] at hl he
       simpa [belowMoves, hd, run] using And.intro hl he
 
-private theorem below_retains_visit {b : Fin n} (i : Fin b.val) {ms : List (Move n p)}
+theorem below_retains_visit {b : Fin n} (i : Fin b.val) {ms : List (Move n p)}
     (moved : ∃ m ∈ ms, m.1 = belowIndex b i) :
     ∃ m ∈ belowMoves b ms, m.1 = i := by
   induction ms with

@@ -236,4 +236,13 @@ theorem interval_certificate (z : Nat) (hlo : 41 ≤ z) (hhi : z < 400) :
   obtain ⟨v,k,C,hk,lo,hi,_,gap,cap⟩ := interval_certificate_bounded z hlo hhi
   exact ⟨v,k,C,hk,lo,hi,gap,cap⟩
 
+theorem coordinates (u : Nat) : ∃ v k, tri v+k=u ∧ k ≤ v ∧ v ≤ u := by
+  induction u with
+  | zero => exact ⟨0,0,rfl,Nat.le_refl _,Nat.le_refl _⟩
+  | succ u ih =>
+    obtain ⟨v,k,eq,le,small⟩ := ih
+    by_cases last : k = v
+    · exact ⟨v+1,0,by rw [tri_succ]; omega,by omega,by omega⟩
+    · exact ⟨v,k+1,by omega,by omega,by omega⟩
+
 end Hanoi.IntervalBound
