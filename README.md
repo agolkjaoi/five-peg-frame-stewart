@@ -14,9 +14,9 @@ Research notes, Lean 4 proofs, and finite-search code for the five-peg Tower of 
 
 ## 証明をレビューする方へ
 
-いま確認したいのは、原稿の式 (4) である。段番号を $L$ とし、小円盤だけの塔の分割手数から、候補経路で小円盤が実際に動いた手数を引いた値を $d$ とする。原稿は、ある退避先の底を選ぶと $d\le40\cdot2^L$ になると論じる。特に $z=Z$ の場合、底の円盤の初出発後の経路を区間に分け、$L-3$ 段で得た下界を $L$ 段で使う。この二段の評価が現在のレビュー対象である。[式 (4) の議論](docs/five-peg-explicit-cutoff.md#deficit-bound)・[$z=Z$ の場合](docs/five-peg-explicit-cutoff.md#saturated-case)
+式 (4) は、小円盤だけの塔の分割手数と候補経路での小円盤の手数との差 $d$ を $40\cdot2^L$ 以下に抑える主張である。$z=Z$ の場合に使う二段評価を Lean で証明した。$L\ge4096$ では、小さい塔に対する帰納仮定と Grosu の4本・5本杭の距離下界から、$T_L$ 枚以上の全円盤を少なくとも一度動かすには $21L2^L$ 手を超えると導ける。これを最小の底 $b$ の初出発に適用すると、$b$ より大きい円盤の枚数 $k$ が $20L$ 未満の短い退避を排除できる。[二段評価と退避の定理](lean/HanoiEssential.lean)・[原稿との対応](docs/five-peg-explicit-cutoff.md#saturated-case)
 
-Lean 側から読む場合は `Hanoi.MarkProblem.counterexample_requires_large_deficit` が出発点になる。指定した距離下界のもとで、元の上限を超える最小反例には $d>40\cdot2^L$ を満たす短い退避が必要になる。そこから条件付き上限を得る定理が同じファイルの末尾にある。[HanoiLargeLevel.lean](lean/HanoiLargeLevel.lean)
+次のレビュー対象は、$z=Z$ の候補経路の印の個数と費用から **$k<20L$** を導く前段である。Lean 側の出発点は `Hanoi.MarkProblem.counterexample_requires_many_large_disks`。元の上限を超える最小反例があれば、仮定した距離下界のもとで、同じ退避・同じ最小の底について $d>40\cdot2^L$ と $k\ge20L$ が同時に成立する。もう一方の $z<Z$ の場合を含め、式 (4) 全体の形式化は残っている。[最小反例の必要条件](lean/HanoiLargeLevel.lean)・[式 (4) の原稿](docs/five-peg-explicit-cutoff.md#deficit-bound)
 
 ## 再現方法
 
@@ -28,7 +28,7 @@ node checks/verify26-witness.cjs
 node checks/verify-five-peg-cutoff.cjs 52 52
 ```
 
-`lake build` は14本の Lean ファイルを検証する。2番目のコマンドは103手の具体例を再生する。3番目は52段だけの整数検算で、出力の `misses.large` と `misses.terminal` がともに0ならその段は通過する。52〜4095段の全検算には引数を省く。26枚の下界を追試する方法は、保存済みの親集合から始める手順と、親集合を生成し直す手順の両方を記載した。[26枚の再現手順](docs/five-peg-two-largest.md)
+`lake build` は15本の Lean ファイルを検証する。2番目のコマンドは103手の具体例を再生する。3番目は52段だけの整数検算で、出力の `misses.large` と `misses.terminal` がともに0ならその段は通過する。52〜4095段の全検算には引数を省く。26枚の下界を追試する方法は、保存済みの親集合から始める手順と、親集合を生成し直す手順の両方を記載した。[26枚の再現手順](docs/five-peg-two-largest.md)
 
 | ディレクトリ | 内容 |
 | --- | --- |

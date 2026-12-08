@@ -346,6 +346,15 @@ private theorem below_retains_visit {b : Fin n} (i : Fin b.val) {ms : List (Move
       · simpa [belowMoves, hd] using Or.inr hm' (a := m' = (⟨d.val, hd⟩, dst))
       · simpa [belowMoves, hd] using hm'
 
+theorem belowMoves_length_le (b : Fin n) (ms : List (Move n p)) :
+    (belowMoves b ms).length ≤ ms.length := by
+  induction ms with
+  | nil => exact Nat.le_refl _
+  | cons m ms ih =>
+    obtain ⟨d,dst⟩ := m
+    simp only [belowMoves,List.length_cons]
+    split <;> (try simp only [List.length_cons]) <;> omega
+
 /-- A lower bound for a legal path with arbitrary endpoints on which every disk moves. -/
 def EssentialLowerBound (n p G : Nat) : Prop :=
   ∀ (c : Board n p) (ms : List (Move n p)), LegalPath c ms →
@@ -360,14 +369,7 @@ theorem EssentialLowerBound.mono {u y G : Nat} (bound : EssentialLowerBound u p 
     let b := Fin.last y
     have cost := ih (belowBoard b c) (belowMoves b ms) (project_below b c ms legal).1
       (fun i => below_retains_visit (b := b) i (moved (belowIndex b i)))
-    apply Nat.le_trans cost
-    clear cost moved legal
-    induction ms with
-    | nil => exact Nat.le_refl _
-    | cons m ms tail =>
-      obtain ⟨d,dst⟩ := m
-      simp only [belowMoves,List.length_cons]
-      split <;> (try simp only [List.length_cons]) <;> omega
+    exact Nat.le_trans cost (belowMoves_length_le b ms)
 
 /-- Any essential-distance lower bound for the b smaller disks applies to their
 own moves after the cut. No move of disk b or of a larger disk is counted. -/

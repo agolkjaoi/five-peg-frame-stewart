@@ -19,6 +19,18 @@ private theorem twice_tri (j : Nat) : 2*tri j = j*(j+1) := by
     simp only [Nat.succ_mul,Nat.mul_add,Nat.mul_one] at ih ⊢
     omega
 
+theorem two_level_difference (u : Nat) : tet (u+2)=tet u+(u+2)^2 := by
+  have adjacent (i : Nat) : tri i+tri (i+1)=(i+1)^2 := by
+    induction i with
+    | zero => decide
+    | succ i ih =>
+      rw [tri_succ (i+1)]
+      have prev := tri_succ i
+      simp only [Nat.pow_two,Nat.succ_mul,Nat.mul_succ] at ih ⊢
+      omega
+  change tet u+tri (u+1)+tri (u+2)=_
+  rw [Nat.add_assoc,adjacent]
+
 theorem tet_formula (j : Nat) : tet j = j*(j+1)*(j+2)/6 := by
   suffices h : 6*tet j = j*(j+1)*(j+2) by omega
   induction j with

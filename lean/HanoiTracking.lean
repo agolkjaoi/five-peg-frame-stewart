@@ -143,10 +143,10 @@ private theorem join_index {α : Type} {a : Fin j → α} {b : Fin k → α}
   · exact Or.inr ⟨_,rfl⟩
 
 /-- Relabel the pegs other than P in order. Its value on P is never used by a retained disk. -/
-def omitPeg (P a : Fin 5) : Fin 4 :=
+def omitPeg {k : Nat} (P a : Fin (k+2)) : Fin (k+1) :=
   if h : a.val < P.val then ⟨a.val, by have := P.isLt; omega⟩ else ⟨a.val-1, by have := a.isLt; omega⟩
 
-theorem omit_inj {P a b : Fin 5} (ha : a ≠ P) (hb : b ≠ P)
+theorem omit_inj {k : Nat} {P a b : Fin (k+2)} (ha : a ≠ P) (hb : b ≠ P)
     (e : omitPeg P a = omitPeg P b) : a = b := by
   have hv := congrArg Fin.val e
   unfold omitPeg at hv

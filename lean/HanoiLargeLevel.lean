@@ -1,4 +1,5 @@
 import HanoiWindows
+import HanoiEssential
 
 /-! The large-level endgame starting from a shortest path. The deficit
 bound and the external four- and five-peg distance bounds are explicit. -/
@@ -231,18 +232,6 @@ private theorem tetra_level (n : Nat) : ∃ v, tet v ≤ n ∧ n < tet (v+1) := 
       rw [tri_succ (v+1)]; omega
     · exact ⟨v,by omega,by omega⟩
 
-private theorem two_level_difference (u : Nat) : tet (u+2)=tet u+(u+2)^2 := by
-  have adjacent (i : Nat) : tri i+tri (i+1)=(i+1)^2 := by
-    induction i with
-    | zero => decide
-    | succ i ih =>
-      rw [tri_succ (i+1)]
-      have prev := tri_succ i
-      simp only [Nat.pow_two,Nat.succ_mul,Nat.mul_succ] at ih ⊢
-      omega
-  change tet u+tri (u+1)+tri (u+2)=_
-  rw [Nat.add_assoc,adjacent]
-
 /-- v² large disks would already be too expensive on four pegs. Use a
 four-peg level j=v+2⌊v/32⌋+1. Its triangular number fits below v²,
 while its slope alone covers the upper bound for the whole five-peg tower. -/
@@ -463,5 +452,54 @@ theorem least_failure_le_original_cutoff (failure : ¬ TowerLowerBound (n+1) 5 (
     have bound := small L large lo hi
     omega
   · omega
+
+
+/-- Pick the smallest of the bottom disks of all occupied final pegs. -/
+private theorem smallest_bottom (c : Board n 5) (pos : 0 < n) :
+    ∃ b, LargerAvoid b (c b) c ∧ ∀ i, ∃ d, b ≤ d ∧ c d = c i := by
+  have onPeg (i : Fin n) : ∃ d, c d = c i ∧ LargerAvoid d (c d) c := by
+    let A := fun k => ∃ d : Fin n, k+d.val=n ∧ c d=c i
+    have ex : ∃ k, A k := ⟨n-i.val,i,by have := i.isLt; omega,rfl⟩
+    obtain ⟨k,⟨d,sum,same⟩,least⟩ := least_witness ex
+    refine ⟨d,same,?_⟩
+    intro e he eq
+    have smaller := least (n-e.val) ⟨e,by have := e.isLt; omega,eq.trans same⟩
+    omega
+  let B := fun k => ∃ b : Fin n, b.val=k ∧ LargerAvoid b (c b) c
+  obtain ⟨b,_,hb⟩ := onPeg ⟨0,pos⟩
+  obtain ⟨k,⟨b,rank,hb⟩,least⟩ := least_witness (show ∃ k, B k from ⟨_,b,rfl,hb⟩)
+  refine ⟨b,hb,?_⟩
+  intro i
+  obtain ⟨d,peg,hd⟩ := onPeg i
+  have le := least d.val ⟨d,rfl,hd⟩
+  exact ⟨d,show b.val ≤ d.val by omega,peg⟩
+
+/-- For an oversized least counterexample both obstructions hold at the
+same bottom: the deficit exceeds 40·2^L and there are at least 20L larger
+disks. No phase decomposition or estimate on the tail is assumed. -/
+theorem counterexample_requires_many_large_disks
+    (failure : ¬ TowerLowerBound (n+1) 5 (frameFive (n+1))) (huge : 11478429700 < n+1)
+    (smaller : ∀ t, t ≤ n → TowerLowerBound t 5 (frameFive t))
+    (four : ∀ t, TowerLowerBound t 4 (frameFour t))
+    (fiveEssential : ∀ L : Nat, 4096 ≤ L → EssentialLowerBound (tet (L/2)) 5 (2^(L/2-7)))
+    (fourEssential : ∀ y, 3 ≤ y → EssentialLowerBound y 4 ((frameFour y+7)/4))
+    (seed : ∀ L : Nat, 4096 ≤ L → EssentialLowerBound (tet (L-6)) 5 ((L-7)*2^(L-12))) :
+    ∃ (A X : Fin 5) (ms : List (Move n 5)) (b : Fin n) (L : Nat),
+      A ≠ X ∧ Shortest (fun q => q ≠ A ∧ q ≠ X) (fun _ => A) ms ∧
+      2*ms.length+1 < frameFive (n+1) ∧ LargerAvoid b (run (fun _ => A) ms b) (run (fun _ => A) ms) ∧
+      (∀ i, ∃ d, b ≤ d ∧ run (fun _ => A) ms d = run (fun _ => A) ms i) ∧
+      4096 ≤ L ∧ tet L ≤ b.val ∧ b.val < tet (L+1) ∧
+      40*2^L < frameFive (b.val+1)-movesOf (diskPrefix (b.val+1) b.isLt) ms ∧
+      20*L ≤ n-(b.val+1) := by
+  obtain ⟨A,X,ms,ne,shortest,short,deficit⟩ := counterexample_requires_large_deficit
+    failure huge smaller four fiveEssential fourEssential
+  obtain ⟨b,hb,minimal⟩ := smallest_bottom (run (fun _ => A) ms) (by omega)
+  obtain ⟨L,large,lo,hi,over⟩ := deficit _ b rfl hb
+  refine ⟨A,X,ms,b,L,ne,shortest,short,hb,minimal,large,lo,hi,over,Nat.le_of_not_gt ?_⟩
+  intro few
+  have bound := Essential.few_large_evacuation L large b lo hi few
+    (fun k hk => smaller k (Nat.le_trans hk b.isLt)) fourEssential (seed L large)
+    A ms shortest.legal (shortest.evacuated b).1 minimal
+  omega
 
 end Hanoi.MarkProblem

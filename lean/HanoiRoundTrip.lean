@@ -8,14 +8,15 @@ variable {n p h : Nat}
 
 /-- Reverse a legal path, recovering each move's source from the board on
 which it was made. Swapping pegs is unnecessary. -/
-theorem path_backwards (c : Board n p) (ms : List (Move n p)) (legal : LegalPath c ms) :
-    ∃ back, LegalPath (run c ms) back ∧ run (run c ms) back = c ∧ back.length = ms.length := by
+theorem path_backwards_with_visits (c : Board n p) (ms : List (Move n p)) (legal : LegalPath c ms) :
+    ∃ back, LegalPath (run c ms) back ∧ run (run c ms) back = c ∧ back.length = ms.length ∧
+      ∀ d, (∃ m ∈ ms, m.1 = d) → ∃ a ∈ back, a.1 = d := by
   induction ms generalizing c with
-  | nil => exact ⟨[], True.intro, rfl, rfl⟩
+  | nil => exact ⟨[], True.intro, rfl, rfl, by simp⟩
   | cons m ms ih =>
     obtain ⟨d, dst⟩ := m
     obtain ⟨step, tail⟩ := legal
-    obtain ⟨back, hb, he, hl⟩ := ih _ tail
+    obtain ⟨back, hb, he, hl, visits⟩ := ih _ tail
     have undo : Legal (place c d dst) (d, c d) := by
       refine ⟨by simpa [place] using Ne.symm step.1, ?_⟩
       intro i hi
@@ -25,11 +26,21 @@ theorem path_backwards (c : Board n p) (ms : List (Move n p)) (legal : LegalPath
     have restore : place (place c d dst) d (c d) = c := by
       funext i
       by_cases hi : i = d <;> simp [place, hi]
-    refine ⟨back ++ [(d, c d)], (legalPath_append ..).mpr ⟨hb, ?_⟩, ?_, ?_⟩
+    refine ⟨back ++ [(d, c d)], (legalPath_append ..).mpr ⟨hb, ?_⟩, ?_, ?_, ?_⟩
     · rw [show run c ((d, dst) :: ms) = run (place c d dst) ms from rfl, he]
       exact ⟨undo, True.intro⟩
     · simpa only [run_append, run, he] using restore
     · simp [hl]
+    · intro i ⟨m, hm, eq⟩
+      rcases List.mem_cons.mp hm with rfl | ht
+      · exact ⟨(d,c d), by simp, eq⟩
+      · obtain ⟨a,ha,hit⟩ := visits i ⟨m,ht,eq⟩
+        exact ⟨a,List.mem_append_left _ ha,hit⟩
+
+theorem path_backwards (c : Board n p) (ms : List (Move n p)) (legal : LegalPath c ms) :
+    ∃ back, LegalPath (run c ms) back ∧ run (run c ms) back = c ∧ back.length = ms.length := by
+  obtain ⟨back,hl,he,hc,_⟩ := path_backwards_with_visits c ms legal
+  exact ⟨back,hl,he,hc⟩
 
 /-- Project to any increasing choice of disks. The replay uses at most the
 moves charged to a predicate containing the chosen disks. -/
@@ -246,7 +257,7 @@ theorem peg_reuse_budget (x : Fin n) (P Q dst : Fin p) (K : Nat)
 
 /-- A nonempty set of moves by a disk has a first occurrence, even if there
 are later visits to the same peg. -/
-private theorem first_disk_move (b : Fin n) (ms : List (Move n p)) (visits : ∃ m ∈ ms, m.1 = b) :
+theorem first_disk_move (b : Fin n) (ms : List (Move n p)) (visits : ∃ m ∈ ms, m.1 = b) :
     ∃ pre dst post, ms = pre ++ (b, dst) :: post ∧ ∀ m ∈ pre, m.1 ≠ b := by
   induction ms with
   | nil => simp at visits
@@ -549,7 +560,7 @@ def countBelow (b : Fin n) (Y : Fin n → Bool) :=
 /-- Delete b and Y. A preparation given only on disks 0,…,x still completes
 the retained tower without increasing its cost, since the other retained
 disks are already on P. -/
-private theorem prepare_retained (x b : Fin n) (P : Fin p) (mark : Board n p)
+theorem prepare_retained (x b : Fin n) (P : Fin p) (mark : Board n p)
     (prep : List (Move (x.val+1) p))
     (legal : LegalPath (throughBoard x mark) prep)
     (prepared : run (throughBoard x mark) prep = fun _ => P) :
