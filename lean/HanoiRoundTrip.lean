@@ -355,7 +355,7 @@ theorem landing_prefix_evacuations (b : Fin n) (src P : Fin p)
 
 /-! Relating the two-peg evacuation to a complete transfer of one more disk. -/
 
-private def withBase (c : Board n p) (base : Fin p) : Board (n+1) p :=
+def withBase (c : Board n p) (base : Fin p) : Board (n+1) p :=
   Fin.lastCases (motive := fun _ => Fin p) base c
 
 private theorem base_const (P : Fin p) :
@@ -363,7 +363,7 @@ private theorem base_const (P : Fin p) :
   funext i
   exact Fin.lastCases (by simp [withBase]) (fun j => by simp [withBase]) i
 
-private theorem lift_over_base (c : Board n p) (base : Fin p) (ms : List (Move n p))
+theorem lift_over_base (c : Board n p) (base : Fin p) (ms : List (Move n p))
     (legal : LegalPath c ms) :
     ∃ lifted, LegalPath (withBase c base) lifted ∧
       run (withBase c base) lifted = withBase (run c ms) base ∧ lifted.length = ms.length := by
@@ -392,7 +392,7 @@ private theorem lift_over_base (c : Board n p) (base : Fin p) (ms : List (Move n
     rw [← update] at hl he
     exact ⟨(d.castSucc, dst) :: rest, ⟨canMove, hl⟩, he, by simp [hc]⟩
 
-private theorem rename_pegs (σ : Fin p → Fin p) (inj : ∀ a b, σ a = σ b → a = b)
+theorem rename_pegs (σ : Fin p → Fin p) (inj : ∀ a b, σ a = σ b → a = b)
     (c : Board n p) (ms : List (Move n p)) (legal : LegalPath c ms) :
     ∃ mapped, LegalPath (σ ∘ c) mapped ∧ run (σ ∘ c) mapped = σ ∘ run c ms ∧
       mapped.length = ms.length := by

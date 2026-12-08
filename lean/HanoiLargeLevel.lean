@@ -1,9 +1,9 @@
 import HanoiWindows
 import HanoiInteriorMarks
-import HanoiGrosu
+import HanoiGrosuFour
 
 /-! The large-level endgame starting from a shortest path. The final cutoff
-uses the four-peg tower and essential lower bounds. -/
+uses Bousch's four-peg distance theorem. -/
 namespace Hanoi.MarkProblem
 open FrameLevels IntervalBound Endgame
 
@@ -716,5 +716,20 @@ theorem all_sizes_of_finite_check_from_four_pegs
     (checked : ∀ k, k ≤ 11478429700 → TowerLowerBound k 5 (frameFive k)) :
     ∀ k, TowerLowerBound k 5 (frameFive k) :=
   all_sizes_of_finite_check four fourEssential (Grosu.five_tetrahedral fourEssential) checked
+
+/-- Only Bousch's two-empty-peg distance theorem is supplied externally. -/
+theorem least_failure_le_cutoff_from_bousch
+    (failure : ¬ TowerLowerBound (n+1) 5 (frameFive (n+1)))
+    (smaller : ∀ k, k ≤ n → TowerLowerBound k 5 (frameFive k))
+    (metric : Grosu.BouschDistance) : n+1 ≤ 11478429700 :=
+  least_failure_le_cutoff_from_four_pegs failure smaller (Grosu.four_tower_of_bousch metric)
+    (Grosu.four_essential_of_bousch metric)
+
+theorem all_sizes_of_finite_check_from_bousch
+    (metric : Grosu.BouschDistance)
+    (checked : ∀ k, k ≤ 11478429700 → TowerLowerBound k 5 (frameFive k)) :
+    ∀ k, TowerLowerBound k 5 (frameFive k) :=
+  all_sizes_of_finite_check_from_four_pegs (Grosu.four_tower_of_bousch metric)
+    (Grosu.four_essential_of_bousch metric) checked
 
 end Hanoi.MarkProblem

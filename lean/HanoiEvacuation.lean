@@ -387,4 +387,10 @@ theorem after_departure_lower_bound (src dst : Fin p) (b : Fin n)
   intro i
   exact below_retains_visit i (moved (belowIndex b i) i.isLt)
 
+theorem Throughout.finish {A : Board n p → Prop} {c : Board n p} {ms : List (Move n p)}
+    (h : Throughout A c ms) : A (run c ms) := by
+  induction ms generalizing c with
+  | nil => exact h
+  | cons m ms ih => exact ih h.2
+
 end Hanoi

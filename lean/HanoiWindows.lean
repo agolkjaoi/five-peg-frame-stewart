@@ -170,11 +170,6 @@ theorem legalParking_parts (xs ys : List (ParkingBlock n)) {P : Fin 5} {big : Li
     obtain ⟨first,last⟩ := ih rest
     exact ⟨⟨legal,off,free,first⟩,by simpa only [parkingMoves,run_append] using last⟩
 
-theorem Throughout.finish {A : Board n p → Prop} {c : Board n p} {ms : List (Move n p)}
-    (h : Throughout A c ms) : A (run c ms) := by
-  induction ms generalizing c with
-  | nil => exact h
-  | cons m ms ih => exact ih h.2
 
 theorem Throughout.both {A B : Board n p → Prop} {c : Board n p} {ms : List (Move n p)}
     (a : Throughout A c ms) (b : Throughout B c ms) : Throughout (fun u => A u ∧ B u) c ms := by

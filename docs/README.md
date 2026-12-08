@@ -12,11 +12,11 @@
 
 大きな閾値の証明に使う式 (5) について、$L\ge4096$ での明示的な2行を Lean で導いた。最短退避の実際の手順から印を生成し、指定条件を満たさない選択の数 $m_0$ に対して、$J=48$ では $(m_0+10)F_4(48)\le a$、$J=176$ では $(m_0+10)F_4(176)\le a/24$ が成り立つ。最小反例より小さい塔に対する帰納仮定、原稿の退避経路の条件、4本・5本で各円盤が少なくとも一度動く経路の既知の下界を入力とする。分割漸化式の段ごとの値、準備費用、区間数と最後の数値代入は Lean で証明している。この2行は、手数の不足が小さい場合の終盤の評価に使う。[明示的な印の費用](../lean/HanoiMarkBudget.lean) ／ [4本・5本の分割漸化式](../lean/HanoiFrameLevels.lean) ／ [印を選ぶ経路](../lean/HanoiMarks.lean) ／ [着地前後の手数](../lean/HanoiLanding.lean)
 
-最初の大きな上限 **11,478,429,700枚** を与える Lean 定理は `least_failure_le_cutoff_from_four_pegs` である。外部から用いる結果は、Bousch の4本杭の塔移送下界と Grosu の4本杭の全円盤移動下界の2本である。5本杭の全円盤移動下界は後者から導いた。上限以下の各枚数で下界が成立すれば全枚数に拡張できることも `all_sizes_of_finite_check_from_four_pegs` として検証した。26,456枚への改良は原稿と整数検算による。[上限定理](../lean/HanoiLargeLevel.lean) ／ [Grosu の下界の形式化と残る場合](five-peg-explicit-cutoff.md#grosu-lean)
+最初の大きな上限 **11,478,429,700枚** を与える Lean 定理は `least_failure_le_cutoff_from_bousch` である。文献からの入力は、終点で2本の杭が空く場合の Bousch の距離下界（定理2.9）である。4本杭の塔移送下界と、上限に使う Grosu の4本・5本杭の全円盤移動下界は、いずれもこの入力から導いた。上限以下の各枚数で下界が成立すれば全枚数に拡張できることも `all_sizes_of_finite_check_from_bousch` として検証した。26,456枚への改良は原稿と整数検算による。[上限定理](../lean/HanoiLargeLevel.lean) ／ [Bousch の仮定と Grosu の証明](five-peg-explicit-cutoff.md#bousch-distance-lean)
 
 $L\ge4096$ では、全円盤が動く経路の三段の評価から $\Gamma_5(m)>2^L L^2/12$（$m\ge T_L$）を得て、最小の底に対する $z=Z$ を除いた。残る $41\le z<Z$ の候補では、実際の最短退避につけた印を数え、仮想の4本杭の塔の移送費用を分割で節約できる手数以下に抑えた。これで上限定理に式 (4) や印の費用を仮定する必要がなくなる。[飽和する場合](five-peg-explicit-cutoff.md#quadratic-essential) ／ [内部の費用と分割枚数](five-peg-explicit-cutoff.md#interior-marks-lean)
 
-最小の底の初出発後の手数下界、$41\le z<400$ の逆数和と明示的上界用の二つの尾部、終盤の往復を差し引く式 (8) も検証した。式 (9) は、印を置いた区間と式 (5) の予算から4本杭の退避経路を構成して得られる。リポジトリ直下で `lake build` を実行すると、Lean 4.19.0 とその標準ライブラリで19本のファイルをまとめて検証できる。[退避経路](../lean/HanoiEvacuation.lean) ／ [逆数和](../lean/HanoiIntervalBound.lean) ／ [終盤の往復](../lean/HanoiRoundTrip.lean) ／ [4本杭への射影](../lean/HanoiTracking.lean) ／ [配置合わせと式 (9)](../lean/HanoiFourPeg.lean)
+最小の底の初出発後の手数下界、$41\le z<400$ の逆数和と明示的上界用の二つの尾部、終盤の往復を差し引く式 (8) も検証した。式 (9) は、印を置いた区間と式 (5) の予算から4本杭の退避経路を構成して得られる。リポジトリ直下で `lake build` を実行すると、Lean 4.19.0 とその標準ライブラリで21本のファイルをまとめて検証できる。[退避経路](../lean/HanoiEvacuation.lean) ／ [逆数和](../lean/HanoiIntervalBound.lean) ／ [終盤の往復](../lean/HanoiRoundTrip.lean) ／ [4本杭への射影](../lean/HanoiTracking.lean) ／ [配置合わせと式 (9)](../lean/HanoiFourPeg.lean)
 
 十分大きな $n$ では真の最少手数が $H_5(n)=\min_{0\le t<n}(2H_5(t)+F_4(n-t))$ を満たすことも導いた。右辺は小さい5本の塔の真の手数 $H_5(t)$ を含むため、有限の初期値が結論を左右する。[十分大きな枚数での漸化式](five-peg-eventual-recurrence.md)
 
