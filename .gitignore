@@ -1,0 +1,6 @@
+/.lake/
+/checks/*.bin
+/checks/*.exe
+/checks/*.obj
+/checks/check25/
+/checks/check26/
