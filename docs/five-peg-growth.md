@@ -1,5 +1,7 @@
 # 5本杭の最少手数と Frame–Stewart 手数の比
 
+[English summary](en/README.md#growth-of-the-transfer-distance)
+
 **定理。** $H(n)$ を5本杭で完全な $n$ 枚の塔を1本から別の1本へ移す最少手数、$F(n)=F_5(n)$ を Frame–Stewart 手数とする。枚数に依存しない定数 $c_*>0$ が存在し、すべての $n\ge1$ で
 $$ c_* F(n)\le H(n)\le F(n). \tag{1} $$
 従って $H(n)=\Theta\!\big(n^{2/3}2^{(6n)^{1/3}}\big)$。上界は通常の構成である。以下の下界には、5本の予想がどこまで厳密に成立するかについての仮定も有限探索も使わない。予想自体が要求するのは、各 $n$ での等号である。

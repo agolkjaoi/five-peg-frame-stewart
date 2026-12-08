@@ -1,0 +1,62 @@
+# How the five-peg cutoff is proved
+
+[English home](../../README.md) · [Guide to the research notes](README.md) · [日本語の上限証明](../five-peg-explicit-cutoff.md) · [日本語の有限段の計算](../five-peg-certified-levels.md)
+
+## The Lean theorem
+
+Suppose a tower of $n$ disks on five pegs can be transferred in fewer than $F_5(n)$ moves, and every smaller tower requires at least its Frame–Stewart count. Assuming Bousch’s four-peg distance theorem, Lean proves $n\le 11{,}478{,}429{,}700$. Thus a proof of the lower bound at **every** size through this cutoff would give the lower bound for every tower. The conjecture still requires that finite proof. [Final Lean theorems](../../lean/HanoiLargeLevel.lean)
+
+| Lean declaration | What to look for |
+| --- | --- |
+| `Hanoi.Grosu.BouschDistance` | The precise external hypothesis about a legal four-peg path. [Definition](../../lean/HanoiBousch.lean) |
+| `Hanoi.Grosu.four_tower_of_bousch` | The four-peg tower transfer lower bound, deduced from the metric hypothesis. [Proof](../../lean/HanoiBousch.lean) |
+| `Hanoi.Grosu.four_essential_of_bousch` | The lower-bound direction of Grosu’s Theorem 5, for every $y\ge3$. [Proof](../../lean/HanoiGrosuFour.lean) |
+| `Hanoi.Grosu.five_tetrahedral_of_bousch` | The five-peg estimate needed at tetrahedral sizes, for every $w\ge7$. [Four-to-five-peg induction](../../lean/HanoiGrosu.lean) and [specialization](../../lean/HanoiGrosuFour.lean) |
+| `Hanoi.MarkProblem.least_failure_le_cutoff_from_bousch` | Applies to the *first* failure and bounds its size. [Proof](../../lean/HanoiLargeLevel.lean) |
+| `Hanoi.MarkProblem.all_sizes_of_finite_check_from_bousch` | Takes the metric hypothesis and the finite check as arguments and gives the tower lower bound for all sizes. [Proof](../../lean/HanoiLargeLevel.lean) |
+
+### What Bousch supplies
+
+Number disks from zero, smallest first. Write $U_v=v(v+1)/2$. For a level $L$, a disk of rank $i$ with $U_v\le i<U_{v+1}$ has weight $w_L(i)=2^{\min(L,v)}$. Suppose a legal four-peg path ends with two distinct pegs $P,Q$ empty. Bousch bounds the weight initially on $P$ by
+
+$$
+\sum_{i\text{ initially on }P} w_L(i)
+\ \le\ \text{number of moves} + L2^L+1-2^L .
+$$
+
+The Lean development takes this inequality for all $L$ as its literature input. Bousch’s proof of the inequality itself remains to be formalized here. The original is in French, and Grosu states the result in English as Theorem 7. [Bousch, Theorem 2.9](https://www.imo.universite-paris-saclay.fr/`thierry.bousch/preprints/revespzl.pdf#page=7) · [Grosu, *A new lower bound for the Towers of Hanoi problem*](https://arxiv.org/pdf/1508.04272)
+
+### How Grosu’s bounds enter
+
+An *essential path* moves every disk at least once. Both endpoints are free. Write $\Gamma_p(y)$ for the minimum length of such a path on $p$ pegs with $y$ disks. Cutting a four-peg path at a move of its largest disk leaves the smaller disks on at most two pegs. The proof uses their bottom disks to identify portions of the forward and reversed paths on which to charge the weights in Bousch’s inequality. It obtains $\Gamma_4(y)\ge\lfloor(F_4(y)+7)/4\rfloor$ for all $y\ge3$. Division in the Lean statement is natural-number division. [Four-peg proof](../../lean/HanoiGrosuFour.lean)
+
+The induction on peg and disk counts uses a splitting lemma. If $\Gamma_p(a)\ge G$ and $\Gamma_{p-1}(b)\ge G$, then $\Gamma_p(a+b)\ge2G$. Combining this with the four-peg bound gives $\Gamma_5(T_w)\ge(w-1)2^{w-6}$ for $w\ge7$, where $T_w=\binom{w+2}{3}$. These are the five-peg estimates the cutoff needs. [Splitting lemma and induction](../../lean/HanoiGrosu.lean)
+
+### How a short transfer leads to a contradiction
+
+1. Cut the tower transfer at the largest disk. Before its first move and after its last move, the smaller disks must clear two pegs. Reversing the latter path gives a second evacuation. A transfer shorter than $F_5(n)$ therefore gives a shortest evacuation of the $n-1$ smaller disks with length less than $(F_5(n)-1)/2$. [Transfer and evacuation](../../lean/HanoiRoundTrip.lean)
+2. In the case with three occupied destination pegs, choose the smallest of their three bottom disks. Let $P$ be its peg and $r$ the number of disks up to and including it. Larger disks avoid $P$, so their moves can be projected onto four pegs. The small disks determine $L$ by $T_L\le r-1<T_{L+1}$. For a first failure above $T_{4098}=11{,}478{,}429{,}700$, the proof gets $L\ge4096$. [Four-peg projection](../../lean/HanoiTracking.lean) · [Level estimates](../../lean/HanoiLargeLevel.lean)
+3. Let $\ell$ be the number of small-disk moves and $d=F_5(r)-\ell$. The argument splits according to whether $d\le40\cdot2^L$. In the small-deficit case, bounds for preparing a tower and reusing a peg pay for the last part of the path. [Preparation](../../lean/HanoiPreparation.lean) · [Endgame](../../lean/HanoiEndgame.lean)
+4. For a larger deficit, remove small disks from the *count* $r$ until $\ell\ge F_5(r-z)$ or the prescribed cap $Z$ is reached. Call the first such index $z$. Here $z\ge41$. After the chosen bottom disk first moves, all $r-1$ smaller disks must move. An essential-path bound then gives $z\le\lfloor5L^2/12\rfloor+L+2<Z$, ruling out saturation. [The bound on the cut](../../lean/HanoiSaturated.lean)
+5. Mark the actual evacuation path and let $B$ be the resulting block count. For $41\le z<400$, a finite table supplies a split $j\le430$. For $400\le z<Z$, take $j=z+1$. In both cases $z<j\le U_L$ and $(B+1)F_4(j)\le(j-z)2^{L-1}$. This pays for moving a four-peg tower of $j$ disks at the block boundaries. Comparing the resulting split with the Frame–Stewart recurrence rules out the short evacuation. [Finite table](../../lean/HanoiIntervalBound.lean) · [Cost along the marked path](../../lean/HanoiInteriorMarks.lean) · [Assembly of the cutoff](../../lean/HanoiLargeLevel.lean)
+
+## The smaller cutoff
+
+The manuscript also handles levels $52\le L\le4095$ with a Node.js program. A level indexes the number of small disks at a chosen destination. It can represent many tower sizes. The checker tests inequalities for large deficits and for the last few marked intervals at each level. These checks and their conversion to a disk count are outside the Lean theorem above. [Integer checker](../../checks/verify-five-peg-cutoff.cjs) · [Detailed manuscript in Japanese](../five-peg-certified-levels.md)
+
+Run the following commands from the repository root. The first is a one-level example. The second checks all 4,044 levels.
+
+~~~sh
+node checks/verify-five-peg-cutoff.cjs 52 52
+node checks/verify-five-peg-cutoff.cjs
+~~~
+
+Both `misses.large` and `misses.terminal` should be zero. For the single-level example the reported size bound is explicitly conditional on excluding all higher levels. For the full run, look for `largestPossibleFirstSize: 26456`. A failed level gives exit code 1. [Output logic](../../checks/verify-five-peg-cutoff.cjs)
+
+After excluding all $L\ge52$, a candidate above $T_{52}$ must have $r\le T_{52}=24{,}804$ and $n\le T_{54}=27{,}720$. For $T_i<r\le T_{i+1}$ the manuscript uses
+
+$$
+H_5(n)\ \ge\ F_5(r)+2\gamma_i+F_4(n-r)+1 ,
+$$
+
+where $\gamma_i$ is a lower bound for $\Gamma_5(T_i)$. The calculation finds the largest $n$ for which this inequality can still fall short of $F_5(n)$. At 26,457 it checks all 24,804 values of $r$, then compares successive increments to cover the rest of the range. This gives **26,456** as the largest surviving candidate for the first failure. Together with the reported finite results through 26, the remaining interval is **27 through 26,456**, inclusive. [Finite search evidence](finite-search.md)

@@ -1,5 +1,7 @@
 # 全円盤が少なくとも一度動く経路の長さ
 
+[English summary](en/README.md#paths-that-move-every-disk)
+
 $p$ 本の杭で $n$ 枚の全円盤を少なくとも一度動かす最少手数を $\Gamma_p(n)$ とする。初期配置と最終配置はどちらも自由に選べる。$F(n)=F_5(n)$ を通常の完全な塔に対する Frame–Stewart 手数とする。
 
 **定理。** 枚数に依存しない定数 $\gamma>0$ に対して

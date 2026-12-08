@@ -1,5 +1,7 @@
 # 十分大きな塔の最少手数を小さい塔の最少手数で表す
 
+[English summary](en/README.md#eventual-recurrence-for-the-true-minimum)
+
 $H(n)$ を5本杭の完全移送の真の最少手数、$F(n)$ をその Frame–Stewart 手数、$F_4$ を4本杭での最少手数とする。前の研究ノートの下界 $F((n-D)_+)\le H(n)\le F(n)$ を前提に、次を導く。
 
 **定理。** 枚数に依存しない $n_*$ が存在し、$n>n_*$ なら

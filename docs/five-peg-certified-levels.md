@@ -1,5 +1,7 @@
 # 5本杭の最小反例を絞る計算
 
+[English explanation and reproduction commands](en/cutoff.md#the-smaller-cutoff)
+
 標準の完全移送で予想が破れる最小枚数を $n$ とする。この研究稿で得た必要条件は
 $$27\le n\le26\,456.$$
 26枚までの下界には経路探索を使った。上端には、最小反例の小さい部分の枚数から定まる整数 $L$ を使う。$L\ge4096$ は先の解析的評価で排除し、$52\le L\le4095$ は以下の一様な不等式で排除する。残った範囲で全ての完全移送の最短値を示すことは未解決である。[26枚の検証](five-peg-two-largest.md) ／ [4096段以降の証明](five-peg-explicit-cutoff.md) ／ [整数検証プログラム](../checks/verify-five-peg-cutoff.cjs)

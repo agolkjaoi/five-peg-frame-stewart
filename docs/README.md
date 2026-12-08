@@ -1,5 +1,7 @@
 # 5本杭ハノイの塔の最少手数と Frame–Stewart 予想
 
+[English research guide](en/README.md) · [Finite search instructions in English](en/finite-search.md)
+
 本文の検算コマンドは [`checks/`](../checks/) で実行する。
 
 2026年11月18日作成、12月8日追記　計算研究ノート

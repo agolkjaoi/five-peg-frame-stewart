@@ -1,5 +1,7 @@
 # 5本杭での Frame–Stewart 手数の相対誤差
 
+[English summary](en/README.md#relative-error)
+
 **定理。** $F(n)=F_5(n)$、$H(n)=H_5(n)$ とし、$\binom{v+2}{3}\le n-1<\binom{v+3}{3}$ とする。絶対定数を使って
 $$ 0\le F(n)-H(n)=O(2^v(v+1)).
  \qquad\text{特に}\qquad \lim_{n\to\infty}\frac{H(n)}{F(n)}=1. \tag{1} $$
