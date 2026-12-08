@@ -179,24 +179,19 @@ private theorem retained_cost (v w : Nat)
   omega
 
 
-/-- At a large move the middle disks outside any chosen peg already
-reach a four-peg level whose essential distance exceeds the whole budget. -/
-theorem many_outside (v : Nat) (large : 4000 ≤ v+3) (level : tet (v+3) ≤ n)
-    (x b : Fin n) (tiny : x.val+1 = tet v) (cut : n = b.val+3*(v+3)^2/8)
-    (c : Board n 5) (left right : List (Move n 5)) (a : Move n 5)
+/-- Crowding at a large move follows by preparing the retained small tower
+and following its largest disk in whichever direction it moves. -/
+private theorem outside_of_retained_cost {v D : Nat} (x b : Fin n) (tiny : x.val+1 = tet v)
+    (Y : Nat) (c : Board n 5) (left right : List (Move n 5)) (a : Move n 5)
     (legal : LegalPath c (left++a::right)) (big : b ≤ a.1)
-    (allMoved : ∀ i, Visits (left++a::right) i)
-    (budget : (left++a::right).length ≤ 21*2^(v+3)*(v+3))
-    (smaller : ∀ k, k ≤ n → TowerLowerBound k 5 (frameFive k)) (P : Fin 5) :
-    tri (v+3+8) < (outsideCandidates x b P (run c left)).length := by
+    (allMoved : ∀ i, Visits (left++a::right) i) (budget : (left++a::right).length ≤ D)
+    (smaller : ∀ k, k ≤ n → TowerLowerBound k 5 (frameFive k)) (P : Fin 5)
+    (price : ∀ y, y ≤ Y → 0 < b.val-y ∧
+      2*(D+(frameFive (tet v)+8*(v+1)*2^v)) < frameFive (b.val-y)+1)
+    (top : x < b) : Y < (outsideCandidates x b P (run c left)).length := by
   apply Classical.byContradiction
   intro few
   have ny := (outsideCandidates_spec x b P (run c left) []).2.1
-  have size := retained_size (v+3) _ _ large rfl (Nat.le_of_not_gt few)
-  have levels := two_level_difference (v+1)
-  change tet (v+3) = tet (v+1)+(v+3)^2 at levels
-  have room : tet (v+1)+176*(v+3) ≤ b.val-countBelow b (largerOutside x b P (run c left)) := by omega
-  have top : x < b := by have := tet_mono (show v ≤ v+1 by omega); omega
   have step := ((legalPath_append ..).mp legal).2.1
   let small := throughBoard x (run c left)
   have empty : TwoEmpty small := ⟨_,_,step.1,fun i => step.2 ⟨i.val,by omega⟩ (by
@@ -207,7 +202,8 @@ theorem many_outside (v : Nat) (large : 4000 ≤ v+3) (level : tet (v+3) ≤ n)
   obtain ⟨prep,hl,he,cost⟩ := build _ tiny small empty
   have kept := prepare_retained x b P _ prep hl he
   dsimp only at kept
-  generalize hw : b.val-countBelow b (largerOutside x b P (run c left)) = w at kept room
+  have ⟨positive,lt⟩ := price _ (ny ▸ Nat.le_of_not_gt few)
+  generalize hw : b.val-countBelow b (largerOutside x b P (run c left)) = w at kept positive lt
   cases w with
   | zero => omega
   | succ w =>
@@ -215,8 +211,28 @@ theorem many_outside (v : Nat) (large : 4000 ≤ v+3) (level : tet (v+3) ≤ n)
     have bound := tower_at_visit f order c left (a::right) legal (allMoved _) P
       (⟨ys,hy,ey,Nat.le_trans cy cost⟩ : Reach _ _ (frameFive (tet v)+8*(v+1)*2^v))
       (smaller (w+1) (by omega))
-    have lt := retained_cost v (w+1) room
     simp only [List.length_append] at budget
+    omega
+
+/-- At a large move the middle disks outside any chosen peg already
+reach a four-peg level whose essential distance exceeds the whole budget. -/
+theorem many_outside (v : Nat) (large : 4000 ≤ v+3) (level : tet (v+3) ≤ n)
+    (x b : Fin n) (tiny : x.val+1 = tet v) (cut : n = b.val+3*(v+3)^2/8)
+    (c : Board n 5) (left right : List (Move n 5)) (a : Move n 5)
+    (legal : LegalPath c (left++a::right)) (big : b ≤ a.1)
+    (allMoved : ∀ i, Visits (left++a::right) i)
+    (budget : (left++a::right).length ≤ 21*2^(v+3)*(v+3))
+    (smaller : ∀ k, k ≤ n → TowerLowerBound k 5 (frameFive k)) (P : Fin 5) :
+    tri (v+3+8) < (outsideCandidates x b P (run c left)).length := by
+  apply outside_of_retained_cost (v := v) (D := 21*2^(v+3)*(v+3)) x b tiny _ c left right a legal big allMoved budget smaller P
+  · intro y hy
+    have size := retained_size (v+3) _ y large rfl hy
+    have levels := two_level_difference (v+1)
+    change tet (v+3) = tet (v+1)+(v+3)^2 at levels
+    have room : tet (v+1)+176*(v+3) ≤ b.val-y := by omega
+    exact ⟨by omega,retained_cost v _ room⟩
+  · have levels : tet (v+3)=tet (v+1)+(v+3)^2 := two_level_difference (v+1)
+    have := tet_mono (show v ≤ v+1 by omega)
     omega
 
 private theorem four_price (L y : Nat) (many : tri (L+8) ≤ y) :
@@ -417,7 +433,7 @@ private theorem count_blocks (L : Nat) (large : 4000 ≤ L) (x b : Fin n) (xb : 
     (G : Nat) (bound : EssentialLowerBound (x.val+1) 5 (G+1))
     (four : ∀ y, 3 ≤ y → EssentialLowerBound y 4 ((frameFour y+7)/4))
     (M : Nat) (c : Board n 5) (ms : List (Move n 5)) (legal : LegalPath c ms)
-    (crowd : EveryStep (Crowded L x b) c ms) (budget : ms.length ≤ 21*2^L*L)
+    (crowd : EveryStep (Crowded L x b) c ms) (budget : min ms.length G ≤ 21*2^L*L)
     (fits : ms.length ≤ M*G) (ds : List (Fin n)) (sorted : ds.Pairwise (· < ·))
     (above : ∀ i ∈ ds, b ≤ i) (vis : ∀ i ∈ ds, Visits ms i) :
     ds.length ≤ M*(L+L/10) := by
@@ -462,6 +478,31 @@ private theorem count_blocks (L : Nat) (large : 4000 ≤ L) (x b : Fin n) (xb : 
     rw [flip] at part
     rw [Nat.succ_mul]; omega
 
+private theorem count_large (L n t h G M : Nat) (large : 4000 ≤ L)
+    (tp : 0 < t) (hp : 0 < h) (room : h+t ≤ n)
+    (bound : EssentialLowerBound t 5 (G+1))
+    (four : ∀ y, 3 ≤ y → EssentialLowerBound y 4 ((frameFour y+7)/4))
+    (c : Board n 5) (ms : List (Move n 5)) (legal : LegalPath c ms) (allMoved : ∀ i, Visits ms i)
+    (blockBudget : min ms.length G ≤ 21*2^L*L) (fits : ms.length ≤ M*G)
+    (crowd : ∀ x b : Fin n, x.val+1=t → n=b.val+h → x < b → EveryStep (Crowded L x b) c ms) :
+    h ≤ M*(L+L/10) := by
+  let b : Fin n := ⟨n-h,by omega⟩
+  let x : Fin n := ⟨t-1,by omega⟩
+  have cut : n = b.val+h := by dsimp [b]; omega
+  have tiny : x.val+1 = t := by dsimp [x]; omega
+  have xb : x < b := by change t-1 < n-h; omega
+  let f : Fin h → Fin n := fun i => ⟨b.val+i.val,by have := i.isLt; omega⟩
+  let ds := (List.finRange h).map f
+  have sorted : ds.Pairwise (· < ·) := by
+    apply List.pairwise_iff_getElem.mpr
+    intro i j hi hj lt; simpa [ds,f,Fin.lt_def] using lt
+  have all := count_blocks _ large x b xb G (tiny ▸ bound) four M c ms legal (crowd x b tiny cut xb) blockBudget fits ds sorted
+    (fun i hi => by obtain ⟨j,_,rfl⟩ := List.mem_map.mp hi; change b.val ≤ b.val+j.val; omega)
+    (fun i _ => allMoved i)
+  simpa [ds] using all
+
+
+
 /-- Concrete path form of the large-disk count used at both levels. -/
 theorem phase_count (v n G M : Nat) (large : 4000 ≤ v+3) (level : tet (v+3) ≤ n)
     (bound : EssentialLowerBound (tet v) 5 (G+1))
@@ -478,24 +519,33 @@ theorem phase_count (v n G M : Nat) (large : 4000 ≤ v+3) (level : tet (v+3) �
   have sq := Nat.mul_le_mul_right (v+3) large
   have room : h+tet v ≤ n := by dsimp [h]; omega
   have hp : 0 < h := by dsimp [h]; rw [Nat.pow_two]; omega
-  let b : Fin n := ⟨n-h,by omega⟩
-  let x : Fin n := ⟨tet v-1,by omega⟩
-  have cut : n = b.val+h := by dsimp [b]; omega
-  have tiny : x.val+1 = tet v := by dsimp [x]; omega
-  have xb : x < b := by change tet v-1 < n-h; omega
-  have crowd := steps_from_splits (T := Crowded (v+3) x b) c ms (by
-    intro left a right e big P
-    subst ms
-    exact many_outside v large level x b tiny cut c left right a legal big allMoved budget smaller P)
-  let f : Fin h → Fin n := fun i => ⟨b.val+i.val,by have := i.isLt; omega⟩
-  let ds := (List.finRange h).map f
-  have sorted : ds.Pairwise (· < ·) := by
-    apply List.pairwise_iff_getElem.mpr
-    intro i j hi hj lt; simpa [ds,f,Fin.lt_def] using lt
-  have all := count_blocks _ large x b xb G (tiny ▸ bound) four M c ms legal crowd budget fits ds sorted
-    (fun i hi => by obtain ⟨j,_,rfl⟩ := List.mem_map.mp hi; change b.val ≤ b.val+j.val; omega)
-    (fun i _ => allMoved i)
-  simpa [ds] using all
+  apply count_large (v+3) n (tet v) h G M large pos hp room bound four c ms legal allMoved
+    (Nat.le_trans (Nat.min_le_left ..) budget) fits
+  intro x b tiny cut _
+  apply steps_from_splits
+  intro left a right e big P
+  subst ms
+  exact many_outside v large level x b tiny cut c left right a legal big allMoved budget smaller P
+
+/-- Count the largest h disks in blocks of G moves using a supplied
+lower bound on the cost of a retained tower at every large move. -/
+theorem phase_count_of_cost (L v n h D G M : Nat) (large : 4000 ≤ L)
+    (tp : 0 < tet v) (hp : 0 < h) (room : h+tet v ≤ n)
+    (price : ∀ y, y ≤ tri (L+8) → 0 < n-h-y ∧
+      2*(D+(frameFive (tet v)+8*(v+1)*2^v)) < frameFive (n-h-y)+1)
+    (smallBlocks : G ≤ 21*2^L*L) (bound : EssentialLowerBound (tet v) 5 (G+1))
+    (four : ∀ y, 3 ≤ y → EssentialLowerBound y 4 ((frameFour y+7)/4))
+    (smaller : ∀ k, k ≤ n → TowerLowerBound k 5 (frameFive k))
+    (c : Board n 5) (ms : List (Move n 5)) (legal : LegalPath c ms) (allMoved : ∀ i, Visits ms i)
+    (budget : ms.length ≤ D) (fits : ms.length ≤ M*G) : h ≤ M*(L+L/10) := by
+  apply count_large L n (tet v) h G M large tp hp room bound four c ms legal allMoved
+    (Nat.le_trans (Nat.min_le_right ..) smallBlocks) fits
+  intro x b tiny cut top
+  apply steps_from_splits
+  intro left a right e big P
+  subst ms
+  apply outside_of_retained_cost x b tiny _ c left right a legal big allMoved budget smaller P _ top
+  rwa [show b.val=n-h by omega]
 
 
 private theorem excess_disks (L : Nat) (large : 4050 ≤ L) :
@@ -505,14 +555,14 @@ private theorem excess_disks (L : Nat) (large : 4050 ≤ L) :
 
 /-- The saturated-case bootstrap. Only the four-peg essential bound, the
 five-peg seed six levels below L, and tower induction through n are inputs. -/
-theorem two_stage_essential (L n : Nat) (large : 4096 ≤ L) (level : tet L ≤ n)
+theorem two_stage_essential (L n : Nat) (large : 4053 ≤ L) (level : tet L ≤ n)
     (smaller : ∀ k, k ≤ n → TowerLowerBound k 5 (frameFive k))
     (four : ∀ y, 3 ≤ y → EssentialLowerBound y 4 ((frameFour y+7)/4))
     (seed : EssentialLowerBound (tet (L-6)) 5 ((L-7)*2^(L-12))) :
     EssentialLowerBound n 5 (21*2^L*L+1) := by
   let v := L-6
   have lv : L=v+6 := by dsimp [v]; omega
-  have vg : 4090 ≤ v := by omega
+  have vg : 4047 ≤ v := by omega
   let a := 2^(v-6)
   let G := (v-1)*a-1
   have ap : 0 < a := Nat.two_pow_pos _
@@ -579,7 +629,7 @@ theorem after_departure_exceeds_budget (L : Nat) (large : 4096 ≤ L) (src dst :
     (bottom : ∀ i, ∃ d, b ≤ d ∧
       run (fun _ => src) (xs++(b,dst)::ys) d = run (fun _ => src) (xs++(b,dst)::ys) i) :
     21*2^L*L < (belowMoves b ys).length :=
-  after_departure_lower_bound src dst b xs ys _ (two_stage_essential L _ large level smaller four seed)
+  after_departure_lower_bound src dst b xs ys _ (two_stage_essential L _ (by omega) level smaller four seed)
     first legal bottom
 
 

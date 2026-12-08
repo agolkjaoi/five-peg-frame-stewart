@@ -4,4 +4,4 @@ defaultTargets = ["HanoiProofs"]
 [[lean_lib]]
 name = "HanoiProofs"
 srcDir = "lean"
-roots = ["HanoiEvacuation", "HanoiIntervalBound", "HanoiRoundTrip", "HanoiTracking", "HanoiFourPeg", "HanoiFivePeg", "HanoiMarks", "HanoiLanding", "HanoiFrameLevels", "HanoiMarkBudget", "HanoiPreparation", "HanoiEndgame", "HanoiWindows", "HanoiLargeLevel", "HanoiEssential"]
+roots = ["HanoiEvacuation", "HanoiIntervalBound", "HanoiRoundTrip", "HanoiTracking", "HanoiFourPeg", "HanoiFivePeg", "HanoiMarks", "HanoiLanding", "HanoiFrameLevels", "HanoiMarkBudget", "HanoiPreparation", "HanoiEndgame", "HanoiWindows", "HanoiLargeLevel", "HanoiEssential", "HanoiSaturated"]

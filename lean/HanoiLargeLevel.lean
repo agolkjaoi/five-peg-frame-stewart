@@ -1,5 +1,5 @@
 import HanoiWindows
-import HanoiEssential
+import HanoiSaturated
 
 /-! The large-level endgame starting from a shortest path. The deficit
 bound and the external four- and five-peg distance bounds are explicit. -/
@@ -501,5 +501,131 @@ theorem counterexample_requires_many_large_disks
     (fun k hk => smaller k (Nat.le_trans hk b.isLt)) fourEssential (seed L large)
     A ms shortest.legal (shortest.evacuated b).1 minimal
   omega
+
+
+/-- The two rank groups and the final peg used by the parking schedule. -/
+def bottomProblem (A X : Fin 5) (ms : List (Move n 5)) (b : Fin n) : MarkProblem n :=
+  ⟨run (fun _ => A) ms b,A,X,diskPrefix (b.val+1) b.isLt,diskSuffix (b.val+1) b.isLt⟩
+
+/-- The remaining fee comparison in (4). The initial and terminal transfers
+are included in the literal schedule bound used by parking_evacuation. -/
+def AffordableSplit (L z : Nat) (blocks : List (ParkingBlock n)) : Prop :=
+  ∃ j, z ≤ j ∧ j ≤ tri L ∧ (blocks.length+1)*frameFour j ≤ (j-z)*2^(L-1)
+
+/-- Every oversized least counterexample produces an actual schedule with an
+interior index 41 ≤ z < Z on which every candidate split exceeds its allowance. -/
+theorem counterexample_requires_costly_marks
+    (failure : ¬ TowerLowerBound (n+1) 5 (frameFive (n+1))) (huge : 11478429700 < n+1)
+    (smaller : ∀ t, t ≤ n → TowerLowerBound t 5 (frameFive t))
+    (four : ∀ t, TowerLowerBound t 4 (frameFour t))
+    (fiveEssential : ∀ L : Nat, 4096 ≤ L → EssentialLowerBound (tet (L/2)) 5 (2^(L/2-7)))
+    (fourEssential : ∀ y, 3 ≤ y → EssentialLowerBound y 4 ((frameFour y+7)/4))
+    (seed : ∀ L : Nat, 4096 ≤ L → EssentialLowerBound (tet (L-11)) 5 ((L-12)*2^(L-17))) :
+    ∃ (A X : Fin 5) (ms : List (Move n 5)) (b : Fin n) (L : Nat),
+      A ≠ X ∧ Shortest (fun q => q ≠ A ∧ q ≠ X) (fun _ => A) ms ∧
+      2*ms.length+1 < frameFive (n+1) ∧ 4096 ≤ L ∧ tet L ≤ b.val ∧ b.val < tet (L+1) ∧
+      let g := bottomProblem A X ms b
+      let z := Saturated.deficitCut L (b.val+1) (movesOf g.small ms)
+      LargerAvoid b g.P (run (fun _ => A) ms) ∧
+      (∀ i, ∃ d, b ≤ d ∧ run (fun _ => A) ms d = run (fun _ => A) ms i) ∧
+      41 ≤ z ∧ z < Saturated.cap L ∧ ∃ blocks,
+      g.schedule ⟨b,frameFive (b.val+1),0,0⟩ A ms = some blocks ∧ parkingMoves blocks = ms ∧
+      LegalParking g.P g.big (fun _ => A) blocks ∧ ¬ AffordableSplit L z blocks := by
+  obtain ⟨A,X,ms,ne,shortest,short,obstruction⟩ := counterexample_requires_large_deficit
+    failure huge smaller four fiveEssential fourEssential
+  obtain ⟨b,bottom,minimal⟩ := smallest_bottom (run (fun _ => A) ms) (by omega)
+  obtain ⟨L,large,lo,hi,over⟩ := obstruction _ b rfl bottom
+  let r := b.val+1
+  let g := bottomProblem A X ms b
+  let ℓ := movesOf g.small ms
+  let z := Saturated.deficitCut L r ℓ
+  have sub := fun t (h : t ≤ r) => smaller t (Nat.le_trans h b.isLt)
+  have unsat : z < Saturated.cap L := Saturated.deficitCut_lt_cap L large b lo hi sub fourEssential
+    (seed L large) A ms shortest.legal (shortest.evacuated b).1 minimal
+  have success : frameFive (r-z) ≤ ℓ := (Saturated.deficitCut_spec L r ℓ).1.resolve_left (Nat.ne_of_lt unsat)
+  change 40*2^L < frameFive r-ℓ at over
+  have room : r-tet L ≤ tri (L+1) := by change b.val < tet L+tri (L+1) at hi; dsimp [r]; omega
+  have order : 41 ≤ z := by
+    apply Nat.le_of_not_gt
+    intro small
+    have rank := tet_mono (show 10 ≤ L by omega)
+    change 220 ≤ tet L at rank
+    have slope := five_slope (j := L) (r := r) (e := r-tet L) (y := z)
+      (by dsimp [r]; omega) room (by dsimp [r]; omega)
+    have clamp := Nat.mul_le_mul_left (2^L) (show z ≤ 40 by omega)
+    rw [Nat.mul_comm _ 40] at clamp; omega
+  have len : g.small.length=r := by simp [g,bottomProblem,diskPrefix,r]
+  have sizes : r+g.big.length=n := by simp [g,bottomProblem,r,diskSuffix]; have := b.isLt; omega
+  have sorted := suffix_sorted r b.isLt
+  have ordered : g.Ordered := by
+    intro i hi j hj
+    have lower := (prefix_mem r b.isLt i).mp hi
+    have upper := (suffix_mem r b.isLt j).mp hj
+    omega
+  have used : g.P ≠ A ∧ g.P ≠ X := shortest.evacuated b
+  have off := (larger_avoid_of_final_bottom shortest used bottom).mono (B := OffPeg g.P g.big)
+    (fun _ avoid i mem => avoid i ((suffix_mem r b.isLt i).mp mem))
+  let lim : Limits n := ⟨b,frameFive r,0,0⟩
+  have lower : TowerLowerBound g.small.length 5 lim.W := by rw [len]; exact sub r (Nat.le_refl _)
+  obtain ⟨early,bs,scheduled,split,valid,_⟩ := g.schedule_from_tower lim A ms ordered
+    (diskPrefix_sorted r b.isLt) ne used.1.symm used.1.symm used.2.symm shortest.legal off
+    (fun i _ => shortest.evacuated i) lower (show ℓ < frameFive r by omega)
+  let blocks := ⟨omitPeg g.P A,early,.auxiliary⟩::bs
+  have moves : parkingMoves blocks = ms := split
+  refine ⟨A,X,ms,b,L,ne,shortest,short,large,lo,hi,bottom,minimal,order,unsat,blocks,scheduled,moves,valid,?_⟩
+  change ¬ AffordableSplit L z blocks
+  intro ⟨j,zj,jfit,affordable⟩
+  have saving := Saturated.saving_between_cuts L r z j (by omega) (by dsimp [r]; omega)
+    (by dsimp [r]; omega) zj jfit
+  let a := omitPeg g.P A
+  let x := omitPeg g.P X
+  have distinct : a ≠ x := fun eq => ne (omit_inj used.1.symm used.2.symm eq)
+  obtain ⟨safe,sa,sx⟩ := spare_peg (by decide) a x
+  have finish : Evacuated (fun q => q ≠ a ∧ q ≠ x) (onFour g.P g.big (run (fun _ => A) (parkingMoves blocks))) := by
+    rw [moves]
+    intro i
+    have free := off.finish _ (List.get_mem _ i)
+    have last := shortest.evacuated (g.big.get i)
+    exact ⟨fun eq => last.1 (omit_inj free used.1.symm eq),fun eq => last.2 (omit_inj free used.2.symm eq)⟩
+  have fee := parking_evacuation j _ (frameFour_costs j) g.P a x safe sa sx g.big sorted
+    (fun _ => A) blocks valid rfl finish
+  rw [moves] at fee
+  have triFits : tri L ≤ r := by
+    cases L with
+    | zero => exact Nat.zero_le _
+    | succ l => change tet l+tri (l+1) ≤ b.val at lo; dsimp [r]; omega
+  have tower := split_lower_bound (r := r) (k := g.big.length) (j := j) (ℓ := ℓ) (N := movesOf g.big ms)
+    a x distinct (by omega) (four _) (by omega)
+  have total : ℓ+movesOf g.big ms=ms.length := split_move_count r b.isLt ms
+  rw [sizes,total] at tower; omega
+
+
+/-- At the original cutoff the only additional interior estimate required
+is one affordable virtual tower on each generated candidate schedule. -/
+theorem least_failure_le_cutoff_of_interior_marks
+    (failure : ¬ TowerLowerBound (n+1) 5 (frameFive (n+1)))
+    (smaller : ∀ t, t ≤ n → TowerLowerBound t 5 (frameFive t))
+    (four : ∀ t, TowerLowerBound t 4 (frameFour t))
+    (fiveEssential : ∀ L : Nat, 4096 ≤ L → EssentialLowerBound (tet (L/2)) 5 (2^(L/2-7)))
+    (fourEssential : ∀ y, 3 ≤ y → EssentialLowerBound y 4 ((frameFour y+7)/4))
+    (seed : ∀ L : Nat, 4096 ≤ L → EssentialLowerBound (tet (L-11)) 5 ((L-12)*2^(L-17)))
+    (marks : 11478429700 < n+1 → ∀ (A X : Fin 5) (ms : List (Move n 5)) (b : Fin n) (L : Nat),
+      A ≠ X → Shortest (fun q => q ≠ A ∧ q ≠ X) (fun _ => A) ms → 2*ms.length+1 < frameFive (n+1) →
+      4096 ≤ L → tet L ≤ b.val → b.val < tet (L+1) →
+      let g := bottomProblem A X ms b
+      let z := Saturated.deficitCut L (b.val+1) (movesOf g.small ms)
+      LargerAvoid b g.P (run (fun _ => A) ms) →
+      (∀ i, ∃ d, b ≤ d ∧ run (fun _ => A) ms d = run (fun _ => A) ms i) →
+      41 ≤ z → z < Saturated.cap L → ∀ blocks,
+      g.schedule ⟨b,frameFive (b.val+1),0,0⟩ A ms = some blocks → parkingMoves blocks = ms →
+      LegalParking g.P g.big (fun _ => A) blocks → AffordableSplit L z blocks) :
+    n+1 ≤ 11478429700 := by
+  apply Nat.le_of_not_gt
+  intro huge
+  obtain ⟨A,X,ms,b,L,ne,shortest,short,large,lo,hi,bottom,minimal,first,last,
+      blocks,scheduled,replay,legal,expensive⟩ :=
+    counterexample_requires_costly_marks failure huge smaller four fiveEssential fourEssential seed
+  exact expensive (marks huge A X ms b L ne shortest short large lo hi bottom minimal first last
+    blocks scheduled replay legal)
 
 end Hanoi.MarkProblem

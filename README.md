@@ -9,14 +9,14 @@ Research notes, Lean 4 proofs, and finite-search code for the five-peg Tower of 
 | 対象 | 結果と検証範囲 |
 | --- | --- |
 | 21〜26枚 | 研究ノートと有限探索で得た最少手数は順に **127、143、159、175、191、207**。26枚では、小さい25枚を103手で退避する構成と、102手以内を除く下界を組み合わせる。[計算研究ノート](docs/README.md)・[26枚の証明と再現手順](docs/five-peg-two-largest.md) |
-| 最小反例の上限 **11,478,429,700枚** | **条件付きで Lean 検証済み**。`least_failure_le_original_cutoff` は、小円盤の手数の不足 $d\le40\cdot2^L$ と、4本・5本での距離下界などを仮定する。定理の宣言で仮定を確認できる。[Lean 定理](lean/HanoiLargeLevel.lean)・[対応する原稿](docs/five-peg-explicit-cutoff.md) |
+| 最小反例の上限 **11,478,429,700枚** | **条件付きで Lean 検証済み**。`least_failure_le_cutoff_of_interior_marks` は、既知の距離下界と、下記の $41\le z<Z$ での印の費用評価を仮定する。[Lean 定理](lean/HanoiLargeLevel.lean)・[対応する原稿](docs/five-peg-explicit-cutoff.md) |
 | 最小反例の候補 **27〜26,456枚** | 原稿が主張する範囲。52〜4095段の不等式には整数検算を使う。この上限の Lean 証明と、範囲内の全枚数の検証は未完。[有限段の還元](docs/five-peg-certified-levels.md)・[整数検算コード](checks/verify-five-peg-cutoff.cjs) |
 
 ## 証明をレビューする方へ
 
-式 (4) は、小円盤だけの塔の分割手数と候補経路での小円盤の手数との差 $d$ を $40\cdot2^L$ 以下に抑える主張である。$z=Z$ の場合に使う二段評価を Lean で証明した。$L\ge4096$ では、小さい塔に対する帰納仮定と Grosu の4本・5本杭の距離下界から、$T_L$ 枚以上の全円盤を少なくとも一度動かすには $21L2^L$ 手を超えると導ける。これを最小の底 $b$ の初出発に適用すると、$b$ より大きい円盤の枚数 $k$ が $20L$ 未満の短い退避を排除できる。[二段評価と退避の定理](lean/HanoiEssential.lean)・[原稿との対応](docs/five-peg-explicit-cutoff.md#saturated-case)
+式 (4) は、小円盤の塔の分割手数と実際の小円盤の手数との差を $40\cdot2^L$ 以下に抑える主張である。原稿では、この差を埋めるのに塔から何枚引けばよいかを $z$ とし、上限を $Z$ と置く。**$z=Z$ の場合を Lean で排除した。** $L\ge4096$、$m\ge T_L$ のとき、小さい塔の帰納仮定と4本・5本杭の距離下界から、任意の配置で全 $m$ 枚を動かすには $\lfloor 2^L L^2/12\rfloor+1$ 手以上を要する。これを最小の底の初出発後に適用すると、すでに $Z$ より小さい枚数で差を埋められる。[Lean の証明](lean/HanoiSaturated.lean)・[原稿の定数と別証](docs/five-peg-explicit-cutoff.md#quadratic-essential)
 
-次のレビュー対象は、$z=Z$ の候補経路の印の個数と費用から **$k<20L$** を導く前段である。Lean 側の出発点は `Hanoi.MarkProblem.counterexample_requires_many_large_disks`。元の上限を超える最小反例があれば、仮定した距離下界のもとで、同じ退避・同じ最小の底について $d>40\cdot2^L$ と $k\ge20L$ が同時に成立する。もう一方の $z<Z$ の場合を含め、式 (4) 全体の形式化は残っている。[最小反例の必要条件](lean/HanoiLargeLevel.lean)・[式 (4) の原稿](docs/five-peg-explicit-cutoff.md#deficit-bound)
+**次のレビュー対象は $41\le z<Z$ での印の総費用である。** 退避経路から Lean が生成する区間数を $B$、$U_L=L(L+1)/2$ とする。残るのは、仮想の4本杭の塔を動かす費用が $(B+1)F_4(j)\le(j-z)2^{L-1}$ になる $z\le j\le U_L$ を、その経路について一つ見つけること。これを仮定した `least_failure_le_cutoff_of_interior_marks` が元の上限を与える。$41\le z<400$ の数表は検証済みで、実際の印の個数との接続は残っている。[閾値定理と費用の定義](lean/HanoiLargeLevel.lean)・[有限表の証明](lean/HanoiIntervalBound.lean)
 
 ## 再現方法
 
@@ -28,7 +28,7 @@ node checks/verify26-witness.cjs
 node checks/verify-five-peg-cutoff.cjs 52 52
 ```
 
-`lake build` は15本の Lean ファイルを検証する。2番目のコマンドは103手の具体例を再生する。3番目は52段だけの整数検算で、出力の `misses.large` と `misses.terminal` がともに0ならその段は通過する。52〜4095段の全検算には引数を省く。26枚の下界を追試する方法は、保存済みの親集合から始める手順と、親集合を生成し直す手順の両方を記載した。[26枚の再現手順](docs/five-peg-two-largest.md)
+`lake build` は16本の Lean ファイルを検証する。2番目のコマンドは103手の具体例を再生する。3番目は52段だけの整数検算で、出力の `misses.large` と `misses.terminal` がともに0ならその段は通過する。52〜4095段の全検算には引数を省く。26枚の下界を追試する方法は、保存済みの親集合から始める手順と、親集合を生成し直す手順の両方を記載した。[26枚の再現手順](docs/five-peg-two-largest.md)
 
 | ディレクトリ | 内容 |
 | --- | --- |

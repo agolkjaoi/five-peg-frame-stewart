@@ -14,9 +14,9 @@
 
 最初の大きな上限 **11,478,429,700枚** は、条件付きの定理 `least_failure_le_original_cutoff` として Lean で検証した。この上限を超える最小反例があると、十分短い最短退避が存在し、退避先のどの底を選んでも段番号は $L\ge4096$、小円盤の手数の不足は $d>40\cdot2^L$ となる。従って、原稿の式 (4) に従い、少なくとも一つの底について $d\le40\cdot2^L$ を示せば矛盾する。最短退避からの印の生成、再使用の手と指定区間の選択、追跡が0枚・1枚の場合を含む手数比較はすべて定理内で行う。式 (4) の証明、4本杭の塔移動下界、4本・5本で全円盤が動く経路の下界は入力として残る。26,456枚への改良は原稿と整数検算による。[条件付き閾値定理](../lean/HanoiLargeLevel.lean) ／ [指定区間の選択](../lean/HanoiWindows.lean) ／ [終盤の手数比較](../lean/HanoiEndgame.lean)
 
-$L\ge4096$ の二段評価は、全円盤が動く合法経路に対して Lean で証明した。小さい塔に対する帰納仮定と4本・5本杭の距離下界を入力すると、最小の底より大きい円盤が $20L$ 枚未満の短い退避を排除できる。原稿で $z=Z$ からこの枚数条件を導く印の評価は未形式化である。[二段評価とその仮定](../lean/HanoiEssential.lean)
+$L\ge4096$ では、全円盤が動く経路の二段評価にもう一段重ね、$\Gamma_5(m)>2^L L^2/12$（$m\ge T_L$）を小さい塔の帰納仮定と Grosu の距離下界から Lean で導いた。これで最小の底に対して $z=Z$ を除ける。元の上限について原稿から Lean に接続すべき箇所は $41\le z<Z$ の印の総費用である。[別証と残る不等式](five-peg-explicit-cutoff.md#quadratic-essential) ／ [飽和する場合の形式証明](../lean/HanoiSaturated.lean)
 
-最小の底の初出発後の手数下界、$41\le z<400$ の逆数和と明示的上界用の二つの尾部、終盤の往復を差し引く式 (8) も検証した。式 (9) は、印を置いた区間と式 (5) の予算から4本杭の退避経路を構成して得られる。リポジトリ直下で `lake build` を実行すると、Lean 4.19.0 とその標準ライブラリで15本のファイルをまとめて検証できる。[退避経路](../lean/HanoiEvacuation.lean) ／ [逆数和](../lean/HanoiIntervalBound.lean) ／ [終盤の往復](../lean/HanoiRoundTrip.lean) ／ [4本杭への射影](../lean/HanoiTracking.lean) ／ [配置合わせと式 (9)](../lean/HanoiFourPeg.lean)
+最小の底の初出発後の手数下界、$41\le z<400$ の逆数和と明示的上界用の二つの尾部、終盤の往復を差し引く式 (8) も検証した。式 (9) は、印を置いた区間と式 (5) の予算から4本杭の退避経路を構成して得られる。リポジトリ直下で `lake build` を実行すると、Lean 4.19.0 とその標準ライブラリで16本のファイルをまとめて検証できる。[退避経路](../lean/HanoiEvacuation.lean) ／ [逆数和](../lean/HanoiIntervalBound.lean) ／ [終盤の往復](../lean/HanoiRoundTrip.lean) ／ [4本杭への射影](../lean/HanoiTracking.lean) ／ [配置合わせと式 (9)](../lean/HanoiFourPeg.lean)
 
 十分大きな $n$ では真の最少手数が $H_5(n)=\min_{0\le t<n}(2H_5(t)+F_4(n-t))$ を満たすことも導いた。右辺は小さい5本の塔の真の手数 $H_5(t)$ を含むため、有限の初期値が結論を左右する。[十分大きな枚数での漸化式](five-peg-eventual-recurrence.md)
 
