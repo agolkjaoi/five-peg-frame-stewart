@@ -51,7 +51,7 @@ node checks/verify-five-peg-cutoff.cjs 52 52
 node checks/verify-five-peg-cutoff.cjs
 ~~~
 
-Both `misses.large` and `misses.terminal` should be zero. For the single-level example the reported size bound is explicitly conditional on excluding all higher levels. When levels 52 and above are excluded, the size conversion also checks the necessary parts of levels 50 and 51. For the full run, look for `largestPossibleFirstSize: 25001`. A failed level gives exit code 1. [Output logic](../../checks/verify-five-peg-cutoff.cjs)
+Both `misses.large` and `misses.terminal` should be zero. For the single-level example the reported size bound is explicitly conditional on excluding all higher levels. When levels 52 and above are excluded, the size conversion also checks the necessary parts of levels 50 and 51. For the full run, look for `largestPossibleFirstSize: 23658`. A failed level gives exit code 1. [Output logic](../../checks/verify-five-peg-cutoff.cjs)
 
 After excluding all $L\ge52$, a candidate above $T_{52}$ must have $r\le T_{52}=24{,}804$ and $n\le T_{54}=27{,}720$. For $T_i<r\le T_{i+1}$ the manuscript uses
 
@@ -61,6 +61,21 @@ $$
 
 where $\gamma_i$ bounds $\Gamma_5(T_i)$. Every one of the $r-1$ disks must move. Projecting onto the smallest $t\le r-1$ allows the checker to use the latest certified sample $t$ in that level. At the old endpoint of 26,456 only $r=24{,}804$ survived the coarse bound, and the sample at $t=24{,}631$ excludes it. This change alone lowers the cutoff to 26,450.
 
-The final certificate tests whether a first failure can have **more than 25,001 disks**. At level 51, the terminal estimates pass, as do the checks for interior cuts. For the capped cut $z=Z=247$, the existing bound gives $k\le1{,}183$, where $n=r+k+1$. A rectangle with upper corner $(r_h,k_h)$ can be skipped if $r_h+k_h+1\le25{,}001$. All remaining rectangles pass the path estimates. Testing 25,001 itself leaves the cell $r=24{,}804,\ k=196$ unresolved.
+### Cutting at the second bottom disk
 
-At levels through 50, the sampled bounds alone require $n\le25{,}014$. For the 13 sizes from 25,002 through 25,014, exactly 84 pairs $(n,r)$ survive that first test. All have level 50 and $k\ge1{,}575$. Large deficits are excluded there, since any surviving capped cut requires $k\le1{,}208$. For a remaining cut $z\le40$, the small disks have made at least $F_5(r-40)$ moves. The checker verifies $2F_5(r-40)+F_4(n-r)\ge F_5(n)$ for every surviving pair. This gives the range **27 through 25,001**. The two-peg parking estimate improves a bound for particular move sequences separately. [Finite search evidence](finite-search.md) · [Two-peg parking](README.md#parking-a-virtual-tower-on-two-pegs)
+In the four-peg projection let $c$ be the smaller of the two final bottom disks. The $h$ disks larger than $c$ avoid its peg throughout and must transfer on three pegs. If $G(n-1)-G(n-2)=2^s$, the repeated-clearing bound and optimality at smaller sizes require $h\le s$ for a first failure. Here $s=\operatorname{level}(r+k)-1$ and $n=r+k+1$. [Three-peg restriction](../psi-five-repeated.md#three-outer)
+
+Cut just before $c$ first leaves the starting peg $A$. Fix a parking schedule with at most $M$ placements and let $p$ count those already made. With $j$ virtual disks, the prefix clears two pegs for the $k-h-1+j$ disks smaller than $c$. In the suffix, including the move of $c$, all $k+j$ disks move. Both final bottom disks were still on $A$ at the cut, so a smaller disk remaining on either destination would block its eventual bottom. A disk on any other peg must move to reach a destination. Put one extra largest disk under the stack on $A$ and move it between the two empty pegs at the end. This makes the suffix an essential path on $k+j+1$ disks at the price of one move.
+
+The same parking schedule works for any virtual height. Each half bounds a separate count of real moves, so its height can be optimized independently. For a finite set of heights $S$ containing zero, the real move count satisfies
+
+$$
+N\ \ge\ \min_{1\le p\le M}\left[
+\max_{j\in S}\{e_4(k-h-1+j)-pF_4(j)\}
++\max_{j\in S}\{\Gamma_4(k+j+1)-1-(M-p)F_4(j)\}
+\right].
+$$
+
+At the former endpoint of 25,001 disks, $r=24{,}804,\ k=196,\ h\le51$ and $M=7$. Even the common height $j=1{,}326$ requires at least $36{,}028{,}797{,}018{,}963{,}962$ real moves, above the available $32{,}791{,}834{,}786{,}791{,}423$. The checker tries separate triangular heights up to $U_{L+12}$ on small cells with $M\le16$. [Japanese derivation](../five-peg-certified-levels.md#second-bottom)
+
+For $n>23{,}658$, the capped, interior and terminal tests now pass at levels 50 and 51. Through level 49, the sampled bounds alone give $n\le23{,}631$. The checker also tries every $r$ at 23,632 and checks the subsequent increments. Together with the finite search through 26 disks, the remaining interval is **27 through 23,658**. At 23,658 itself the level-51 cell $r=23{,}450,\ k=207$ survives. With at most eight placements, the bound above is compatible with its budget only for $h=49$ or $50$ and $p=4$. [Finite search evidence](finite-search.md)

@@ -216,7 +216,18 @@ function checkCapCells(L,maxK,j0,cost0,capZ,coveredThrough) {
       if(start===end) console.log({L,cellLimit:cells});
       return false;
     }
-    const Nlo=max(evac4(kl),evac4(kl+j0)-cost0);
+    // For n=r+k+1 the marginal evacuation cost is 2^(level(r+k)-1).
+    // Deleting one of the h outer disks in the repeated-clearing bound
+    // rules out h above that exponent for a first failure.
+    const maxHigher=level(rh+kh)-1;
+    function projectedCost(disks) {
+      const before=evac4(Math.max(0,disks-maxHigher-1));
+      // All projected disks move from the second bottom's first departure
+      // onward. Append a largest disk move between the final empty pegs.
+      const after=essential4(disks+1)-1n;
+      return max(evac4(disks),before+after);
+    }
+    const Nlo=max(projectedCost(kl),projectedCost(kl+j0)-cost0);
     const inc=(five(rh+kh+1)-five(rh))/2n;
     const gamma=essentialAt(rl), Nhi=inc-gamma;
     if(Nlo>Nhi) return true;
@@ -245,7 +256,7 @@ function checkCapCells(L,maxK,j0,cost0,capZ,coveredThrough) {
     });
     count=min(count,1n+afterFirst/length);
     function stack(h) {
-      return evac4(kl+tri(h))-count*four(tri(h))>Nhi;
+      return projectedCost(kl+tri(h))-count*four(tri(h))>Nhi;
     }
     if(stack(L)) return true;
     for(let h=L<=81?1:Math.max(1,L-12);h<=L+12;h++) if(stack(h)) return true;
@@ -263,6 +274,27 @@ function checkCapCells(L,maxK,j0,cost0,capZ,coveredThrough) {
         }
         count=min(count,bounded);
         for(let h=1;h<=L+12;h++) if(stack(h)) return true;
+      }
+      // The parking schedule is independent of the virtual tower height.
+      // Optimize the prefix and suffix separately for each possible number
+      // of placements before the first departure of the second bottom disk.
+      if(count<=16n) {
+        const costs=[];
+        for(let v=0;v<=L+12;v++) {
+          const j=tri(v);
+          costs.push({tower:four(j),prefix:evac4(Math.max(0,kl+j-maxHigher-1)),
+            suffix:essential4(kl+j+1)-1n});
+        }
+        let excluded=true;
+        for(let used=1n;used<=count;used++) {
+          let prefix=0n,suffix=0n;
+          for(const cost of costs) {
+            prefix=max(prefix,cost.prefix-used*cost.tower);
+            suffix=max(suffix,cost.suffix-(count-used)*cost.tower);
+          }
+          if(prefix+suffix<=Nhi) { excluded=false; break; }
+        }
+        if(excluded) return true;
       }
     }
     if(rl===rh && kl===kh) {
@@ -553,7 +585,7 @@ function upperSize(c) {
             const bound=five(size)+four(next-size)+2n*lower+1n;
             assert.ok(bound>=five(next));
           }
-          if(c===51 || c===52) assert.ok(four(next+1-tetra(c))-four(next-tetra(c))>=five(upper)-five(upper-1));
+          if(c>=50 && c<=52) assert.ok(four(next+1-tetra(c))-four(next-tetra(c))>=five(upper)-five(upper-1));
         }
         return n;
       }
@@ -561,27 +593,15 @@ function upperSize(c) {
   }
   return floor;
 }
-// With levels 52 and above excluded, only the part of level 51 above the
-// proposed disk cutoff matters. At level 50 check the small-cut estimate
-// directly on the few disk counts left by the essential bounds.
+// With levels 52 and above excluded, check the portions of levels 50 and
+// 51 above the proposed cutoff. The sampled bounds suffice below level 50.
 function cutoffBelowLevel52() {
-  const cutoff=25001;
-  const top=largeDeficit(51,cutoff);
-  assert.ok(top && terminal(51,top), "uncovered level-51 path above cutoff");
-  assert.ok(largeDeficit(50,cutoff), "uncovered large deficit at level 50");
-  const upper=upperSize(51);
-  for(let n=cutoff+1;n<=upper;n++) {
-    for(let r=1;r<=tetra(51);r++) {
-      const L=level(r-1);
-      const lower=sampledEssential(r-1,L);
-      const fourCost=four(n-r);
-      if(five(r)+2n*lower+fourCost+1n>=five(n)) continue;
-      assert.equal(L,50, "uncovered lower level");
-      // The large-cut proof leaves z<=40, hence at least F(r-40)
-      // small-disk moves. The large disks contribute e4(n-r-1).
-      assert.ok(2n*five(Math.max(0,r-40))+fourCost>=five(n), "uncovered small cut at level 50");
-    }
+  const cutoff=23658;
+  for(const L of [50,51]) {
+    const large=largeDeficit(L,cutoff);
+    assert.ok(large && terminal(L,large), `uncovered level-${L} path above cutoff`);
   }
+  assert.ok(upperSize(50)<=cutoff, "uncovered size below level 50");
   return cutoff;
 }
 if(lastMiss<end && lastMiss+1<=81){

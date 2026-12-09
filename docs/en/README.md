@@ -22,7 +22,7 @@ For the formal theorem, start with the [cutoff proof guide](cutoff.md). For runn
 
 **The original explicit cutoff.** A hypothetical least counterexample above $T_{4098}$ would give a short evacuation at level $L\ge4096$. The proof counts small- and large-disk moves along this path to rule it out. The final theorem in Lean needs Bousch’s four-peg metric inequality. [English proof and theorem names](cutoff.md#the-lean-theorem) · [Japanese manuscript](../five-peg-explicit-cutoff.md)
 
-**The finite-level refinement.** Integer inequalities exclude levels 52 through 4095. Checking the remaining portions of levels 50 and 51 leaves 25,001 as the largest candidate for a first failure in the manuscript. The finite levels and this conversion still need formalization. [English calculation and commands](cutoff.md#the-smaller-cutoff) · [Japanese manuscript](../five-peg-certified-levels.md)
+**The finite-level refinement.** Integer inequalities exclude levels 52 through 4095. Checking the remaining portions of levels 50 and 51 leaves 23,658 as the largest candidate for a first failure in the manuscript. The finite levels and this conversion still need formalization. [English calculation and commands](cutoff.md#the-smaller-cutoff) · [Japanese manuscript](../five-peg-certified-levels.md)
 
 ## How the argument uses the destination pegs
 
