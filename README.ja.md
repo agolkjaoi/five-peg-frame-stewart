@@ -12,7 +12,7 @@ Research notes, Lean 4 proofs, and finite-search code for the five-peg Tower of 
 | --- | --- |
 | 21〜26枚 | 研究ノートと有限探索で得た最少手数は順に **127、143、159、175、191、207**。26枚では、小さい25枚を103手で退避する構成と、102手以内を除く下界を組み合わせる。[計算研究ノート](docs/README.md)・[26枚の証明と再現手順](docs/five-peg-two-largest.md) |
 | 最小反例の上限 **11,478,429,700枚** | **Bousch の4本杭距離定理（定理2.9）を前提に Lean 検証済み**。最短退避の印の個数と費用を経路から導出した。この上限まで全枚数の下界を確認すれば、任意の枚数に結論が及ぶ。[上限定理と有限範囲への還元](lean/HanoiLargeLevel.lean)・[証明の要点](docs/five-peg-explicit-cutoff.md#interior-marks-lean) |
-| 最小反例の候補 **27〜26,456枚** | 原稿が主張する範囲。52〜4095段の不等式には整数検算を使う。この上限の Lean 証明と、範囲内の全枚数の検証は未完。[有限段の還元](docs/five-peg-certified-levels.md)・[整数検算コード](checks/verify-five-peg-cutoff.cjs) |
+| 最小反例の候補 **27〜25,001枚** | 原稿と整数検算による範囲。52〜4095段に加え、50・51段では25,001枚を超える候補を除いた。この上限の Lean 証明と、範囲内の全枚数の検証は未完。[有限段の還元](docs/five-peg-certified-levels.md)・[整数検算コード](checks/verify-five-peg-cutoff.cjs) |
 
 ## 証明をレビューする方へ
 
@@ -32,7 +32,7 @@ node checks/verify26-witness.cjs
 node checks/verify-five-peg-cutoff.cjs 52 52
 ```
 
-`lake build` は21本の Lean ファイルを検証する。2番目のコマンドは103手の具体例を再生する。3番目は52段だけの整数検算で、出力の `misses.large` と `misses.terminal` がともに0ならその段は通過する。52〜4095段の全検算には引数を省く。26枚の下界を追試する方法は、保存済みの親集合から始める手順と、親集合を生成し直す手順の両方を記載した。[26枚の再現手順](docs/five-peg-two-largest.md)
+`lake build` は21本の Lean ファイルを検証する。2番目のコマンドは103手の具体例を再生する。3番目は52段を検算し、50・51段を使った枚数上限も再計算する。52〜4095段の全検算には引数を省く。26枚の下界を追試する方法は、保存済みの親集合から始める手順と、親集合を生成し直す手順の両方を記載した。[26枚の再現手順](docs/five-peg-two-largest.md)
 
 | ディレクトリ | 内容 |
 | --- | --- |

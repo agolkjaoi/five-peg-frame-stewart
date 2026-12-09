@@ -10,7 +10,7 @@ How many moves does it take to transfer a tower of $n$ disks between two of five
 | --- | --- |
 | **21 through 26 disks** | The notes and finite searches give minimum transfer lengths of **127, 143, 159, 175, 191 and 207** moves, respectively. For 26 disks, a 103-move evacuation gives a 207-move transfer. A separate search and argument exclude evacuations of 102 moves or fewer. [Proof outline and reproduction guide](docs/en/finite-search.md) |
 | **11,478,429,700 disks** | Assuming Bousch’s four-peg distance theorem (Theorem 2.9), Lean proves that **if the conjecture fails, its smallest counterexample is at most this size**. Lower bounds for every size through the cutoff would therefore settle all sizes. That finite check is open. [The exact theorem and its assumption](docs/en/cutoff.md#the-lean-theorem) |
-| **27 through 26,456 disks** | The manuscript narrows the possible size of a *smallest* counterexample to this interval, using integer checks at levels 52 through 4095. The 26,456 cutoff still needs a Lean proof. The cases in this interval remain open in the project, starting with 27 disks. [How the smaller cutoff is computed](docs/en/cutoff.md#the-smaller-cutoff) |
+| **27 through 25,001 disks** | The manuscript bounds the size of a *smallest* counterexample by checking levels 52 through 4095 and the portions of levels 50 and 51 above 25,001 disks. This cutoff still needs a Lean proof. The cases in this interval remain open in the project, starting with 27 disks. [How the smaller cutoff is computed](docs/en/cutoff.md#the-smaller-cutoff) |
 
 ## Reproduce the checks
 
@@ -22,7 +22,7 @@ node checks/verify26-witness.cjs
 node checks/verify-five-peg-cutoff.cjs 52 52
 ~~~
 
-The build checks the 21 Lean modules. The second command replays the 103-move witness. The third checks **one** level and reports zero misses for both tests when it passes. Omit the two arguments to check all 4,044 levels. For the 26-disk lower bound, you can replay the final search from the supplied data or regenerate the intermediate sets. [Finite search instructions](docs/en/finite-search.md#reproduce-the-26-disk-result)
+The build checks the 21 Lean modules. The second command replays the 103-move witness. The third checks level 52 and repeats the size calculation using levels 50 and 51. Omit the two arguments to check all 4,044 levels from 52 through 4095. For the 26-disk lower bound, you can replay the final search from the supplied data or regenerate the intermediate sets. [Finite search instructions](docs/en/finite-search.md#reproduce-the-26-disk-result)
 
 ## Read the proofs
 

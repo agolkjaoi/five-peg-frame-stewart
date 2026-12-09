@@ -184,7 +184,7 @@ for (let z=41; z<400; z++) {
 
 // In the capped case a virtual stack of j0 disks has already been carried
 // at cost at most cost0. Split only ranges that the coarser bounds leave open.
-function checkCapCells(L,maxK,j0,cost0,capZ) {
+function checkCapCells(L,maxK,j0,cost0,capZ,coveredThrough) {
   const a=pow(L), r0=tetra(L)+1, r1=tetra(L+1);
   const cutoffs=[];
   for(let i=L-1;i>=Math.max(1,L-32);i--) {
@@ -210,6 +210,8 @@ function checkCapCells(L,maxK,j0,cost0,capZ) {
   }
   let cells=0;
   function check(rl,rh,kl,kh) {
+    // A cell below the requested disk cutoff needs no exclusion.
+    if(rh+kh+1<=coveredThrough) return true;
     if(++cells>100000) {
       if(start===end) console.log({L,cellLimit:cells});
       return false;
@@ -277,7 +279,7 @@ function checkCapCells(L,maxK,j0,cost0,capZ) {
   return check(r0,r1,0,maxK);
 }
 
-function largeDeficit(L) {
+function largeDeficit(L,coveredThrough=0) {
   const a=pow(L), r0=tetra(L)+1, r1=tetra(L+1), W=five(r1);
   function miss(reason,data={}) {
     if(start===end) console.log({L,reason,...data});
@@ -330,8 +332,8 @@ function largeDeficit(L) {
   const capCost=rare*four(j0)+W*four(j0)/clearing4(Z+gap)+capPost;
   let maxK=firstAbove(8n*a*BigInt(L*L)+capCost,evac4)-1-j0;
   while(maxK>=0 && evac4(maxK+j0)>(five(r1+maxK+1)-five(r1))/2n-essential[L]+capCost) maxK--;
-  if(maxK<0) return {i,B};
-  if(maxK+1>=tri(L+2)) return checkCapCells(L,maxK,j0,capCost,Z)?{i,B}:miss("large group size",{maxK});
+  if(maxK<0 || r1+maxK+1<=coveredThrough) return {i,B};
+  if(maxK+1>=tri(L+2)) return checkCapCells(L,maxK,j0,capCost,Z,coveredThrough)?{i,B}:miss("large group size",{maxK});
   if (essential[L]>a*BigInt(maxK+1)) return {i,B};
   const y=firstAbove(a*BigInt(maxK+1),clearing4)-1;
   const points=new Set([r0,r1]);
@@ -350,7 +352,7 @@ function largeDeficit(L) {
       five(r-y)-five(r+maxK+1)+five(r));
     twicePrep=twicePrep===null?room:min(twicePrep,room);
   }
-  const fallback=()=>checkCapCells(L,maxK,j0,capCost,Z)?{i,B}:miss("capped case",{maxK,Z});
+  const fallback=()=>checkCapCells(L,maxK,j0,capCost,Z,coveredThrough)?{i,B}:miss("capped case",{maxK,Z});
   if(twicePrep<=0n) return fallback();
   const t=last(0,L-1,h=>2n*prep(tetra(h))<twicePrep);
   if(!t) return fallback();
@@ -512,28 +514,46 @@ for(let L=1;L<=end;L++){
   if(status){misses[status]++;lastMiss=L;}
 }
 console.log({start,end,misses,certifiedFrom:lastMiss+1});
+function sampledEssential(size,L) {
+  let lower=essential[L];
+  for(const sample of essentialSamples[L]) {
+    if(sample.t<=size) lower=max(lower,sample.g);
+  }
+  return lower;
+}
 // For v >= 12 a putative first counterexample satisfies v-2 <= L <= v.
-// At smaller v the search bound below already includes all n. The defined
-// range of this last calculation covers the improved small cutoffs.
+// At smaller v the search bound below already includes all n.
 function upperSize(c) {
   for(let v=12;v<75;v++) assert.ok(evac4(v*v-1)>fiveAt(v+1));
   const floor=tetra(Math.max(c,12)),upper=tetra(Math.max(c+2,12));
+  // After the bottom disk's departure all r-1 smaller disks move. A
+  // certified essential bound at t therefore applies from r=t+1 onwards.
+  const bands=[];
+  for(let i=0;i<c;i++) {
+    const samples=i===0?[{t:0,g:0n}]:essentialSamples[i];
+    for(let b=0;b<samples.length;b++) {
+      const {t,g}=samples[b];
+      const high=b+1<samples.length?samples[b+1].t:tetra(i+1);
+      bands.push({i,low:t+1,high,g});
+    }
+  }
   for(let n=upper;n>floor;n--) {
-    for(let i=0;i<c;i++) {
-      const low=tetra(i)+1,high=tetra(i+1);
+    for(const {i,low,high,g} of bands) {
       // On the band F(r) has slope 2^i. Before clamping, n-U_i is
       // a minimizer of F(r)+F4(n-r) for its linear extension.
       const r=Math.min(high,Math.max(low,n-tri(i)));
-      if(five(r)+four(n-r)+2n*essential[i]+1n<five(n)) {
+      if(five(r)+four(n-r)+2n*g+1n<five(n)) {
         if(n<upper) {
           // Independently check every r at the first excluded size. When
           // the following slope test holds this also checks the whole tail.
           const next=n+1;
           for(let size=1;size<=tetra(c);size++) {
-            const bound=five(size)+four(next-size)+2n*essential[level(size-1)]+1n;
+            const levelIndex=level(size-1);
+            const lower=sampledEssential(size-1,levelIndex);
+            const bound=five(size)+four(next-size)+2n*lower+1n;
             assert.ok(bound>=five(next));
           }
-          if(c===52) assert.ok(four(next+1-tetra(c))-four(next-tetra(c))>=five(upper)-five(upper-1));
+          if(c===51 || c===52) assert.ok(four(next+1-tetra(c))-four(next-tetra(c))>=five(upper)-five(upper-1));
         }
         return n;
       }
@@ -541,8 +561,31 @@ function upperSize(c) {
   }
   return floor;
 }
+// With levels 52 and above excluded, only the part of level 51 above the
+// proposed disk cutoff matters. At level 50 check the small-cut estimate
+// directly on the few disk counts left by the essential bounds.
+function cutoffBelowLevel52() {
+  const cutoff=25001;
+  const top=largeDeficit(51,cutoff);
+  assert.ok(top && terminal(51,top), "uncovered level-51 path above cutoff");
+  assert.ok(largeDeficit(50,cutoff), "uncovered large deficit at level 50");
+  const upper=upperSize(51);
+  for(let n=cutoff+1;n<=upper;n++) {
+    for(let r=1;r<=tetra(51);r++) {
+      const L=level(r-1);
+      const lower=sampledEssential(r-1,L);
+      const fourCost=four(n-r);
+      if(five(r)+2n*lower+fourCost+1n>=five(n)) continue;
+      assert.equal(L,50, "uncovered lower level");
+      // The large-cut proof leaves z<=40, hence at least F(r-40)
+      // small-disk moves. The large disks contribute e4(n-r-1).
+      assert.ok(2n*five(Math.max(0,r-40))+fourCost>=five(n), "uncovered small cut at level 50");
+    }
+  }
+  return cutoff;
+}
 if(lastMiss<end && lastMiss+1<=81){
-  const bound=upperSize(lastMiss+1);
+  const bound=lastMiss+1===52?cutoffBelowLevel52():upperSize(lastMiss+1);
   if(end===4095) console.log({largestPossibleFirstSize:bound});
   else console.log({sizeBoundIfAllHigherLevelsExcluded:bound});
 }

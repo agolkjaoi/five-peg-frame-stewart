@@ -51,7 +51,7 @@ node checks/verify-five-peg-cutoff.cjs 52 52
 node checks/verify-five-peg-cutoff.cjs
 ~~~
 
-Both `misses.large` and `misses.terminal` should be zero. For the single-level example the reported size bound is explicitly conditional on excluding all higher levels. For the full run, look for `largestPossibleFirstSize: 26456`. A failed level gives exit code 1. [Output logic](../../checks/verify-five-peg-cutoff.cjs)
+Both `misses.large` and `misses.terminal` should be zero. For the single-level example the reported size bound is explicitly conditional on excluding all higher levels. When levels 52 and above are excluded, the size conversion also checks the necessary parts of levels 50 and 51. For the full run, look for `largestPossibleFirstSize: 25001`. A failed level gives exit code 1. [Output logic](../../checks/verify-five-peg-cutoff.cjs)
 
 After excluding all $L\ge52$, a candidate above $T_{52}$ must have $r\le T_{52}=24{,}804$ and $n\le T_{54}=27{,}720$. For $T_i<r\le T_{i+1}$ the manuscript uses
 
@@ -59,4 +59,8 @@ $$
 H_5(n)\ \ge\ F_5(r)+2\gamma_i+F_4(n-r)+1 ,
 $$
 
-where $\gamma_i$ is a lower bound for $\Gamma_5(T_i)$. The calculation finds the largest $n$ for which this inequality can still fall short of $F_5(n)$. At 26,457 it checks all 24,804 values of $r$, then compares successive increments to cover the rest of the range. This gives **26,456** as the largest surviving candidate for the first failure. Together with the reported finite results through 26, the remaining interval is **27 through 26,456**, inclusive. [Finite search evidence](finite-search.md)
+where $\gamma_i$ bounds $\Gamma_5(T_i)$. Every one of the $r-1$ disks must move. Projecting onto the smallest $t\le r-1$ allows the checker to use the latest certified sample $t$ in that level. At the old endpoint of 26,456 only $r=24{,}804$ survived the coarse bound, and the sample at $t=24{,}631$ excludes it. This change alone lowers the cutoff to 26,450.
+
+The final certificate tests whether a first failure can have **more than 25,001 disks**. At level 51, the terminal estimates pass, as do the checks for interior cuts. For the capped cut $z=Z=247$, the existing bound gives $k\le1{,}183$, where $n=r+k+1$. A rectangle with upper corner $(r_h,k_h)$ can be skipped if $r_h+k_h+1\le25{,}001$. All remaining rectangles pass the path estimates. Testing 25,001 itself leaves the cell $r=24{,}804,\ k=196$ unresolved.
+
+At levels through 50, the sampled bounds alone require $n\le25{,}014$. For the 13 sizes from 25,002 through 25,014, exactly 84 pairs $(n,r)$ survive that first test. All have level 50 and $k\ge1{,}575$. Large deficits are excluded there, since any surviving capped cut requires $k\le1{,}208$. For a remaining cut $z\le40$, the small disks have made at least $F_5(r-40)$ moves. The checker verifies $2F_5(r-40)+F_4(n-r)\ge F_5(n)$ for every surviving pair. This gives the range **27 through 25,001**. The two-peg parking estimate improves a bound for particular move sequences separately. [Finite search evidence](finite-search.md) · [Two-peg parking](README.md#parking-a-virtual-tower-on-two-pegs)

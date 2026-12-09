@@ -22,7 +22,7 @@ For the formal theorem, start with the [cutoff proof guide](cutoff.md). For runn
 
 **The original explicit cutoff.** A hypothetical least counterexample above $T_{4098}$ would give a short evacuation at level $L\ge4096$. The proof counts small- and large-disk moves along this path to rule it out. The final theorem in Lean needs Bousch’s four-peg metric inequality. [English proof and theorem names](cutoff.md#the-lean-theorem) · [Japanese manuscript](../five-peg-explicit-cutoff.md)
 
-**The finite-level refinement.** Integer inequalities exclude levels 52 through 4095. Converting the remaining levels to tower sizes leaves 26,456 as the largest candidate for a first failure in the manuscript. The finite levels and this conversion still need formalization. [English calculation and commands](cutoff.md#the-smaller-cutoff) · [Japanese manuscript](../five-peg-certified-levels.md)
+**The finite-level refinement.** Integer inequalities exclude levels 52 through 4095. Checking the remaining portions of levels 50 and 51 leaves 25,001 as the largest candidate for a first failure in the manuscript. The finite levels and this conversion still need formalization. [English calculation and commands](cutoff.md#the-smaller-cutoff) · [Japanese manuscript](../five-peg-certified-levels.md)
 
 ## How the argument uses the destination pegs
 
@@ -33,6 +33,14 @@ On a shortest evacuation, the largest disk ever to visit a given destination peg
 ### Size of the smallest bottom disk
 
 Choose the smallest of the three bottom disks at the end. Let $r$ count that disk and all smaller ones, and let $k$ count the larger evacuated disks. Their moves take place on at most four pegs. The note bounds $k$ for a hypothetical first failure and relates the small disks’ actual move count to $F_5(r)$. One branch concentrates $k$ near $U_L$, where $T_L\le r-1<T_{L+1}$. [Japanese manuscript](../bottom-size.md)
+
+### Parking a virtual tower on two pegs
+
+Fix the projected path of the $k$ largest disks on four pegs. At each large move, its two endpoints must be clear of virtual disks. Both other pegs are available. Record that pair at each move and append the final pair of destination pegs. Choose a first peg in each pair, retaining the old choice whenever possible. If the chosen peg changes $m$ times and the other peg changes $R$ times (including initial placement for each), the virtual disks can follow both sequences. Park the smallest $a$ together on the first peg and the next $t$ on the second. This gives $N\ge e_4(k+a+t)-mF_4(a)-R(2^t-1)$, where $N$ counts large-disk moves. When the first peg changes, its old location is outside the new pair. Move the second pile first on the other three pegs, then the first pile on four pegs. On a shortest evacuation, consecutive projected large moves use distinct unordered pairs, since an immediate reversal could be deleted. Hence $m+R\ge N+1$ for $N\ge1$.
+
+The order of moves can improve the bound even after optimizing the height of a single tower. For $k=4$, move the smallest large disk from $A$ to $C$, then transfer the remaining three from $A$ to $D$ on $A,X,D$. Two virtual disks can wait separately on $X,D$ at the first move and then join the disk on $C$. They need just four moves. The known $e_4(6)=12$ therefore certifies eight large moves. A different four-disk path also has two successive single-peg parking locations but takes six moves: move two disks to $C$ on $A,C,D$, then the other two to $D$ on $A,X,D$. For every height $j$, that path gives $e_4(4+j)-2F_4(j)\le6$. Applying the eight-move improvement to the cutoff would require information about the order of large moves in the surviving candidates. [Derivation in Japanese](../bottom-size.md#two-parking-pegs)
+
+There is a saving at the endpoint whenever the previous bound reserved a full tower transfer for the final relocation. If $b$ counts the real parking placements before that relocation, the virtual cost is at most $bF_4(j)+e_4(j)$. Once the large disks stop, reaching either of the two allowed destination pegs suffices for each virtual disk. Interior savings depend on the move sequence. For instance, a three-move transfer of two large disks on $A,X,D$ forces four successive clearing conditions on four virtual disks. Their optimal cost is nine, already attained by parking all four on $C$. [Repeated clearing bound](../psi-four-repeated.md)
 
 ### Order of visits
 
