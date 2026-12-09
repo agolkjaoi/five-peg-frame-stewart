@@ -14,6 +14,8 @@ Research notes, Lean 4 proofs, and finite-search code for the five-peg Tower of 
 | 最小反例の上限 **11,478,429,700枚** | **Bousch の4本杭距離定理（定理2.9）を前提に Lean 検証済み**。最短退避の印の個数と費用を経路から導出した。この上限まで全枚数の下界を確認すれば、任意の枚数に結論が及ぶ。[上限定理と有限範囲への還元](lean/HanoiLargeLevel.lean)・[証明の要点](docs/five-peg-explicit-cutoff.md#interior-marks-lean) |
 | 最小反例の候補 **27〜23,658枚** | 原稿と整数検算による範囲。52〜4095段に加え、50・51段では23,658枚を超える候補を除いた。この上限の Lean 証明と、範囲内の全枚数の検証は未完。[有限段の還元](docs/five-peg-certified-levels.md)・[整数検算コード](checks/verify-five-peg-cutoff.cjs) |
 
+23,654〜23,658枚に最小反例があれば、退避先の3本それぞれに小物が21枚以上必要となる。小物は、終着杭の3枚の底のうち最小の円盤と、それより小さい全円盤である。[終配置別の上限](docs/five-peg-certified-levels.md#small-destinations)
+
 ## 証明をレビューする方へ
 
 最小反例の候補となる退避経路について、小円盤の実際の手数に見合うまで塔から何枚取り除くかを $z$ とし、その打ち切り値を $Z$ とする。手数の不足が $40\cdot2^L$ を超える候補では $z\ge41$ となる。最小の底の円盤を選ぶと、その初出発後に必要な手数から $z\le\lfloor5L^2/12\rfloor+L+2<Z$ が従う。[飽和する場合の証明](docs/five-peg-explicit-cutoff.md#quadratic-essential)

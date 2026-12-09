@@ -12,6 +12,8 @@ How many moves does it take to transfer a tower of $n$ disks between two of five
 | **11,478,429,700 disks** | Assuming Bousch’s four-peg distance theorem (Theorem 2.9), Lean proves that **if the conjecture fails, its smallest counterexample is at most this size**. Lower bounds for every size through the cutoff would therefore settle all sizes. That finite check is open. [The exact theorem and its assumption](docs/en/cutoff.md#the-lean-theorem) |
 | **27 through 23,658 disks** | The manuscript bounds the size of a *smallest* counterexample by checking levels 52 through 4095 and the portions of levels 50 and 51 above 23,658 disks. This cutoff still needs a Lean proof. The cases in this interval remain open in the project, starting with 27 disks. [How the smaller cutoff is computed](docs/en/cutoff.md#the-smaller-cutoff) |
 
+If a smallest counterexample has 23,654 through 23,658 disks, each of the three evacuation destinations must hold at least 21 disks from the small group. This group consists of the smallest final bottom disk and all disks smaller than it. [Cutoffs by final configuration](docs/en/cutoff.md#how-many-pegs-hold-small-disks-at-the-end)
+
 ## Reproduce the checks
 
 From the repository root, with Lean 4.19.0 (pinned in [lean-toolchain](lean-toolchain)) and Node.js installed, run

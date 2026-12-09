@@ -79,3 +79,13 @@ $$
 At the former endpoint of 25,001 disks, $r=24{,}804,\ k=196,\ h\le51$ and $M=7$. Even the common height $j=1{,}326$ requires at least $36{,}028{,}797{,}018{,}963{,}962$ real moves, above the available $32{,}791{,}834{,}786{,}791{,}423$. The checker tries separate triangular heights up to $U_{L+12}$ on small cells with $M\le16$. [Japanese derivation](../five-peg-certified-levels.md#second-bottom)
 
 For $n>23{,}658$, the capped, interior and terminal tests now pass at levels 50 and 51. Through level 49, the sampled bounds alone give $n\le23{,}631$. The checker also tries every $r$ at 23,632 and checks the subsequent increments. Together with the finite search through 26 disks, the remaining interval is **27 through 23,658**. At 23,658 itself the level-51 cell $r=23{,}450,\ k=207$ survives. With at most eight placements, the bound above is compatible with its budget only for $h=49$ or $50$ and $p=4$. [Finite search evidence](finite-search.md)
+
+### How many pegs hold small disks at the end?
+
+Count the smallest final bottom $b$ among the $r$ small disks. If all of them finish on its peg, their projection is a full tower transfer. At a first failure $r<n$, this costs at least $F_5(r)$. The remaining disks independently cost at least $e_4(k)$, which together suffice for the target. This one-peg case is excluded at every size.
+
+If the small disks finish on just two destinations, the manuscript gives the stronger cutoff **23,653**. The same cutoff applies when any of the three destinations holds at most 20 small disks. Thus a smallest counterexample at any of the five sizes **23,654 through 23,658** would need at least 21 small disks on each destination.
+
+Cut immediately before $b$ first moves. Every small disk moves in the suffix, since all three eventual bottoms still occupy the starting peg at the cut. Let $D$ count the small-disk moves in this suffix. If one destination holds at most $d$ small disks and $d\le r$, delete exactly $d$ small disks, including all those on that peg. Their deleted moves contribute at least $d$. Put $t$ new largest disks under the starting peg's stack. At the end, the two original empty pegs and the newly cleared destination can accommodate a three-peg transfer of these disks in $2^t-1$ moves. The result is an essential path, so
+$$D\ge\Gamma_5(r-d+t)+d-(2^t-1).$$
+The checker uses $d=20$ and $t=\min(46,k_l)$ at the lower corner of each level-51 cell. It evaluates the essential bound at a size below $n$, then subtracts one for the first move of $b$ already counted elsewhere. The conditional cutoff appears in the output field <code>atMost20SmallDisksOnOneDestination</code>. [Japanese derivation and remaining cell](../five-peg-certified-levels.md#small-destinations)

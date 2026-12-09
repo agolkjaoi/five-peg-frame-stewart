@@ -182,9 +182,18 @@ for (let z=41; z<400; z++) {
   finiteJ[z]=witness;
 }
 
+function essentialAtSize(size,unit) {
+  const L=level(size);
+  const mult=last(0,Number(five(size)/unit),q=>{
+    const D=BigInt(q)*unit;
+    return D<essential[L] || essentialContradiction(L,D,size);
+  });
+  return max(essential[L],BigInt(mult)*unit+1n);
+}
+
 // In the capped case a virtual stack of j0 disks has already been carried
 // at cost at most cost0. Split only ranges that the coarser bounds leave open.
-function checkCapCells(L,maxK,j0,cost0,capZ,coveredThrough) {
+function checkCapCells(L,maxK,j0,cost0,capZ,coveredThrough,endBound) {
   const a=pow(L), r0=tetra(L)+1, r1=tetra(L+1);
   const cutoffs=[];
   for(let i=L-1;i>=Math.max(1,L-32);i--) {
@@ -199,12 +208,7 @@ function checkCapCells(L,maxK,j0,cost0,capZ,coveredThrough) {
     const width=r1-r0+1, band=Math.floor(32*(r-r0)/width);
     if (!essentialByBand.has(band)) {
       const m=tetra(L)+Math.ceil(band*width/32);
-      const unit=a/16n;
-      const mult=last(0,Number(five(m)/unit),q=>{
-        const D=BigInt(q)*unit;
-        return D<essential[L] || essentialContradiction(L,D,m);
-      });
-      essentialByBand.set(band,max(essential[L],BigInt(mult)*unit+1n));
+      essentialByBand.set(band,essentialAtSize(m,a/16n));
     }
     return essentialByBand.get(band);
   }
@@ -229,7 +233,9 @@ function checkCapCells(L,maxK,j0,cost0,capZ,coveredThrough) {
     }
     const Nlo=max(projectedCost(kl),projectedCost(kl+j0)-cost0);
     const inc=(five(rh+kh+1)-five(rh))/2n;
-    const gamma=essentialAt(rl), Nhi=inc-gamma;
+    let gamma=essentialAt(rl);
+    if(endBound) gamma=max(gamma,endBound(rl,kl));
+    const Nhi=inc-gamma;
     if(Nlo>Nhi) return true;
     const low=max(0n,min(five(rh-capZ+1)-1n,(five(rh+kh+1)-1n)/2n-Nlo));
     const rem=min(inc-Nlo,low-(five(rl)-1n)/2n);
@@ -311,7 +317,7 @@ function checkCapCells(L,maxK,j0,cost0,capZ,coveredThrough) {
   return check(r0,r1,0,maxK);
 }
 
-function largeDeficit(L,coveredThrough=0) {
+function largeDeficit(L,coveredThrough=0,endBound) {
   const a=pow(L), r0=tetra(L)+1, r1=tetra(L+1), W=five(r1);
   function miss(reason,data={}) {
     if(start===end) console.log({L,reason,...data});
@@ -365,7 +371,7 @@ function largeDeficit(L,coveredThrough=0) {
   let maxK=firstAbove(8n*a*BigInt(L*L)+capCost,evac4)-1-j0;
   while(maxK>=0 && evac4(maxK+j0)>(five(r1+maxK+1)-five(r1))/2n-essential[L]+capCost) maxK--;
   if(maxK<0 || r1+maxK+1<=coveredThrough) return {i,B};
-  if(maxK+1>=tri(L+2)) return checkCapCells(L,maxK,j0,capCost,Z,coveredThrough)?{i,B}:miss("large group size",{maxK});
+  if(maxK+1>=tri(L+2)) return checkCapCells(L,maxK,j0,capCost,Z,coveredThrough,endBound)?{i,B}:miss("large group size",{maxK});
   if (essential[L]>a*BigInt(maxK+1)) return {i,B};
   const y=firstAbove(a*BigInt(maxK+1),clearing4)-1;
   const points=new Set([r0,r1]);
@@ -384,7 +390,7 @@ function largeDeficit(L,coveredThrough=0) {
       five(r-y)-five(r+maxK+1)+five(r));
     twicePrep=twicePrep===null?room:min(twicePrep,room);
   }
-  const fallback=()=>checkCapCells(L,maxK,j0,capCost,Z,coveredThrough)?{i,B}:miss("capped case",{maxK,Z});
+  const fallback=()=>checkCapCells(L,maxK,j0,capCost,Z,coveredThrough,endBound)?{i,B}:miss("capped case",{maxK,Z});
   if(twicePrep<=0n) return fallback();
   const t=last(0,L-1,h=>2n*prep(tetra(h))<twicePrep);
   if(!t) return fallback();
@@ -597,16 +603,32 @@ function upperSize(c) {
 // 51 above the proposed cutoff. The sampled bounds suffice below level 50.
 function cutoffBelowLevel52() {
   const cutoff=23658;
-  for(const L of [50,51]) {
-    const large=largeDeficit(L,cutoff);
+  const sparseCutoff=23653;
+  for(const [L,limit] of [[50,sparseCutoff],[51,cutoff]]) {
+    const large=largeDeficit(L,limit);
     assert.ok(large && terminal(L,large), `uncovered level-${L} path above cutoff`);
   }
-  assert.ok(upperSize(50)<=cutoff, "uncovered size below level 50");
-  return cutoff;
+  assert.ok(upperSize(50)<=sparseCutoff, "uncovered size below level 50");
+
+  // From the first move of the smallest bottom onward all r small disks
+  // move. Delete 20, including every small disk on one final peg. This
+  // leaves three pegs free for a final transfer of t new largest disks.
+  const removed=20,cache=new Map();
+  function sparseEndBound(r,k) {
+    assert.ok(r>=removed);
+    const t=Math.min(46,k), size=r-removed+t;
+    if(!cache.has(size)) cache.set(size,essentialAtSize(size,pow(level(size))/1024n));
+    // The deleted disks supply 20 moves. Subtract the appended 2^t-1
+    // and the first bottom move, which the main inequality counts separately.
+    return cache.get(size)+BigInt(removed)-pow(t);
+  }
+  assert.ok(largeDeficit(51,sparseCutoff,sparseEndBound), "uncovered sparse ending at level 51");
+  return {cutoff,sparseCutoff};
 }
 if(lastMiss<end && lastMiss+1<=81){
-  const bound=lastMiss+1===52?cutoffBelowLevel52():upperSize(lastMiss+1);
-  if(end===4095) console.log({largestPossibleFirstSize:bound});
-  else console.log({sizeBoundIfAllHigherLevelsExcluded:bound});
+  const {cutoff,sparseCutoff}=lastMiss+1===52?cutoffBelowLevel52():{cutoff:upperSize(lastMiss+1)};
+  const bounds=end===4095?{largestPossibleFirstSize:cutoff}:{sizeBoundIfAllHigherLevelsExcluded:cutoff};
+  if(sparseCutoff!==undefined) bounds.atMost20SmallDisksOnOneDestination=sparseCutoff;
+  console.log(bounds);
 }
 if (lastMiss>=start) process.exitCode=1;
