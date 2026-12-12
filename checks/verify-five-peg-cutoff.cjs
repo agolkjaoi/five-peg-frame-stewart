@@ -602,28 +602,43 @@ function upperSize(c) {
 // With levels 52 and above excluded, check the portions of levels 50 and
 // 51 above the proposed cutoff. The sampled bounds suffice below level 50.
 function cutoffBelowLevel52() {
-  const cutoff=23658;
-  const sparseCutoff=23653;
-  for(const [L,limit] of [[50,sparseCutoff],[51,cutoff]]) {
+  const cutoff=23653;
+  for(const [L,limit] of [[50,cutoff],[51,23658]]) {
     const large=largeDeficit(L,limit);
     assert.ok(large && terminal(L,large), `uncovered level-${L} path above cutoff`);
   }
-  assert.ok(upperSize(50)<=sparseCutoff, "uncovered size below level 50");
+  assert.ok(upperSize(50)<=cutoff, "uncovered size below level 50");
 
   // From the first move of the smallest bottom onward all r small disks
   // move. Delete 20, including every small disk on one final peg. This
   // leaves three pegs free for a final transfer of t new largest disks.
   const removed=20,cache=new Map();
+  function essentialAtEndpointSize(size) {
+    if(!cache.has(size)) cache.set(size,essentialAtSize(size,pow(level(size))/1024n));
+    return cache.get(size);
+  }
   function sparseEndBound(r,k) {
     assert.ok(r>=removed);
     const t=Math.min(46,k), size=r-removed+t;
-    if(!cache.has(size)) cache.set(size,essentialAtSize(size,pow(level(size))/1024n));
     // The deleted disks supply 20 moves. Subtract the appended 2^t-1
     // and the first bottom move, which the main inequality counts separately.
-    return cache.get(size)+BigInt(removed)-pow(t);
+    return essentialAtEndpointSize(size)+BigInt(removed)-pow(t);
   }
-  assert.ok(largeDeficit(51,sparseCutoff,sparseEndBound), "uncovered sparse ending at level 51");
-  return {cutoff,sparseCutoff};
+  assert.ok(largeDeficit(51,cutoff,sparseEndBound), "uncovered sparse ending at level 51");
+
+  // At the cut all k larger disks are still on the source. Keep t of them.
+  // Erase loops in their four-peg projection, retaining the original move
+  // times. The small disks can replay every move above the stationary disks.
+  // The t disks end off the source, so all moved in at most 4^t - 1 steps.
+  // Append one largest disk move between the final empty pegs. Subtract
+  // the bottom's first move as well, since checkCapCells counts it separately.
+  function loopErasedEndBound(r,k) {
+    if(k===0) return 0n;
+    const t=Math.min(23,k-1); // r+t+1 <= r+k, strictly below the first failure
+    return essentialAtEndpointSize(r+t+1)-pow(2*t)-1n;
+  }
+  assert.ok(largeDeficit(51,cutoff,loopErasedEndBound), "uncovered ending at level 51");
+  return {cutoff,sparseCutoff:cutoff};
 }
 if(lastMiss<end && lastMiss+1<=81){
   const {cutoff,sparseCutoff}=lastMiss+1===52?cutoffBelowLevel52():{cutoff:upperSize(lastMiss+1)};

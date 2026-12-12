@@ -1,0 +1,54 @@
+{
+  "README.md": {
+    "bytes": 2104,
+    "sha256": "1c1154bf405d26decc886cc545fe2ae217deece6365930a8b0335017106314a1"
+  },
+  "five_peg_research_2026-12-12_ja.md": {
+    "bytes": 20726,
+    "sha256": "14a941a4240310f63ae8194dd33a63db428ba197eaad4f04ef58bc3aed98def9"
+  },
+  "essential_transfer_probe.py": {
+    "bytes": 4396,
+    "sha256": "0eac6662a976aecc43537607066772a4ba8c4b983cccbaf342e5b570e0325d64"
+  },
+  "essential_transfer_probe_results.json": {
+    "bytes": 5074,
+    "sha256": "568274a7a2d5e85911f94fe2195f1ebae0d69a4f1560c6d802b430154dd6d11d"
+  },
+  "cutoff_suffix_probe.cpp": {
+    "bytes": 1385,
+    "sha256": "7d483579651776646c47af83d07c6bcc514fae9bb13c80f39d438b14c0e45632"
+  },
+  "cutoff_whole_suffix_probe.cjs": {
+    "bytes": 1016,
+    "sha256": "618fb1459a85e148827919a98aa1955276867593cf1b26391c0bf95589451ea4"
+  },
+  "finite_essential_sat_probe.py": {
+    "bytes": 1945,
+    "sha256": "e0ebf46b81502026357e1627d4eed29537edf88bd8801c202fb8eae6f75361c7"
+  },
+  "finite_essential_sat_replay.py": {
+    "bytes": 1123,
+    "sha256": "85264da37fff4729c4a4c00390c73ba50cf5a676d828d4f6b8ab6234cce9c9bb"
+  },
+  "sat4_10_control_probe.witness.json": {
+    "bytes": 866,
+    "sha256": "ff79827fd97a893caf9309c974eaea3843b6fec80b007413a3c1ce7efe52f2bb"
+  },
+  "sat4_11_probe.log": {
+    "bytes": 3366,
+    "sha256": "1e9ddea9a218bd21b45cf0c06846ae02aa636a98aac16913e188ad06a72b954d"
+  },
+  "sat5_21_probe.log": {
+    "bytes": 3207,
+    "sha256": "11bf9fd472b3e6c7675a6cbb45536aa8c6344e5a07025fbb99dafc0c2cb13532"
+  },
+  "sat4_11_min_probe.log": {
+    "bytes": 3206,
+    "sha256": "19576b3caac20c85cf8c17037946576aafed1a0d7f4c74e8e7a92b58c0bbeda6"
+  },
+  "sat5_21_min_probe.log": {
+    "bytes": 3207,
+    "sha256": "7d4ffd36928689e556c7349c7c918b3bb4332175386f2659e6ba10f702724ed3"
+  }
+}

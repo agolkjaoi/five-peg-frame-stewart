@@ -51,7 +51,7 @@ node checks/verify-five-peg-cutoff.cjs 52 52
 node checks/verify-five-peg-cutoff.cjs
 ~~~
 
-Both `misses.large` and `misses.terminal` should be zero. For the single-level example the reported size bound is explicitly conditional on excluding all higher levels. When levels 52 and above are excluded, the size conversion also checks the necessary parts of levels 50 and 51. For the full run, look for `largestPossibleFirstSize: 23658`. A failed level gives exit code 1. [Output logic](../../checks/verify-five-peg-cutoff.cjs)
+Both `misses.large` and `misses.terminal` should be zero. For the single-level example the reported size bound is explicitly conditional on excluding all higher levels. When levels 52 and above are excluded, the size conversion also checks the necessary parts of levels 50 and 51. For the full run, look for `largestPossibleFirstSize: 23653`. A failed level gives exit code 1. [Output logic](../../checks/verify-five-peg-cutoff.cjs)
 
 After excluding all $L\ge52$, a candidate above $T_{52}$ must have $r\le T_{52}=24{,}804$ and $n\le T_{54}=27{,}720$. For $T_i<r\le T_{i+1}$ the manuscript uses
 
@@ -78,14 +78,24 @@ $$
 
 At the former endpoint of 25,001 disks, $r=24{,}804,\ k=196,\ h\le51$ and $M=7$. Even the common height $j=1{,}326$ requires at least $36{,}028{,}797{,}018{,}963{,}962$ real moves, above the available $32{,}791{,}834{,}786{,}791{,}423$. The checker tries separate triangular heights up to $U_{L+12}$ on small cells with $M\le16$. [Japanese derivation](../five-peg-certified-levels.md#second-bottom)
 
-For $n>23{,}658$, the capped, interior and terminal tests now pass at levels 50 and 51. Through level 49, the sampled bounds alone give $n\le23{,}631$. The checker also tries every $r$ at 23,632 and checks the subsequent increments. Together with the finite search through 26 disks, the remaining interval is **27 through 23,658**. At 23,658 itself the level-51 cell $r=23{,}450,\ k=207$ survives. With at most eight placements, the bound above is compatible with its budget only for $h=49$ or $50$ and $p=4$. [Finite search evidence](finite-search.md)
+For $n>23{,}658$, the capped, interior and terminal tests pass at levels 50 and 51. Through level 49, the sampled bounds alone give $n\le23{,}631$. The checker also tries every $r$ at 23,632 and checks the subsequent increments. At 23,658 itself the level-51 cell $r=23{,}450,\ k=207$ survives the second-bottom test. With at most eight placements, the bound above is compatible with its budget only for $h=49$ or $50$ and $p=4$. The small-disk suffix supplies a further bound below.
 
 ### How many pegs hold small disks at the end?
 
 Count the smallest final bottom $b$ among the $r$ small disks. If all of them finish on its peg, their projection is a full tower transfer. At a first failure $r<n$, this costs at least $F_5(r)$. The remaining disks independently cost at least $e_4(k)$, which together suffice for the target. This one-peg case is excluded at every size.
 
-If the small disks finish on just two destinations, the manuscript gives the stronger cutoff **23,653**. The same cutoff applies when any of the three destinations holds at most 20 small disks. Thus a smallest counterexample at any of the five sizes **23,654 through 23,658** would need at least 21 small disks on each destination.
+If the small disks finish on just two destinations, or any destination holds at most 20 small disks, the following disk deletion argument gives the cutoff **23,653**.
 
 Cut immediately before $b$ first moves. Every small disk moves in the suffix, since all three eventual bottoms still occupy the starting peg at the cut. Let $D$ count the small-disk moves in this suffix. If one destination holds at most $d$ small disks and $d\le r$, delete exactly $d$ small disks, including all those on that peg. Their deleted moves contribute at least $d$. Put $t$ new largest disks under the starting peg's stack. At the end, the two original empty pegs and the newly cleared destination can accommodate a three-peg transfer of these disks in $2^t-1$ moves. The result is an essential path, so
 $$D\ge\Gamma_5(r-d+t)+d-(2^t-1).$$
 The checker uses $d=20$ and $t=\min(46,k_l)$ at the lower corner of each level-51 cell. It evaluates the essential bound at a size below $n$, then subtracts one for the first move of $b$ already counted elsewhere. The conditional cutoff appears in the output field <code>atMost20SmallDisksOnOneDestination</code>. [Japanese derivation and remaining cell](../five-peg-certified-levels.md#small-destinations)
+
+### Using the larger disks at both ends of the suffix
+
+At the first departure of $b$, all $k$ larger disks are still on the source. At the end all are off it. Keep $t$ of these disks along with the $r$ small disks. The larger disks avoid the final peg of $b$, so their projected path visits at most $4^t$ configurations. Whenever this projection returns to a configuration, hold the larger disks still for that whole loop and replay all the small moves. The small disks can use every peg above the larger ones. At the next retained large move both the projected large configuration and the small configuration agree with the original move. Erasing loops leaves at most $4^t-1$ large moves and preserves both endpoints. Every retained disk therefore moves.
+
+Put an extra largest disk underneath the source stack and move it between the two empty pegs at the end. If $D$ counts small moves from the first move of $b$ onward, this gives an essential path on $r+t+1$ disks in at most $D+4^t$ moves. Hence
+
+$$D\ge\Gamma_5(r+t+1)-4^t.$$
+
+For a cell with $k_l\ge1$ the checker chooses $t=\min(23,k_l-1)$ and evaluates the bound at $r_l+t+1<n$. Excess small disks can be projected away. It subtracts one for the first move of $b$, already counted in the cell budget. At the former endpoint $r=23{,}450,\ k=207$, the resulting upper bound on the real large moves is $30{,}913{,}868{,}926{,}550{,}016$. The test excludes all level-51 cells above **23,653** without any restriction on the final distribution. Level 50 was already checked above this cutoff. Together with the finite search through 26 disks, the remaining interval is **27 through 23,653**. The cell $r=23{,}446,\ k=206$ at its upper end passes the necessary inequalities. [Integer checker](../../checks/verify-five-peg-cutoff.cjs) · [Finite search evidence](finite-search.md)

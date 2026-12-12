@@ -1,0 +1,2 @@
+# Keep the original byte sequences used by manifest.json on all platforms.
+* text eol=lf

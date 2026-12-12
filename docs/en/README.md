@@ -16,13 +16,29 @@ For the formal theorem, start with the [cutoff proof guide](cutoff.md). For runn
 
 ## Exact counts and finite reduction
 
+**Essential paths at the cubic boundary.** For $J=\binom{p+1}3$ and $p\ge4$, each of the next three disks after $J$ costs exactly four more moves when both endpoints are free. The third increment uses a reduction to at most six pegs and finite certificates checked with Lean. A separate four-peg projection gives $114\le\Gamma_5(42)\le146$. [Proof, numerical examples and certificate checks](general-peg-short-trips.md)
+
 **Finite searches.** The computation reduces a complete tower transfer to two evacuations and one largest-disk move. Deleting a frequently moved disk maps a candidate short evacuation to a smaller one. The search reinserts a disk of each possible rank and keeps only states reachable within the prescribed budget. The notes report exact transfer lengths through 26 disks and give examples showing why deleting a fixed number of disks cannot recover every required increment at larger sizes. [English search guide](finite-search.md) · [Japanese research notebook](../README.md)
 
 **The two largest evacuated disks.** Up to peg relabeling and shortening, the two largest evacuated disks either end on different pegs after one move each, or end on the same peg after three moves between them. This divides the lower-bound search for 26 disks into two cases. The 27-disk calculation excludes one case at 219 moves and leaves the other open. [English proof outline and commands](finite-search.md#reproduce-the-26-disk-result) · [Japanese manuscript](../five-peg-two-largest.md)
 
 **The original explicit cutoff.** A hypothetical least counterexample above $T_{4098}$ would give a short evacuation at level $L\ge4096$. The proof counts small- and large-disk moves along this path to rule it out. The final theorem in Lean needs Bousch’s four-peg metric inequality. [English proof and theorem names](cutoff.md#the-lean-theorem) · [Japanese manuscript](../five-peg-explicit-cutoff.md)
 
-**The finite-level refinement.** Integer inequalities exclude levels 52 through 4095. Checking the remaining portions of levels 50 and 51 leaves 23,658 as the largest candidate for a first failure in the manuscript. The finite levels and this conversion still need formalization. [English calculation and commands](cutoff.md#the-smaller-cutoff) · [Japanese manuscript](../five-peg-certified-levels.md)
+**The finite-level refinement.** Integer inequalities exclude levels 52 through 4095. Checking the remaining portions of levels 50 and 51 leaves 23,653 as the largest candidate for a first failure in the manuscript. The finite levels and this conversion still need formalization. [English calculation and commands](cutoff.md#the-smaller-cutoff) · [Japanese manuscript](../five-peg-certified-levels.md)
+
+## Essential paths at the same disk count
+
+The December 12 manuscript derives $H_p(n)\ge4\Gamma_p(n)-2p+1$ for $p\ge3$. Here is the argument for $n\ge2$. In a shortest evacuation of $n-1$ disks, write $E$ for the length and order the $g\le p-2$ occupied destinations by increasing bottom disk. Each bottom is the largest disk ever to visit its peg. Otherwise the largest visitor could have stayed there from its first arrival, saving moves.
+
+Split the ranks into consecutive groups ending at those bottoms. Group $i$ has $n_i$ disks and can use only $q_i=p-i+1$ pegs. Start each group in its configuration just before its bottom first leaves the source, deleting that group's earlier moves. These cuts occur in increasing order. At every retained move, all smaller disks are already following their original trajectories, so the move remains legal. Every disk still moves because its eventual bottom was on the source at its group's cut and needed to land underneath it. Append one new largest disk move between the two empty pegs.
+
+The number $D$ of deleted moves is at least $\sum_i (H_{q_i}(n_i)-1)/2$ by the evacuation identity. Moving the groups as whole towers to successive fresh destinations gives $E\le\sum_i H_{q_i}(n_i)$. Consequently
+
+$$
+\Gamma_p(n)\le E-D+1\le (E+g+2)/2\le(E+p)/2.
+$$
+
+Using $H_p(n)=2E+1$ gives the claimed inequality. The cases $n=0,1$ follow directly. This manuscript proof gives a sufficient target of 58 moves for $\Gamma_5(27)$, which remains open. The accompanying files include 1,800 sampled evacuations, a second-bottom experiment and four inconclusive SAT logs. The archived note studies commit `bfa3cfd`, when the cutoff was 23,658. The subsequent loop-erasure argument gives 23,653. [Japanese manuscript](../../checks/research-2026-12-12/five_peg_research_2026-12-12_ja.md) · [Checks and recorded data](../../checks/research-2026-12-12/) · [Current cutoff](cutoff.md#using-the-larger-disks-at-both-ends-of-the-suffix)
 
 ## How the argument uses the destination pegs
 
@@ -81,6 +97,8 @@ Alternate between clearing peg pair $(0,3)$ and clearing $(0,4)$, starting with 
 ### Repeated clearings on four pegs
 
 Starting with disks on pegs 0 and 1, alternately clear $(0,3)$ and $(0,2)$. The note derives a lower bound for every positive number of clearings by treating one clearing, then powers of two, then the intervening integers. Its single-clearing argument concerns the inequality that appears as an explicit assumption in the Lean cutoff theorem. [Japanese manuscript](../psi-four-repeated.md) · [The formal assumption](cutoff.md#what-bousch-supplies)
+
+For an initial tower, the minimum cost of $M$ alternating clearings is $\min_{0\le k\le n}\{F_4(n-k)+M(2^k-1)\}$. A separate question asks whether some optimal path can always leave the fixed peg untouched after the first clearing. The note verifies this for all starts supported on pegs 0 and 1 through 12 disks and gives a nine-disk counterexample when peg 1 starts empty and the other pegs may be occupied. [Four-peg proof and experiments in Japanese](../four-peg-continuous-evacuation.md)
 
 ### Two disks on the initial peg
 
