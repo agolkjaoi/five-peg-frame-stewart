@@ -50,6 +50,15 @@ structure Shortest (allowed : Fin p → Prop) (c : Board n p) (ms : List (Move n
   evacuated : Evacuated allowed (run c ms)
   minimal : ∀ ks, LegalPath c ks → Evacuated allowed (run c ks) → ms.length ≤ ks.length
 
+/-- Minimizing among subsequences also preserves any original per-disk move caps. -/
+structure Pruned (allowed : Fin p → Prop) (c : Board n p) (ms : List (Move n p)) : Prop where
+  legal : LegalPath c ms
+  evacuated : Evacuated allowed (run c ms)
+  minimal : ∀ ks, ks.Sublist ms → LegalPath c ks → Evacuated allowed (run c ks) → ms.length ≤ ks.length
+
+theorem Shortest.pruned {B : Fin p → Prop} {c : Board n p} {ms : List (Move n p)}
+    (h : Shortest B c ms) : Pruned B c ms := ⟨h.legal,h.evacuated,fun ks _ => h.minimal ks⟩
+
 theorem run_append (c : Board n p) (xs ys : List (Move n p)) :
     run c (xs ++ ys) = run (run c xs) ys := by
   induction xs generalizing c with
@@ -150,13 +159,14 @@ theorem throughout_suffix (P : Board n p → Prop) (c : Board n p) (xs ys : List
 
 /-- At any visit to an allowed peg by its largest visitor, that disk has no
 further moves on a shortest evacuation. The prefix can be empty. -/
-theorem largest_visitor_stays {allowed : Fin p → Prop} {c : Board n p}
+theorem Pruned.largest_stays {allowed : Fin p → Prop} {c : Board n p}
     {xs ys : List (Move n p)} {s : Fin n} {peg : Fin p}
-    (h : Shortest allowed c (xs ++ ys)) (hp : allowed peg)
+    (h : Pruned allowed c (xs ++ ys)) (hp : allowed peg)
     (visit : run c xs s = peg) (largest : Throughout (LargerAvoid s peg) c (xs ++ ys)) :
     ∀ m ∈ ys, m.1 ≠ s := by
-  have hs := shortest_suffix h
-  obtain ⟨hl, he⟩ := replay_pinned hs.legal (throughout_suffix _ _ _ _ largest)
+  obtain ⟨first,tail⟩ := (legalPath_append ..).mp h.legal
+  have evacuated : Evacuated allowed (run (run c xs) ys) := by simpa [run_append] using h.evacuated
+  obtain ⟨hl, he⟩ := replay_pinned tail (throughout_suffix _ _ _ _ largest)
   have start : place (run c xs) s peg = run c xs := by
     funext i
     by_cases hi : i = s
@@ -168,10 +178,18 @@ theorem largest_visitor_stays {allowed : Fin p → Prop} {c : Board n p}
     intro i
     by_cases hi : i = s
     · simpa [place, hi] using hp
-    · simpa [place, hi] using hs.evacuated i
-  have hlen := hs.minimal _ hl goal
+    · simpa [place, hi] using evacuated i
+  have size := h.minimal (xs++omitDisk s ys) (List.filter_sublist.append_left xs)
+    ((legalPath_append ..).mpr ⟨first,hl⟩) (by simpa [run_append] using goal)
+  have hlen : ys.length ≤ (omitDisk s ys).length := by simpa using size
   intro m hm hd
   exact (Nat.not_lt_of_ge hlen) (omit_shorter ⟨m, hm, hd⟩)
+
+theorem largest_visitor_stays {allowed : Fin p → Prop} {c : Board n p}
+    {xs ys : List (Move n p)} {s : Fin n} {peg : Fin p}
+    (h : Shortest allowed c (xs ++ ys)) (hp : allowed peg)
+    (visit : run c xs s = peg) (largest : Throughout (LargerAvoid s peg) c (xs ++ ys)) :
+    ∀ m ∈ ys, m.1 ≠ s := h.pruned.largest_stays hp visit largest
 
 /-- A disk absent from a move list stays on its initial peg. -/
 theorem run_stationary (c : Board n p) (i : Fin n) (ms : List (Move n p))
@@ -187,8 +205,8 @@ theorem run_stationary (c : Board n p) (i : Fin n) (ms : List (Move n p))
 /-- It suffices to inspect the final board to identify a forbidden peg for
 all disks larger than the final bottom. Descending through the disk sizes
 turns a putative visit into a visit by a disk forced to stay there. -/
-theorem larger_avoid_of_final_bottom {allowed : Fin p → Prop} {c : Board n p}
-    {ms : List (Move n p)} {b : Fin n} {peg : Fin p} (h : Shortest allowed c ms)
+theorem Pruned.larger_avoid {allowed : Fin p → Prop} {c : Board n p}
+    {ms : List (Move n p)} {b : Fin n} {peg : Fin p} (h : Pruned allowed c ms)
     (usable : allowed peg) (bottom : LargerAvoid b peg (run c ms)) :
     Throughout (LargerAvoid b peg) c ms := by
   have avoid : ∀ k (s : Fin n), n-s.val = k → b < s →
@@ -202,10 +220,15 @@ theorem larger_avoid_of_final_bottom {allowed : Fin p → Prop} {c : Board n p}
         intro pre post split d sd
         have smallerRank : n-d.val < k := by have := d.isLt; change s.val < d.val at sd; omega
         exact ih (n-d.val) smallerRank d rfl (Fin.lt_trans bs sd) pre post split
-      have stay := largest_visitor_stays (eq ▸ h) usable visit (eq ▸ larger)
+      have stay := Pruned.largest_stays (eq ▸ h) usable visit (eq ▸ larger)
       apply bottom s bs
       rwa [eq,run_append,run_stationary _ s ys stay]
   exact throughout_of_prefixes _ _ (fun xs ys eq s bs => avoid _ s rfl bs xs ys eq)
+
+theorem larger_avoid_of_final_bottom {allowed : Fin p → Prop} {c : Board n p}
+    {ms : List (Move n p)} {b : Fin n} {peg : Fin p} (h : Shortest allowed c ms)
+    (usable : allowed peg) (bottom : LargerAvoid b peg (run c ms)) :
+    Throughout (LargerAvoid b peg) c ms := h.pruned.larger_avoid usable bottom
 
 /-- A larger disk initially off the peg of a stationary smaller disk cannot
 end up on that peg. Disk numbers need not be consecutive. -/
@@ -227,7 +250,7 @@ theorem blocked_larger_stays_off (c : Board n p) {i j : Fin n} (hij : i < j)
     have ht := ih (place c d dst) legal.2 (fun m hm => fixed m (List.mem_cons_of_mem _ hm)) hnext
     simpa [run, hi] using ht
 
-private theorem larger_wait_for_departure (c : Board n p) (b : Fin n) (src : Fin p)
+theorem larger_wait_for_departure (c : Board n p) (b : Fin n) (src : Fin p)
     (xs : List (Move n p)) (hstack : ∀ d, b ≤ d → c d = src)
     (legal : LegalPath c xs) (fixed : ∀ m ∈ xs, m.1 ≠ b) :
     ∀ d, b ≤ d → run c xs d = src := by

@@ -107,7 +107,10 @@ private theorem interior_block {L r z ℓ j : Nat} (E : Estimates L r z ℓ j)
   have prep := g.kept_preparation E.t c below (List.pairwise_append.mp hsort).1
   have kept : TowerLowerBound (g.small.length-y) 5 (frameFive (r-y)) := by rw [len]; exact srcLegal _ (Nat.sub_le ..)
   have money : i+m ≤ ℓ := by
-    rw [total,eq]; simp only [movesOf,List.countP_append,i,m]; omega
+    rw [total,eq]
+    show movesOf g.small pre + movesOf g.small block.moves ≤ _
+    simp only [movesOf_append]
+    exact Nat.add_le_add_left (Nat.le_add_right ..) _
   by_cases cost : feeThreshold L j ≤ m
   · exact Or.inl cost
   have cheap : m < E.G := by have := E.expensive; omega

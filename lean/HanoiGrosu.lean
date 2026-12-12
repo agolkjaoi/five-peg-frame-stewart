@@ -6,7 +6,7 @@ namespace Hanoi.Grosu
 open Essential FrameLevels IntervalBound
 variable {n p a b G : Nat}
 
-private theorem ranks_sorted (n : Nat) : (List.finRange n).Pairwise (· < ·) := by
+theorem ranks_sorted (n : Nat) : (List.finRange n).Pairwise (· < ·) := by
   apply List.pairwise_iff_getElem.mpr
   intro i j hi hj lt
   simpa using lt
@@ -37,16 +37,6 @@ private theorem missing_disks (ds : List (Fin n)) (sorted : ds.Pairwise (· < ·
   rw [flip] at sizes
   refine ⟨missing,sorted.filter _,fun d => ?_,by dsimp [missing,active] at *; omega⟩
   simp [missing,hit]
-
-private theorem behind_fixed (s : Fin n) (ds : List (Fin n)) (sorted : ds.Pairwise (· < ·))
-    (larger : ∀ d ∈ ds, s < d) (c : Board n (p+2)) (ms : List (Move n (p+2)))
-    (legal : LegalPath c ms) (fixed : ¬ Visits ms s) (vis : ∀ d ∈ ds, Visits ms d)
-    (bound : EssentialLowerBound b (p+1) G) (many : b ≤ ds.length) : G ≤ ms.length := by
-  have off (i : Fin ds.length) := barrier s (ds.get i) (larger _ (List.get_mem _ i)) c ms legal fixed
-  have all := throughout_all (fun i => (off i).2 (fun eq => (off i).1 eq (vis _ (List.get_mem _ i))))
-  obtain ⟨ys,hy,_,cost,moved⟩ := replay ds.get (order_get ds sorted) (· ≠ c s)
-    (omitPeg (c s)) (fun _ _ => omit_inj) c ms legal all
-  exact Nat.le_trans (bound.mono many _ ys hy (fun i => moved i (vis _ (List.get_mem _ i)))) cost
 
 /-- Remove the middle move from a putatively short path. Each half is
 shorter than G. Among the remaining disks choose the smallest one missed by
@@ -121,7 +111,7 @@ theorem split_essential (full : EssentialLowerBound a (p+2) G)
     omega
 
 
-private theorem distinct_count {α : Type} [DecidableEq α] (ds xs : List α)
+theorem distinct_count {α : Type} [DecidableEq α] (ds xs : List α)
     (nodup : ds.Nodup) (sub : ∀ d ∈ ds, d ∈ xs) : ds.length ≤ xs.length := by
   induction xs generalizing ds with
   | nil =>
@@ -290,7 +280,7 @@ theorem four_one_stack {k : Nat} (pos : 1 ≤ k) (four : TowerLowerBound (k+1) 4
   omega
 
 
-private theorem stationary_of_zero (d : Fin n) (c : Board n p) (ms : List (Move n p))
+theorem stationary_of_zero (d : Fin n) (c : Board n p) (ms : List (Move n p))
     (zero : movesOf [d] ms=0) : run c ms d=c d := by
   apply run_stationary
   simpa [movesOf,List.countP_eq_zero] using zero
@@ -316,36 +306,85 @@ private theorem one_move (d : Fin n) (c : Board n p) (ms : List (Move n p))
   refine ⟨xs,dst,ys,rfl,run_stationary _ _ _ idle,?_⟩
   rw [run_append,run,stationary_of_zero _ _ _ tail]; simp [place]
 
-/-- Index the six unordered pairs of distinct pegs of a four-peg board. -/
-private def edge (a b : Fin 4) : Fin 6 :=
-  let h := max a.val b.val
-  ⟨(h*(h-1)/2 + min a.val b.val)%6, Nat.mod_lt _ (by decide)⟩
+private def edge (a b : Fin p) : Nat × Nat :=
+  if a.val < b.val then (a.val,b.val) else (b.val,a.val)
 
-private theorem singles_distinct (c : Board n 4) (ms : List (Move n 4)) (legal : LegalPath c ms)
-    (all : ∀ i, Visits ms i) (i j : Fin n) (lt : i < j) (si : movesOf [i] ms=1) (sj : movesOf [j] ms=1) :
+private def pegPairs : Nat → List (Nat × Nat)
+  | 0 => []
+  | k+1 => pegPairs k ++ (List.range k).map (fun a => (a,k))
+
+private theorem pairs_length (k : Nat) : (pegPairs (k+1)).length=tri k := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [pegPairs,List.length_append,List.length_map,List.length_range,ih,tri_succ]; omega
+
+private theorem pair_mem {a b : Nat} (lt : a < b) (p : Nat) (room : b < p) : (a,b) ∈ pegPairs p := by
+  induction p with
+  | zero => omega
+  | succ p ih =>
+    rw [pegPairs]
+    by_cases last : b=p
+    · subst b; exact List.mem_append_right _ (List.mem_map.mpr ⟨a,List.mem_range.mpr lt,rfl⟩)
+    · exact List.mem_append_left _ (ih (by omega))
+
+theorem single_changes (c : Board n p) (ms : List (Move n p)) (legal : LegalPath c ms)
+    (d : Fin n) (vis : Visits ms d) (one : movesOf [d] ms=1) : c d ≠ run c ms d := by
+  obtain ⟨xs,dst,ys,eq,src,last⟩ := one_move d c ms vis one
+  have h := ((legalPath_append c xs ((d,dst)::ys)).mp (eq ▸ legal)).2.1.1
+  simpa only [src,last] using h
+
+private theorem singles_distinct (c : Board n p) (ms : List (Move n p)) (legal : LegalPath c ms)
+    (i j : Fin n) (vis : Visits ms j) (lt : i < j) (si : movesOf [i] ms=1) (sj : movesOf [j] ms=1) :
     edge (c i) (run c ms i) ≠ edge (c j) (run c ms j) := by
-  obtain ⟨xi,di,yi,ei,si',fi⟩ := one_move i c ms (all i) si
-  have hi := ((legalPath_append c xi ((i,di)::yi)).mp (ei ▸ legal)).2.1.1
-  have ine : c i ≠ run c ms i := by simpa only [si',fi] using hi
-  obtain ⟨xs,dst,ys,eq,src,last⟩ := one_move j c ms (all j) sj
+  obtain ⟨xs,dst,ys,eq,src,last⟩ := one_move j c ms vis sj
   have move := ((legalPath_append c xs ((j,dst)::ys)).mp (eq ▸ legal)).2.1
-  have jne : c j ≠ run c ms j := by simpa only [src,last] using move.1
   have atCut := single_at_cut i c xs ((j,dst)::ys) (eq ▸ si)
   rw [←eq] at atCut
   have clear := move.2 i lt
   rw [src,←last] at clear
-  have pairs : ∀ a b u v : Fin 4, a ≠ b → u ≠ v → edge a b=edge u v →
-      (a=u ∨ a=v) ∧ (b=u ∨ b=v) := by decide
+  have pairs (a b u v : Fin p) (eq : edge a b=edge u v) : (a=u ∨ a=v) ∧ (b=u ∨ b=v) := by
+    by_cases h : a.val < b.val <;> by_cases t : u.val < v.val <;> simp_all [edge,Fin.ext_iff]
   intro same
-  obtain ⟨start,finish⟩ := pairs _ _ _ _ ine jne same
+  obtain ⟨start,finish⟩ := pairs _ _ _ _ same
   rcases atCut with h | h <;> rw [h] at clear
   · exact start.elim clear.1 clear.2
   · exact finish.elim clear.1 clear.2
 
-/-- At most six disks can move just once: each uses a different unordered
-pair of pegs. Thus every essential four-peg path costs at least 2n-6. -/
-theorem four_twice_minus_six (n : Nat) : EssentialLowerBound n 4 (2*n-6) := by
-  intro c ms legal all
+theorem one_move_unique {c : Board n p} {ms : List (Move n p)} (legal : LegalPath c ms)
+    {i j : Fin n} (src : c i=c j) (dst : run c ms i=run c ms j)
+    (si : movesOf [i] ms=1) (sj : movesOf [j] ms=1) : i=j := by
+  have visit (d : Fin n) (one : movesOf [d] ms=1) : Visits ms d := by
+    obtain ⟨m,hm,h⟩ := List.countP_pos_iff.mp (show 0 < movesOf [d] ms by omega)
+    exact ⟨m,hm,by simpa using h⟩
+  by_cases ij : i < j
+  · exact False.elim ((singles_distinct c ms legal i j (visit j sj) ij si sj) (by rw [src,dst]))
+  by_cases ji : j < i
+  · exact False.elim ((singles_distinct c ms legal j i (visit i si) ji sj si) (by rw [src,dst]))
+  omega
+
+/-- Every selected disk moves twice except for the explicitly counted
+single-move disks. Other disks may remain stationary. -/
+theorem twice_minus_singles (ms : List (Move n p)) (ds : List (Fin n)) (nd : ds.Nodup)
+    (all : ∀ d ∈ ds, Visits ms d) :
+    2*ds.length ≤ movesOf ds ms+(ds.filter (fun d => decide (movesOf [d] ms=1))).length := by
+  induction ds with
+  | nil => simp
+  | cons d ds ih =>
+    have tail := ih (List.nodup_cons.mp nd).2 (fun u hu => all u (List.mem_cons_of_mem _ hu))
+    obtain ⟨m,hm,e⟩ := all d List.mem_cons_self
+    have paid : 0 < movesOf [d] ms := List.countP_pos_iff.mpr ⟨m,hm,by simp [e]⟩
+    rw [movesOf_cons ms d ds nd]
+    by_cases h : movesOf [d] ms=1
+    · rw [List.filter_cons_of_pos (by simpa using h)]
+      simp only [List.length_cons]; omega
+    · rw [List.filter_cons_of_neg (by simpa using h)]
+      simp only [List.length_cons]; omega
+
+/-- At most one singly moved disk uses each unordered peg pair. -/
+theorem singles_count (n p : Nat) (c : Board n (p+1)) (ms : List (Move n (p+1)))
+    (legal : LegalPath c ms) (all : ∀ i, Visits ms i) :
+    ((List.finRange n).filter (fun d => decide (movesOf [d] ms=1))).length ≤ tri p := by
   let allDisks := List.finRange n
   let one := fun d => decide (movesOf [d] ms=1)
   let singles := allDisks.filter one
@@ -354,29 +393,34 @@ theorem four_twice_minus_six (n : Nat) : EssentialLowerBound n 4 (2*n-6) := by
     apply List.pairwise_map.mpr
     apply List.Pairwise.imp_of_mem _ ((ranks_sorted n).filter one)
     intro i j hi hj lt
-    exact singles_distinct c ms legal all i j lt (of_decide_eq_true (List.mem_filter.mp hi).2)
+    exact singles_distinct c ms legal i j (all j) lt (of_decide_eq_true (List.mem_filter.mp hi).2)
       (of_decide_eq_true (List.mem_filter.mp hj).2)
-  have six := distinct_count (singles.map label) (List.finRange 6) unique (fun d _ =>
-    List.mem_iff_get.mpr ⟨⟨d,by simp⟩,by simp⟩)
-  simp only [List.length_map,List.length_finRange] at six
-  have cost (ds : List (Fin n)) (nodup : ds.Nodup) : 2*ds.length ≤ movesOf ds ms+(ds.filter one).length := by
-    induction ds with
-    | nil => simp
-    | cons d ds ih =>
-      have tail := ih (List.nodup_cons.mp nodup).2
-      have paid : 0 < movesOf [d] ms := by
-        obtain ⟨m,hm,e⟩ := all d
-        exact List.countP_pos_iff.mpr ⟨m,hm,by simp [e]⟩
-      rw [movesOf_cons ms d ds nodup]
-      by_cases h : movesOf [d] ms=1
-      · rw [List.filter_cons_of_pos (by simpa [one] using h)]
-        simp only [List.length_cons]; omega
-      · rw [List.filter_cons_of_neg (by simpa [one] using h)]
-        simp only [List.length_cons]; omega
-  have bound := cost allDisks ((ranks_sorted n).imp (fun h => Fin.ne_of_lt h))
+  have count := distinct_count (singles.map label) (pegPairs (p+1)) unique (by
+    intro pair hp
+    obtain ⟨d,hd,rfl⟩ := List.mem_map.mp hp
+    have ne := single_changes c ms legal d (all d) (of_decide_eq_true (List.mem_filter.mp hd).2)
+    unfold label edge
+    split
+    · rename_i lt; exact pair_mem lt _ (run c ms d).isLt
+    · rename_i ge
+      exact pair_mem (by simp [Fin.ext_iff] at ne; omega) _ (c d).isLt)
+  simp only [List.length_map,pairs_length] at count
+  exact count
+
+/-- Subtract the available single-move discounts from two moves per disk. -/
+theorem twice_minus_pairs (n p : Nat) : EssentialLowerBound n (p+1) (2*n-tri p) := by
+  intro c ms legal all
+  let allDisks := List.finRange n
+  let one := fun d => decide (movesOf [d] ms=1)
+  let singles := allDisks.filter one
+  have count : singles.length ≤ tri p := singles_count n p c ms legal all
+  have bound := twice_minus_singles ms allDisks ((ranks_sorted n).imp Fin.ne_of_lt) (fun d _ => all d)
   have steps : movesOf allDisks ms ≤ ms.length := List.countP_le_length
   change 2*(List.finRange n).length ≤ movesOf allDisks ms+singles.length at bound
   rw [List.length_finRange] at bound; omega
+
+theorem four_twice_minus_six (n : Nat) : EssentialLowerBound n 4 (2*n-6) :=
+  twice_minus_pairs n 3
 
 theorem four_through_ten (y : Nat) (lo : 3 ≤ y) (hi : y ≤ 10) :
     EssentialLowerBound y 4 ((frameFour y+7)/4) := by

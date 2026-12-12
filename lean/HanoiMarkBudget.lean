@@ -371,8 +371,9 @@ theorem before_landing_count (lim : Limits n) (s t G : Nat)
     2^40 * g.countCompleted (g.beforeLanding lim G) (movesOf g.small front) (run (fun _ => g.A) front) bs ≤ s := by
   suffices paid : (2^40*lim.W) * g.countCompleted (g.beforeLanding lim G) (movesOf g.small front)
       (run (fun _ => g.A) front) bs ≤ s * movesOf g.small (parkingMoves bs) by
-    simp only [movesOf,List.countP_append] at budget
-    have upper := Nat.mul_le_mul_left s (show movesOf g.small (parkingMoves bs) ≤ lim.W by unfold movesOf; omega)
+    rw [movesOf_append] at budget
+    have upper := Nat.mul_le_mul_left s
+      (Nat.le_trans (Nat.le_add_left _ _) (Nat.le_of_lt budget))
     apply Nat.le_of_mul_le_mul_right (c := lim.W) _ (by omega)
     exact (by simpa only [Nat.mul_right_comm (2^40) lim.W] using Nat.le_trans paid upper)
   induction bs generalizing front with
@@ -508,7 +509,8 @@ theorem explicit_mark_budget (choice : CutoffCase) (lim : Limits n) (L s t G : N
     (by simpa using data.floor 0 (Nat.zero_le _)) budget
   have le : movesOf g.small front + movesOf g.small (parkingMoves bs) ≤ lim.W := by
     rw [← split] at budget
-    simp only [movesOf,List.countP_append] at budget ⊢; omega
+    rw [movesOf_append] at budget
+    exact Nat.le_of_lt budget
   have paid := g.completed_charges lim 0 G (g.expensive G)
     (fun _ _ _ _ _ _ test => ⟨Nat.zero_le _,of_decide_eq_true test⟩) _ _ bs valid.2.2.2 marks
   simp only [Nat.max_zero] at paid

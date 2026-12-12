@@ -11,7 +11,7 @@ def tet : Nat → Nat
   | 0 => 0
   | j+1 => tet j + tri (j+1)
 
-private theorem twice_tri (j : Nat) : 2*tri j = j*(j+1) := by
+theorem twice_tri (j : Nat) : 2*tri j = j*(j+1) := by
   induction j with
   | zero => decide
   | succ j ih =>
@@ -57,7 +57,7 @@ private theorem three_base (n : Nat) : n ≤ 2^n-1 := by
 private theorem double_slope (j n : Nat) : 2^(j+1)*n = 2*(2^j*n) := by
   rw [Nat.pow_succ]; ac_rfl
 
-private theorem three_support (j n : Nat) : (2^j-1) + 2^j*n ≤ (2^n-1) + 2^j*j := by
+theorem three_support (j n : Nat) : (2^j-1) + 2^j*n ≤ (2^n-1) + 2^j*j := by
   induction j generalizing n with
   | zero => simpa using three_base n
   | succ j ih =>
@@ -71,7 +71,7 @@ private theorem three_support (j n : Nat) : (2^j-1) + 2^j*n ≤ (2^n-1) + 2^j*j 
       rw [Nat.pow_succ 2 j,Nat.pow_succ 2 n]
       have := Nat.two_pow_pos n; have := Nat.two_pow_pos j; omega
 
-private theorem combine_support {j u U k K f F d D : Nat}
+theorem combine_support {j u U k K f F d D : Nat}
     (small : F+2^j*u ≤ f+2^j*U) (large : D+2^(j+1)*k ≤ d+2^(j+1)*K) :
     (2*F+D) + 2^(j+1)*(u+k) ≤ (2*f+d) + 2^(j+1)*(U+K) := by
   simp only [Nat.mul_add,double_slope] at large ⊢

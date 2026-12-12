@@ -96,8 +96,9 @@ private theorem schedule_split (g : MarkProblem n) (choice : CutoffCase) (lim : 
   have atLand : u=run c (preLand++(b,g.P)::afterLand) := congrArg (run c) landEq
   have limit : movesOf g.small (preLand++(b,g.P)::afterLand)+movesOf g.small (parkingMoves mid)+d ≤ frameFive (b.val+1) := by
     rw [←landEq,←W,←spent]
-    simp only [movesOf,List.countP_append] at count ⊢
-    omega
+    rw [count]
+    simp only [movesOf_append,Nat.add_assoc]
+    exact Nat.add_le_add_left (Nat.add_le_add_left (Nat.le_add_left ..) _) _
   have late₀ := st₀.late
   rw [W,late,landEq] at late₀
   have crowd₀ : g.outsideCount u ≤ 2*choice.row.pileSize := K ▸ st₀.crowd
@@ -332,7 +333,7 @@ theorem bounded_deficit_evacuation (A X P : Fin 5) (b : Fin n) (L : Nat) (large 
       change frameFive (r+g.big.length+1) ≤ 2*(ℓ+movesOf g.big (parkingMoves (init::bs)))+1 at estimate
       rwa [eq,sizes,cost] at estimate
     · obtain ⟨path,legal,endEq,price⟩ := replay_off_peg P g.big sorted (fun _ => A) ms shortest.legal off
-      have beginEq : onFour P g.big (fun _ => A) = fun _ => a := rfl
+      have beginEq : onRemaining P g.big (fun _ => A) = fun _ => a := rfl
       rw [beginEq] at legal endEq
       have feas : EvacuationLength g.big.length a x path.length := ⟨path,legal,endEq ▸ finish,rfl⟩
       have best := (evacuationDistance_spec feas).2
@@ -358,7 +359,7 @@ theorem bottom_level_of_short_evacuation (A X P : Fin 5) (b : Fin n) (v : Nat) (
   obtain ⟨out,legal,endEq,len⟩ := replay_off_peg P big (suffix_sorted _ b.isLt) _ ms shortest.legal off
   let a := omitPeg P A
   let x := omitPeg P X
-  have init : onFour P big (fun _ => A)=fun _ => a := rfl
+  have init : onRemaining P big (fun _ => A)=fun _ => a := rfl
   rw [init] at legal endEq
   have feasible : EvacuationLength big.length a x out.length := by
     refine ⟨out,legal,?_,rfl⟩
@@ -455,25 +456,6 @@ theorem least_failure_le_original_cutoff (failure : ¬ TowerLowerBound (n+1) 5 (
   · omega
 
 
-/-- Pick the smallest of the bottom disks of all occupied final pegs. -/
-private theorem smallest_bottom (c : Board n 5) (pos : 0 < n) :
-    ∃ b, LargerAvoid b (c b) c ∧ ∀ i, ∃ d, b ≤ d ∧ c d = c i := by
-  have onPeg (i : Fin n) : ∃ d, c d = c i ∧ LargerAvoid d (c d) c := by
-    let A := fun k => ∃ d : Fin n, k+d.val=n ∧ c d=c i
-    have ex : ∃ k, A k := ⟨n-i.val,i,by have := i.isLt; omega,rfl⟩
-    obtain ⟨k,⟨d,sum,same⟩,least⟩ := least_witness ex
-    refine ⟨d,same,?_⟩
-    intro e he eq
-    have smaller := least (n-e.val) ⟨e,by have := e.isLt; omega,eq.trans same⟩
-    omega
-  let B := fun k => ∃ b : Fin n, b.val=k ∧ LargerAvoid b (c b) c
-  obtain ⟨b,_,hb⟩ := onPeg ⟨0,pos⟩
-  obtain ⟨k,⟨b,rank,hb⟩,least⟩ := least_witness (show ∃ k, B k from ⟨_,b,rfl,hb⟩)
-  refine ⟨b,hb,?_⟩
-  intro i
-  obtain ⟨d,peg,hd⟩ := onPeg i
-  have le := least d.val ⟨d,rfl,hd⟩
-  exact ⟨d,show b.val ≤ d.val by omega,peg⟩
 
 /-- For an oversized least counterexample both obstructions hold at the
 same bottom: the deficit exceeds 40·2^L and there are at least 20L larger

@@ -8,21 +8,26 @@ variable {n p q w : Nat}
 
 def Visits (ms : List (Move n p)) (d : Fin n) : Prop := ∃ m ∈ ms, m.1 = d
 
-/-- Delete unselected ranks and relabel their occupied pegs injectively.
-A selected disk that returns to its initial peg still counts as visited. -/
-theorem replay (f : Fin w → Fin n) (order : ∀ i j, i < j → f i < f j)
-    (S : Fin p → Prop) (σ : Fin p → Fin q)
-    (inj : ∀ a b, S a → S b → σ a = σ b → a = b)
+/-- A retained move uses its destination and the currently occupied
+retained pegs. Pegs sharing a label may be used at different times. -/
+def SeparatedSteps (f : Fin w → Fin n) (σ : Fin p → Fin q) :
+    Board n p → List (Move n p) → Prop
+  | _, [] => True
+  | c, m::ms =>
+    ((∃ i, m.1=f i) → ∀ a b, (a=m.2 ∨ ∃ j, a=c (f j)) →
+      (b=m.2 ∨ ∃ j, b=c (f j)) → σ a=σ b → a=b) ∧
+    SeparatedSteps f σ (place c m.1 m.2) ms
+
+theorem replay_separated_counts (f : Fin w → Fin n) (order : ∀ i j, i < j → f i < f j)
+    (σ : Fin p → Fin q)
     (c : Board n p) (ms : List (Move n p)) (legal : LegalPath c ms)
-    (valid : Throughout (fun u => ∀ i, S (u (f i))) c ms) :
+    (valid : SeparatedSteps f σ c ms) :
     ∃ path, LegalPath (σ ∘ c ∘ f) path ∧ run (σ ∘ c ∘ f) path = σ ∘ run c ms ∘ f ∧
-      path.length ≤ ms.length ∧ ∀ i, Visits ms (f i) → Visits path i := by
+      path.length ≤ ms.length ∧ ∀ i, movesOf [i] path=movesOf [f i] ms := by
   induction ms generalizing c with
-  | nil => exact ⟨[], trivial, rfl, Nat.zero_le _, by simp [Visits]⟩
+  | nil => exact ⟨[], trivial, rfl, Nat.zero_le _, fun _ => rfl⟩
   | cons m ms ih =>
     obtain ⟨path,hl,he,hc,vis⟩ := ih _ legal.2 valid.2
-    have after : ∀ i, S (place c m.1 m.2 (f i)) := by
-      cases ms with | nil => exact valid.2 | cons _ _ => exact valid.2.1
     by_cases hit : ∃ i, m.1 = f i
     · obtain ⟨i,hi⟩ := hit
       have unique (j : Fin w) (eq : f j = f i) : j = i := by
@@ -31,7 +36,7 @@ theorem replay (f : Fin w → Fin n) (order : ∀ i j, i < j → f i < f j)
         by_cases gt : j < i
         · have := order j i gt; omega
         omega
-      have dst : S m.2 := by simpa [hi,place] using after i
+      have inj := valid.1 ⟨i,hi⟩
       have update : σ ∘ place c m.1 m.2 ∘ f = place (σ ∘ c ∘ f) i (σ m.2) := by
         funext j
         by_cases hj : j = i
@@ -39,29 +44,67 @@ theorem replay (f : Fin w → Fin n) (order : ∀ i j, i < j → f i < f j)
         · have ne : f j ≠ f i := fun h => hj (unique j h)
           simp [place,hi,hj,ne]
       have step : Legal (σ ∘ c ∘ f) (i,σ m.2) := by
-        refine ⟨fun eq => legal.1.1 (hi ▸ inj _ _ (valid.1 i) dst eq), ?_⟩
+        refine ⟨fun eq => legal.1.1 (hi ▸ inj _ _ (Or.inr ⟨i,rfl⟩) (Or.inl rfl) eq), ?_⟩
         intro j hj
         have clear := legal.1.2 (f j) (hi ▸ order j i hj)
         rw [hi] at clear
-        exact ⟨fun eq => clear.1 (inj _ _ (valid.1 j) (valid.1 i) eq),
-          fun eq => clear.2 (inj _ _ (valid.1 j) dst eq)⟩
+        exact ⟨fun eq => clear.1 (inj _ _ (Or.inr ⟨j,rfl⟩) (Or.inr ⟨i,rfl⟩) eq),
+          fun eq => clear.2 (inj _ _ (Or.inr ⟨j,rfl⟩) (Or.inl rfl) eq)⟩
       rw [update] at hl he
       refine ⟨(i,σ m.2)::path,⟨step,hl⟩,he,Nat.succ_le_succ hc,?_⟩
-      intro j ⟨a,ha,eq⟩
-      rcases List.mem_cons.mp ha with rfl | ht
-      · exact ⟨_,List.mem_cons_self, (unique j (eq.symm.trans hi)).symm⟩
-      · obtain ⟨b,hb,e⟩ := vis j ⟨a,ht,eq⟩
-        exact ⟨b,List.mem_cons_of_mem _ hb,e⟩
+      intro j
+      have count := vis j
+      by_cases eq : j=i
+      · subst j; simpa [movesOf,List.countP_cons,hi] using count
+      · have ne : f i ≠ f j := fun e => eq (unique j e.symm)
+        simpa [movesOf,List.countP_cons,hi,ne,Ne.symm eq] using count
     · have update : σ ∘ place c m.1 m.2 ∘ f = σ ∘ c ∘ f := by
         funext i
         have ne : f i ≠ m.1 := fun e => hit ⟨i,e.symm⟩
         simp [place,ne]
       rw [update] at hl he
       refine ⟨path,hl,he,by simp; omega,?_⟩
-      intro i ⟨a,ha,eq⟩
-      rcases List.mem_cons.mp ha with rfl | ht
-      · exact False.elim (hit ⟨i,eq⟩)
-      · exact vis i ⟨a,ht,eq⟩
+      intro i
+      have off : m.1 ≠ f i := fun e => hit ⟨i,e⟩
+      simpa [movesOf,List.countP_cons,off] using vis i
+
+/-- Constant restrictions on all occupied pegs suffice for the local
+separation condition. -/
+theorem replay_counts (f : Fin w → Fin n) (order : ∀ i j, i < j → f i < f j)
+    (S : Fin p → Prop) (σ : Fin p → Fin q)
+    (inj : ∀ a b, S a → S b → σ a = σ b → a = b)
+    (c : Board n p) (ms : List (Move n p)) (legal : LegalPath c ms)
+    (valid : Throughout (fun u => ∀ i, S (u (f i))) c ms) :
+    ∃ path, LegalPath (σ ∘ c ∘ f) path ∧ run (σ ∘ c ∘ f) path = σ ∘ run c ms ∘ f ∧
+      path.length ≤ ms.length ∧ ∀ i, movesOf [i] path=movesOf [f i] ms := by
+  apply replay_separated_counts f order σ c ms legal
+  clear legal
+  induction ms generalizing c with
+  | nil => trivial
+  | cons m ms ih =>
+    refine ⟨?_,ih _ valid.2⟩
+    intro ⟨i,hi⟩
+    have after : ∀ j, S (place c m.1 m.2 (f j)) := by
+      cases ms with | nil => exact valid.2 | cons _ _ => exact valid.2.1
+    have active (a) (ha : a=m.2 ∨ ∃ j, a=c (f j)) : S a := by
+      rcases ha with rfl | ⟨j,rfl⟩
+      · simpa [hi,place] using after i
+      · exact valid.1 j
+    exact fun a b ha hb => inj a b (active a ha) (active b hb)
+
+theorem replay (f : Fin w → Fin n) (order : ∀ i j, i < j → f i < f j)
+    (S : Fin p → Prop) (σ : Fin p → Fin q)
+    (inj : ∀ a b, S a → S b → σ a = σ b → a = b)
+    (c : Board n p) (ms : List (Move n p)) (legal : LegalPath c ms)
+    (valid : Throughout (fun u => ∀ i, S (u (f i))) c ms) :
+    ∃ path, LegalPath (σ ∘ c ∘ f) path ∧ run (σ ∘ c ∘ f) path = σ ∘ run c ms ∘ f ∧
+      path.length ≤ ms.length ∧ ∀ i, Visits ms (f i) → Visits path i := by
+  obtain ⟨xs,hl,he,len,counts⟩ := replay_counts f order S σ inj c ms legal valid
+  refine ⟨xs,hl,he,len,fun i ⟨m,hm,eq⟩ => ?_⟩
+  have pos : 0 < movesOf [f i] ms := List.countP_pos_iff.mpr ⟨m,hm,by simp [eq]⟩
+  rw [←counts] at pos
+  obtain ⟨a,ha,e⟩ := List.countP_pos_iff.mp pos
+  exact ⟨a,ha,by simpa using e⟩
 
 theorem everywhere (c : Board n p) (ms : List (Move n p)) {P : Board n p → Prop}
     (all : ∀ b, P b) : Throughout P c ms :=
@@ -181,13 +224,13 @@ private theorem retained_cost (v w : Nat)
 
 /-- Crowding at a large move follows by preparing the retained small tower
 and following its largest disk in whichever direction it moves. -/
-private theorem outside_of_retained_cost {v D : Nat} (x b : Fin n) (tiny : x.val+1 = tet v)
-    (Y : Nat) (c : Board n 5) (left right : List (Move n 5)) (a : Move n 5)
+theorem outside_of_gather_budget {D B : Nat} (F : Nat → Nat) (x b : Fin n)
+    (Y : Nat) (c : Board n p) (left right : List (Move n p)) (a : Move n p)
     (legal : LegalPath c (left++a::right)) (big : b ≤ a.1)
     (allMoved : ∀ i, Visits (left++a::right) i) (budget : (left++a::right).length ≤ D)
-    (smaller : ∀ k, k ≤ n → TowerLowerBound k 5 (frameFive k)) (P : Fin 5)
-    (price : ∀ y, y ≤ Y → 0 < b.val-y ∧
-      2*(D+(frameFive (tet v)+8*(v+1)*2^v)) < frameFive (b.val-y)+1)
+    (smaller : ∀ k, k < n → TowerLowerBound k p (F k)) (P : Fin p)
+    (gather : ∀ u : Board (x.val+1) p, TwoEmpty u → Reach u (fun _ => P) B)
+    (price : ∀ y, y ≤ Y → 0 < b.val-y ∧ 2*(D+B) < F (b.val-y)+1)
     (top : x < b) : Y < (outsideCandidates x b P (run c left)).length := by
   apply Classical.byContradiction
   intro few
@@ -196,10 +239,7 @@ private theorem outside_of_retained_cost {v D : Nat} (x b : Fin n) (tiny : x.val
   let small := throughBoard x (run c left)
   have empty : TwoEmpty small := ⟨_,_,step.1,fun i => step.2 ⟨i.val,by omega⟩ (by
     change i.val < a.1.val; have := i.isLt; omega)⟩
-  have build (k : Nat) (eq : k = tet v) (u : Board k 5) (e : TwoEmpty u) :
-      Reach u (fun _ => P) (frameFive (tet v)+8*(v+1)*2^v) := by
-    subst k; exact prepare_three_pegs v 0 (Nat.zero_le _) u e P
-  obtain ⟨prep,hl,he,cost⟩ := build _ tiny small empty
+  obtain ⟨prep,hl,he,cost⟩ := gather small empty
   have kept := prepare_retained x b P _ prep hl he
   dsimp only at kept
   have ⟨positive,lt⟩ := price _ (ny ▸ Nat.le_of_not_gt few)
@@ -209,10 +249,23 @@ private theorem outside_of_retained_cost {v D : Nat} (x b : Fin n) (tiny : x.val
   | succ w =>
     obtain ⟨f,ys,order,_,hy,ey,cy⟩ := kept
     have bound := tower_at_visit f order c left (a::right) legal (allMoved _) P
-      (⟨ys,hy,ey,Nat.le_trans cy cost⟩ : Reach _ _ (frameFive (tet v)+8*(v+1)*2^v))
-      (smaller (w+1) (by omega))
+      (⟨ys,hy,ey,Nat.le_trans cy cost⟩ : Reach _ _ B)
+      (smaller (w+1) (by have := b.isLt; omega))
     simp only [List.length_append] at budget
     omega
+
+private theorem outside_of_retained_cost {v D : Nat} (x b : Fin n) (tiny : x.val+1 = tet v)
+    (Y : Nat) (c : Board n 5) (left right : List (Move n 5)) (a : Move n 5)
+    (legal : LegalPath c (left++a::right)) (big : b ≤ a.1)
+    (allMoved : ∀ i, Visits (left++a::right) i) (budget : (left++a::right).length ≤ D)
+    (smaller : ∀ k, k ≤ n → TowerLowerBound k 5 (frameFive k)) (P : Fin 5)
+    (price : ∀ y, y ≤ Y → 0 < b.val-y ∧
+      2*(D+(frameFive (tet v)+8*(v+1)*2^v)) < frameFive (b.val-y)+1)
+    (top : x < b) : Y < (outsideCandidates x b P (run c left)).length := by
+  refine outside_of_gather_budget frameFive x b Y c left right a legal big allMoved budget
+    (fun k hk => smaller k (Nat.le_of_lt hk)) P ?_ price top
+  rw [tiny]
+  exact fun u e => prepare_three_pegs v 0 (Nat.zero_le _) u e P
 
 /-- At a large move the middle disks outside any chosen peg already
 reach a four-peg level whose essential distance exceeds the whole budget. -/
@@ -293,6 +346,18 @@ theorem order_get (ds : List (Fin n)) (sorted : ds.Pairwise (· < ·)) :
     ∀ i j, i < j → ds.get i < ds.get j :=
   fun i j h => List.pairwise_iff_getElem.mp sorted _ _ i.isLt j.isLt h
 
+/-- Every visited larger disk avoids the peg of a stationary smaller disk. -/
+theorem behind_fixed {a G : Nat} (s : Fin n) (ds : List (Fin n))
+    (sorted : ds.Pairwise (· < ·)) (larger : ∀ d ∈ ds, s < d)
+    (c : Board n (p+2)) (ms : List (Move n (p+2))) (legal : LegalPath c ms)
+    (fixed : ¬ Visits ms s) (vis : ∀ d ∈ ds, Visits ms d)
+    (bound : EssentialLowerBound a (p+1) G) (many : a ≤ ds.length) : G ≤ ms.length := by
+  have off (i : Fin ds.length) := barrier s (ds.get i) (larger _ (List.get_mem _ i)) c ms legal fixed
+  have all := throughout_all (fun i => (off i).2 (fun eq => (off i).1 eq (vis _ (List.get_mem _ i))))
+  obtain ⟨ys,hy,_,cost,moved⟩ := replay ds.get (order_get ds sorted) (· ≠ c s)
+    (omitPeg (c s)) (fun _ _ => omit_inj) c ms legal all
+  exact Nat.le_trans (bound.mono many _ ys hy (fun i => moved i (vis _ (List.get_mem _ i)))) cost
+
 private theorem stationary_outside (x b s : Fin n) (low : s ≤ x) (c : Board n 5)
     (ms : List (Move n 5)) (legal : LegalPath c ms) (fixed : ¬ Visits ms s) {L : Nat}
     (many : tri (L+8) < (outsideCandidates x b (c s) c).length)
@@ -300,24 +365,23 @@ private theorem stationary_outside (x b s : Fin n) (low : s ≤ x) (c : Board n 
     (budget : ms.length ≤ 21*2^L*L) :
     ∃ d, d < b ∧ c d ≠ c s ∧ ¬ Visits ms d := by
   let ds := outsideCandidates x b (c s) c
-  have mem (i : Fin ds.length) := of_decide_eq_true
-    (((outsideCandidates_spec x b (c s) c []).2.2.1 _).mp (List.get_mem ds i))
+  have mem (d : Fin n) (hd : d ∈ ds) := of_decide_eq_true
+    (((outsideCandidates_spec x b (c s) c []).2.2.1 d).mp hd)
   have sorted : ds.Pairwise (· < ·) := by
     apply List.Pairwise.filter
     apply List.pairwise_iff_getElem.mpr
     intro i j hi hj lt; simpa [belowIndex,Fin.lt_def] using lt
-  have off := throughout_all (fun i : Fin ds.length =>
-    (barrier s (ds.get i) (by have := (mem i).1; omega) c ms legal fixed).2 (mem i).2.2)
-  obtain ⟨ys,hy,_,cost,moved⟩ := replay ds.get (order_get ds sorted) (· ≠ c s)
-    (omitPeg (c s)) (fun _ _ => omit_inj) c ms legal off
-  by_cases all : ∀ i, Visits ms (ds.get i)
+  by_cases all : ∀ d ∈ ds, Visits ms d
   · have base : 3 ≤ tri (L+8) := by
       have h := tri_mono (show 8 ≤ L+8 by omega); exact Nat.le_trans (by decide : 3 ≤ tri 8) h
     have price := four_price L ds.length (Nat.le_of_lt many)
-    have charge := four ds.length (by dsimp [ds]; omega) _ ys hy (fun i => moved i (all i))
+    have charge := behind_fixed s ds sorted (fun d hd => by have := (mem d hd).1; omega)
+      c ms legal fixed all (four ds.length (by dsimp [ds]; omega)) (Nat.le_refl _)
     omega
-  · obtain ⟨i,no⟩ := Classical.not_forall.mp all
-    exact ⟨ds.get i,(mem i).2.1,(mem i).2.2,no⟩
+  · obtain ⟨d,no⟩ := Classical.not_forall.mp all
+    by_cases hd : d ∈ ds
+    · exact ⟨d,(mem d hd).2.1,(mem d hd).2.2,fun moved => no (fun _ => moved)⟩
+    · exact False.elim (no (fun h => False.elim (hd h)))
 
 private theorem short_three (L k : Nat) (large : 4000 ≤ L)
     (cost : 2^k ≤ 21*2^L*L) : k+2 ≤ L+L/10 := by
@@ -336,12 +400,14 @@ private theorem short_three (L k : Nat) (large : 4000 ≤ L)
   have eq : 2^L*(21*L)=21*2^L*L := by ac_rfl
   omega
 
-private theorem few_with_two_fixed (L : Nat) (large : 4000 ≤ L) (s d : Fin n)
-    (c : Board n 5) (ms : List (Move n 5)) (legal : LegalPath c ms)
+/-- Two stationary disks on distinct pegs give a reduced-peg essential
+path for every sorted set of larger disks visited in this interval. -/
+theorem behind_two_fixed {G : Nat} (s d : Fin n)
+    (c : Board n (p+3)) (ms : List (Move n (p+3))) (legal : LegalPath c ms)
     (sf : ¬ Visits ms s) (df : ¬ Visits ms d) (different : c d ≠ c s)
     (ds : List (Fin n)) (sorted : ds.Pairwise (· < ·)) (above : ∀ i ∈ ds, s < i ∧ d < i)
-    (vis : ∀ i ∈ ds, Visits ms i) (budget : ms.length ≤ 21*2^L*L) :
-    ds.length ≤ L+L/10 := by
+    (vis : ∀ i ∈ ds, Visits ms i) (lower : EssentialLowerBound ds.length (p+1) G) :
+    G ≤ ms.length := by
   let P := c s
   let Q := c d
   let σ := fun a => omitPeg (omitPeg P Q) (omitPeg P a)
@@ -356,6 +422,14 @@ private theorem few_with_two_fixed (L : Nat) (large : 4000 ≤ L) (s d : Fin n)
         (fun e => hb.2 (omit_inj hb.1 different e)) eq) c ms legal
     (throughout_all (fun i => throughout_and (off s sf i (above _ (List.get_mem _ i)).1)
       (off d df i (above _ (List.get_mem _ i)).2)))
+  exact Nat.le_trans (lower _ ys hy (fun i => moved i (vis _ (List.get_mem _ i)))) cost
+
+private theorem few_with_two_fixed (L : Nat) (large : 4000 ≤ L) (s d : Fin n)
+    (c : Board n 5) (ms : List (Move n 5)) (legal : LegalPath c ms)
+    (sf : ¬ Visits ms s) (df : ¬ Visits ms d) (different : c d ≠ c s)
+    (ds : List (Fin n)) (sorted : ds.Pairwise (· < ·)) (above : ∀ i ∈ ds, s < i ∧ d < i)
+    (vis : ∀ i ∈ ds, Visits ms i) (budget : ms.length ≤ 21*2^L*L) :
+    ds.length ≤ L+L/10 := by
   have lower (m : Nat) (pos : 2 ≤ m) : EssentialLowerBound m 3 (2^(m-2)) := by
     cases m with
     | zero => omega
@@ -364,8 +438,8 @@ private theorem few_with_two_fixed (L : Nat) (large : 4000 ≤ L) (s d : Fin n)
       | succ k => exact three_essential k
   by_cases short : ds.length < 2
   · omega
-  · have h := lower ds.length (by omega) _ ys hy (fun i => moved i (vis _ (List.get_mem _ i)))
-    have lim := short_three L (ds.length-2) large (Nat.le_trans h (Nat.le_trans cost budget))
+  · have h := behind_two_fixed s d c ms legal sf df different ds sorted above vis (lower _ (by omega))
+    have lim := short_three L (ds.length-2) large (Nat.le_trans h budget)
     omega
 
 

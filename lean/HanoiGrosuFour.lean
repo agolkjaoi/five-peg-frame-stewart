@@ -180,7 +180,7 @@ private theorem free_of_support {c : Board n 4} {P Q : Fin 4} (pq : P ≠ Q) (h 
   obtain ⟨A,B,ab,ap,aq,bp,bq,_⟩ := complementary P Q pq
   exact ⟨A,B,ab,fun i => by rcases h i with e | e; exact e ▸ ⟨Ne.symm ap,Ne.symm bp⟩; exact e ▸ ⟨Ne.symm aq,Ne.symm bq⟩⟩
 
-private theorem pick_bottom (c : Board n 4) (Q : Fin 4) (occ : ∃ i, c i=Q) :
+theorem pick_bottom {p : Nat} (c : Board n p) (Q : Fin p) (occ : ∃ i, c i=Q) :
     ∃ d, c d=Q ∧ ∀ i, c i=Q → i ≤ d := by
   obtain ⟨i,hi⟩ := occ
   obtain ⟨_,⟨d,hd,rfl⟩,least⟩ := least_witness (A := fun t => ∃ d : Fin n, c d=Q ∧ n-d.val=t)

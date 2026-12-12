@@ -436,7 +436,7 @@ theorem no_designated_split (choice : CutoffCase) {g : MarkProblem n} {lim : Lim
       ℓ+movesOf g.big (parkingMoves (early::bs)) := by
   dsimp only
   have dist := scheduled_distance A X early bs c marks sorted valid start finish choice.row.towerSize
-  rw [no_designated bs none,Nat.add_zero] at dist
+  simp only [no_designated bs none,Nat.add_zero] at dist
   have loss := recent_loss v e choice.row.towerSize room near
   rw [Nat.pow_succ, Nat.mul_comm (2^v) 2] at row budget
   have margin := margin_capped choice epos row budget

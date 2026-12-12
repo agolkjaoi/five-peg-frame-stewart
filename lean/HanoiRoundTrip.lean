@@ -8,15 +8,15 @@ variable {n p h : Nat}
 
 /-- Reverse a legal path, recovering each move's source from the board on
 which it was made. Swapping pegs is unnecessary. -/
-theorem path_backwards_with_visits (c : Board n p) (ms : List (Move n p)) (legal : LegalPath c ms) :
+theorem path_backwards_counts (c : Board n p) (ms : List (Move n p)) (legal : LegalPath c ms) :
     ∃ back, LegalPath (run c ms) back ∧ run (run c ms) back = c ∧ back.length = ms.length ∧
-      ∀ d, (∃ m ∈ ms, m.1 = d) → ∃ a ∈ back, a.1 = d := by
+      ∀ d, back.countP (fun m => m.1 == d)=ms.countP (fun m => m.1 == d) := by
   induction ms generalizing c with
   | nil => exact ⟨[], True.intro, rfl, rfl, by simp⟩
   | cons m ms ih =>
     obtain ⟨d, dst⟩ := m
     obtain ⟨step, tail⟩ := legal
-    obtain ⟨back, hb, he, hl, visits⟩ := ih _ tail
+    obtain ⟨back, hb, he, hl, counts⟩ := ih _ tail
     have undo : Legal (place c d dst) (d, c d) := by
       refine ⟨by simpa [place] using Ne.symm step.1, ?_⟩
       intro i hi
@@ -31,11 +31,18 @@ theorem path_backwards_with_visits (c : Board n p) (ms : List (Move n p)) (legal
       exact ⟨undo, True.intro⟩
     · simpa only [run_append, run, he] using restore
     · simp [hl]
-    · intro i ⟨m, hm, eq⟩
-      rcases List.mem_cons.mp hm with rfl | ht
-      · exact ⟨(d,c d), by simp, eq⟩
-      · obtain ⟨a,ha,hit⟩ := visits i ⟨m,ht,eq⟩
-        exact ⟨a,List.mem_append_left _ ha,hit⟩
+    · intro i
+      simp [List.countP_cons,counts]
+
+theorem path_backwards_with_visits (c : Board n p) (ms : List (Move n p)) (legal : LegalPath c ms) :
+    ∃ back, LegalPath (run c ms) back ∧ run (run c ms) back = c ∧ back.length = ms.length ∧
+      ∀ d, (∃ m ∈ ms, m.1 = d) → ∃ a ∈ back, a.1 = d := by
+  obtain ⟨back,hb,he,len,counts⟩ := path_backwards_counts c ms legal
+  refine ⟨back,hb,he,len,fun d ⟨m,hm,eq⟩ => ?_⟩
+  have pos : 0 < ms.countP (fun m => m.1 == d) := List.countP_pos_iff.mpr ⟨m,hm,by simp [eq]⟩
+  rw [←counts] at pos
+  obtain ⟨m,hm,eq⟩ := List.countP_pos_iff.mp pos
+  exact ⟨m,hm,by simpa using eq⟩
 
 theorem path_backwards (c : Board n p) (ms : List (Move n p)) (legal : LegalPath c ms) :
     ∃ back, LegalPath (run c ms) back ∧ run (run c ms) back = c ∧ back.length = ms.length := by
@@ -44,12 +51,13 @@ theorem path_backwards (c : Board n p) (ms : List (Move n p)) (legal : LegalPath
 
 /-- Project to any increasing choice of disks. The replay uses at most the
 moves charged to a predicate containing the chosen disks. -/
-theorem project_selected (f : Fin h → Fin n)
+theorem project_selected_throughout (f : Fin h → Fin n)
     (order : ∀ i j, i < j → f i < f j) (charge : Fin n → Bool)
     (selected : ∀ i, charge (f i) = true)
-    (c : Board n p) (ms : List (Move n p)) (legal : LegalPath c ms) :
+    (c : Board n p) (ms : List (Move n p)) (legal : LegalPath c ms)
+    (P : Board h p → Prop) (inv : Throughout (fun u => P (u ∘ f)) c ms) :
     ∃ replay, LegalPath (c ∘ f) replay ∧ run (c ∘ f) replay = (run c ms) ∘ f ∧
-      replay.length ≤ ms.countP (fun m => charge m.1) := by
+      replay.length ≤ ms.countP (fun m => charge m.1) ∧ Throughout P (c ∘ f) replay := by
   have inj (i j : Fin h) (he : f i = f j) : i = j := by
     by_cases hl : i < j
     · have := order i j hl; omega
@@ -57,11 +65,11 @@ theorem project_selected (f : Fin h → Fin n)
     · have := order j i hr; omega
     omega
   induction ms generalizing c with
-  | nil => exact ⟨[], True.intro, rfl, Nat.le_refl _⟩
+  | nil => exact ⟨[], True.intro, rfl, Nat.le_refl _, inv⟩
   | cons m ms ih =>
     obtain ⟨d, dst⟩ := m
     obtain ⟨step, tail⟩ := legal
-    obtain ⟨replay, hl, he, count⟩ := ih _ tail
+    obtain ⟨replay, hl, he, count, stays⟩ := ih _ tail inv.2
     by_cases hit : ∃ i, f i = d
     · obtain ⟨i, rfl⟩ := hit
       have update : place c (f i) dst ∘ f = place (c ∘ f) i dst := by
@@ -70,19 +78,29 @@ theorem project_selected (f : Fin h → Fin n)
         · simp [place, hj]
         · have hne : f j ≠ f i := fun e => hj (inj j i e)
           simp [Function.comp_apply, place, hj, hne]
-      rw [update] at hl he
+      rw [update] at hl he stays
       have hmove : Legal (c ∘ f) (i, dst) :=
         ⟨step.1, fun j hj => step.2 (f j) (order j i hj)⟩
       exact ⟨(i, dst) :: replay, ⟨hmove, hl⟩, he,
-        by simpa [List.countP_cons, selected] using Nat.succ_le_succ count⟩
+        by simpa [List.countP_cons, selected] using Nat.succ_le_succ count, inv.1, stays⟩
     · have update : place c d dst ∘ f = c ∘ f := by
         funext i
         have hne : f i ≠ d := fun e => hit ⟨i, e⟩
         simp [Function.comp_apply, place, hne]
-      rw [update] at hl he
-      refine ⟨replay, hl, he, ?_⟩
+      rw [update] at hl he stays
+      refine ⟨replay, hl, he, ?_, stays⟩
       simp only [List.countP_cons]
       split <;> omega
+
+theorem project_selected (f : Fin h → Fin n)
+    (order : ∀ i j, i < j → f i < f j) (charge : Fin n → Bool)
+    (selected : ∀ i, charge (f i) = true)
+    (c : Board n p) (ms : List (Move n p)) (legal : LegalPath c ms) :
+    ∃ replay, LegalPath (c ∘ f) replay ∧ run (c ∘ f) replay = (run c ms) ∘ f ∧
+      replay.length ≤ ms.countP (fun m => charge m.1) := by
+  obtain ⟨ys,hl,he,hc,_⟩ := project_selected_throughout f order charge selected c ms legal
+    (fun _ => True) (throughout_of_prefixes c ms (fun _ _ _ => True.intro))
+  exact ⟨ys,hl,he,hc⟩
 
 /-- Count only the smaller disks away from P. At a marked time this is bounded
 by the manuscript's bound K on all small disks away from P. -/
@@ -138,6 +156,26 @@ theorem least_witness {A : Nat → Prop} (ex : ∃ k, A k) :
         by_cases hlt : j < k
         · exact False.elim (h ⟨j, hlt, hj⟩)
         · omega⟩
+
+/-- Pick the smallest of the bottom disks of all occupied final pegs. -/
+theorem smallest_bottom (c : Board n p) (pos : 0 < n) :
+    ∃ b, LargerAvoid b (c b) c ∧ ∀ i, ∃ d, b ≤ d ∧ c d = c i := by
+  have onPeg (i : Fin n) : ∃ d, c d = c i ∧ LargerAvoid d (c d) c := by
+    let A := fun k => ∃ d : Fin n, k+d.val=n ∧ c d=c i
+    have ex : ∃ k, A k := ⟨n-i.val,i,by have := i.isLt; omega,rfl⟩
+    obtain ⟨k,⟨d,sum,same⟩,least⟩ := least_witness ex
+    refine ⟨d,same,?_⟩
+    intro e he eq
+    have smaller := least (n-e.val) ⟨e,by have := e.isLt; omega,eq.trans same⟩
+    omega
+  let B := fun k => ∃ b : Fin n, b.val=k ∧ LargerAvoid b (c b) c
+  obtain ⟨b,_,hb⟩ := onPeg ⟨0,pos⟩
+  obtain ⟨k,⟨b,rank,hb⟩,least⟩ := least_witness (show ∃ k, B k from ⟨_,b,rfl,hb⟩)
+  refine ⟨b,hb,?_⟩
+  intro i
+  obtain ⟨d,peg,hd⟩ := onPeg i
+  have le := least d.val ⟨d,rfl,hd⟩
+  exact ⟨d,show b.val ≤ d.val by omega,peg⟩
 
 /-- Minimum for this ordered pair of pegs, with zero as the default on an
 unreachable instance. Every use below constructs a feasible evacuation. -/

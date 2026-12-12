@@ -1,7 +1,7 @@
 import HanoiRoundTrip
 
-/-! Tracking selected disks on the four pegs other than P, as in (9) of
-five-peg-finite-reduction.md. All costs below are natural numbers. -/
+/-! Tracking selected disks on the pegs other than P. The four-peg
+instance gives (9) of five-peg-finite-reduction.md. -/
 namespace Hanoi
 
 variable {n p j k : Nat}
@@ -9,6 +9,9 @@ variable {n p j k : Nat}
 /-- Number of actual moves by the listed disks. -/
 def movesOf (ds : List (Fin n)) (ms : List (Move n p)) :=
   ms.countP (fun m => decide (m.1 ∈ ds))
+
+theorem movesOf_append (ds : List (Fin n)) (xs ys : List (Move n p)) :
+    movesOf ds (xs ++ ys) = movesOf ds xs + movesOf ds ys := List.countP_append
 
 private def weightSum {α : Type} (w : α → Nat) : List α → Nat
   | [] => 0
@@ -162,23 +165,25 @@ def EveryStep (T : Board n p → Move n p → Prop) (c : Board n p) : List (Move
   | [] => True
   | (d,dst) :: ms => T c (d,dst) ∧ EveryStep T (place c d dst) ms
 
-private def view (P : Fin 5) (park : Fin 4) (slot : Fin j → Option (Fin n))
-    (c : Board n 5) : Board j 4 := fun i =>
+variable {sides : Nat}
+
+private def view (P : Fin (sides+2)) (park : Fin (sides+1)) (slot : Fin j → Option (Fin n))
+    (c : Board n (sides+2)) : Board j (sides+1) := fun i =>
   match slot i with
   | some d => omitPeg P (c d)
   | none => park
 
-def OffPeg (P : Fin 5) (ds : List (Fin n)) (c : Board n 5) := ∀ d ∈ ds, c d ≠ P
+def OffPeg (P : Fin p) (ds : List (Fin n)) (c : Board n p) := ∀ d ∈ ds, c d ≠ P
 
 private theorem at_start {A : Board n p → Prop} {c : Board n p} {ms : List (Move n p)}
     (h : Throughout A c ms) : A c := by cases ms with | nil => exact h | cons _ _ => exact h.1
 
 /-- A slot either tracks a real disk or stays on a parking peg. Only tracked
 moves are replayed. For a real move no parked smaller slot may block its ends. -/
-private theorem replay_slots (P : Fin 5) (park : Fin 4) (slot : Fin j → Option (Fin n))
+private theorem replay_slots (P : Fin (sides+2)) (park : Fin (sides+1)) (slot : Fin j → Option (Fin n))
     (order : ∀ i t d e, i < t → slot i = some d → slot t = some e → d < e)
     (ds : List (Fin n)) (includes : ∀ i d, slot i = some d → d ∈ ds)
-    (c : Board n 5) (ms : List (Move n 5)) (legal : LegalPath c ms)
+    (c : Board n (sides+2)) (ms : List (Move n (sides+2))) (legal : LegalPath c ms)
     (off : Throughout (OffPeg P ds) c ms)
     (free : EveryStep (fun b m => ∀ i t, i < t → slot i = none → slot t = some m.1 →
       park ≠ omitPeg P (b m.1) ∧ park ≠ omitPeg P m.2) c ms) :
@@ -250,8 +255,11 @@ private theorem steps_trivial {T : Board n p → Move n p → Prop} (all : ∀ c
   | nil => trivial
   | cons m ms ih => exact ⟨all c m, ih _⟩
 
-def onFour (P : Fin 5) (ds : List (Fin n)) (c : Board n 5) : Board ds.length 4 :=
+def onRemaining (P : Fin (sides+2)) (ds : List (Fin n)) (c : Board n (sides+2)) : Board ds.length (sides+1) :=
   fun i => omitPeg P (c (ds.get i))
+
+/-- Five-to-four-peg specialization. -/
+abbrev onFour (P : Fin 5) (ds : List (Fin n)) (c : Board n 5) := onRemaining P ds c
 
 private theorem rank_order (ds : List (Fin n)) (sorted : ds.Pairwise (· < ·))
     (i t : Fin ds.length) (h : i < t) : ds.get i < ds.get t :=
@@ -259,9 +267,9 @@ private theorem rank_order (ds : List (Fin n)) (sorted : ds.Pairwise (· < ·))
 
 /-- Delete the other disks and omit P throughout. Only moves of the
 listed disks are charged and their endpoint boards are retained. -/
-theorem replay_off_peg (P : Fin 5) (ds : List (Fin n)) (sorted : ds.Pairwise (· < ·))
-    (c : Board n 5) (ms : List (Move n 5)) (legal : LegalPath c ms) (off : Throughout (OffPeg P ds) c ms) :
-    Reach (onFour P ds c) (onFour P ds (run c ms)) (movesOf ds ms) := by
+theorem replay_off_peg (P : Fin (sides+2)) (ds : List (Fin n)) (sorted : ds.Pairwise (· < ·))
+    (c : Board n (sides+2)) (ms : List (Move n (sides+2))) (legal : LegalPath c ms) (off : Throughout (OffPeg P ds) c ms) :
+    Reach (onRemaining P ds c) (onRemaining P ds (run c ms)) (movesOf ds ms) := by
   exact replay_slots P 0 (some ∘ ds.get)
     (fun i t _ _ h u v => (Option.some.inj u) ▸ (Option.some.inj v) ▸ rank_order ds sorted i t h)
     ds (fun i _ h => (Option.some.inj h) ▸ List.get_mem ds i) c ms legal off
@@ -288,15 +296,15 @@ private theorem moves_disjoint_append (a b : List (Fin n)) (disjoint : ∀ d ∈
     · exact False.elim (disjoint _ ha hb)
     all_goals simp [List.mem_append, ha, hb] at * <;> omega
 
-/-- The middle interval replays in four pegs with its exact endpoint boards.
+/-- The middle interval replays off the omitted peg with its exact endpoint boards.
 Only moves of the selected small disks and the specified large disks are charged. -/
-theorem replay_middle (P : Fin 5) (small big : List (Fin n))
+theorem replay_middle (P : Fin (sides+2)) (small big : List (Fin n))
     (hs : small.Pairwise (· < ·)) (hb : big.Pairwise (· < ·))
     (cross : ∀ d ∈ small, ∀ e ∈ big, d < e)
-    (c : Board n 5) (ms : List (Move n 5)) (legal : LegalPath c ms)
+    (c : Board n (sides+2)) (ms : List (Move n (sides+2))) (legal : LegalPath c ms)
     (off : Throughout (OffPeg P (small++big)) c ms) :
-    Reach (joinRanks (onFour P small c) (onFour P big c))
-      (joinRanks (onFour P small (run c ms)) (onFour P big (run c ms)))
+    Reach (joinRanks (onRemaining P small c) (onRemaining P big c))
+      (joinRanks (onRemaining P small (run c ms)) (onRemaining P big (run c ms)))
       (movesOf small ms + movesOf big ms) := by
   let ids := joinRanks small.get big.get
   let slots := some ∘ ids
@@ -310,23 +318,23 @@ theorem replay_middle (P : Fin 5) (small big : List (Fin n))
     · rw [ht]; exact List.mem_append_right _ (List.get_mem big t)
   have reach := replay_slots P 0 slots order _ includes c ms legal off
     (steps_trivial (fun _ _ _ _ _ no => by cases no) _ _)
-  have board (u : Board n 5) :
-      view P 0 slots u = joinRanks (onFour P small u) (onFour P big u) :=
+  have board (u : Board n (sides+2)) :
+      view P 0 slots u = joinRanks (onRemaining P small u) (onRemaining P big u) :=
     join_comp (fun d => omitPeg P (u d)) small.get big.get
   rw [board, board, moves_disjoint_append _ _ (fun d hd he => by have := cross d hd d he; omega)] at reach
   exact reach
 
 /-- A parking peg may support stationary large disks. Only the endpoints of
 actual moves by large disks have to avoid the parked small tower. -/
-def ParkingFree (P : Fin 5) (park : Fin 4) (big : List (Fin n))
-    (c : Board n 5) (m : Move n 5) : Prop :=
+def ParkingFree (P : Fin (sides+2)) (park : Fin (sides+1)) (big : List (Fin n))
+    (c : Board n (sides+2)) (m : Move n (sides+2)) : Prop :=
   m.1 ∈ big → park ≠ omitPeg P (c m.1) ∧ park ≠ omitPeg P m.2
 
-private theorem replay_parked (P : Fin 5) (park : Fin 4) (big : List (Fin n))
-    (hb : big.Pairwise (· < ·)) (c : Board n 5) (ms : List (Move n 5)) (legal : LegalPath c ms)
+theorem replay_parked (P : Fin (sides+2)) (park : Fin (sides+1)) (big : List (Fin n))
+    (hb : big.Pairwise (· < ·)) (c : Board n (sides+2)) (ms : List (Move n (sides+2))) (legal : LegalPath c ms)
     (off : Throughout (OffPeg P big) c ms) (free : EveryStep (ParkingFree P park big) c ms) :
-    Reach (joinRanks (j := j) (fun _ => park) (onFour P big c))
-      (joinRanks (fun _ => park) (onFour P big (run c ms))) (movesOf big ms) := by
+    Reach (joinRanks (j := j) (fun _ => park) (onRemaining P big c))
+      (joinRanks (fun _ => park) (onRemaining P big (run c ms))) (movesOf big ms) := by
   let slots := joinRanks (j := j) (fun _ => none) (some ∘ big.get)
   have order i t d e (hit : i < t) (u : slots i = some d) (v : slots t = some e) : d < e := by
     simp only [slots, joinRanks, Function.comp_apply] at u v
@@ -341,10 +349,10 @@ private theorem replay_parked (P : Fin 5) (park : Fin 4) (big : List (Fin n))
     · cases h; exact List.get_mem ..
   have r := replay_slots P park slots order big includes c ms legal off
     (step_mono (fun _ _ hm _ t _ _ ht => hm (includes t _ ht)) _ _ free)
-  have board (u : Board n 5) :
-      view P park slots u = joinRanks (j := j) (fun _ => park) (onFour P big u) := by
+  have board (u : Board n (sides+2)) :
+      view P park slots u = joinRanks (j := j) (fun _ => park) (onRemaining P big u) := by
     funext i
-    by_cases hi : i.val < j <;> simp [view, slots, joinRanks, hi, onFour]
+    by_cases hi : i.val < j <;> simp [view, slots, joinRanks, hi, onRemaining]
   rwa [board, board] at r
 
 /-- Every small-disk path can be performed while an arbitrary board of larger
@@ -378,11 +386,13 @@ theorem Reach.above_fixed {a b : Board j p} {l : Nat} (r : Reach a b l) (base : 
 
 def EmptyPeg (c : Board j p) := ∃ q, ∀ i, c i ≠ q
 
-/-- Interface for the four-peg transfer and preparation estimates used in
+/-- Interface for the transfer and preparation estimates used in
 the two endpoint conversions. Costs are only for the j smallest disks. -/
-structure FourPegCosts (j F : Nat) : Prop where
-  transfer : ∀ a b : Fin 4, Reach (n := j) (fun _ => a) (fun _ => b) F
-  gather : ∀ (c : Board j 4), EmptyPeg c → ∀ a, Reach c (fun _ => a) (3*F)
+structure TrackingCosts (j p F : Nat) : Prop where
+  transfer : ∀ a b : Fin p, Reach (n := j) (fun _ => a) (fun _ => b) F
+  gather : ∀ (c : Board j p), EmptyPeg c → ∀ a, Reach c (fun _ => a) (3*F)
+
+abbrev FourPegCosts (j F : Nat) := TrackingCosts j 4 F
 
 /-- Ordinary and designated labels are actual mark choices. Auxiliary labels
 allow the initial and terminal pieces of the path to be represented explicitly. -/
@@ -390,38 +400,38 @@ inductive MarkKind where
   | ordinary | designated | auxiliary
   deriving DecidableEq
 
-structure ParkingBlock (n : Nat) where
-  park : Fin 4
-  moves : List (Move n 5)
+structure ParkingBlock (n : Nat) (sides : Nat := 3) where
+  park : Fin (sides+1)
+  moves : List (Move n (sides+2))
   kind : MarkKind := .ordinary
 
-def parkingMoves : List (ParkingBlock n) → List (Move n 5)
+def parkingMoves : List (ParkingBlock n sides) → List (Move n (sides+2))
   | [] => []
   | b :: bs => b.moves ++ parkingMoves bs
 
-def lastPark (s : Fin 4) : List (ParkingBlock n) → Fin 4
+def lastPark (s : Fin (sides+1)) : List (ParkingBlock n sides) → Fin (sides+1)
   | [] => s
   | b :: bs => lastPark b.park bs
 
 /-- A block runs from one placement of the mark to the next. The mark
 may change at consecutive moves, and a block may have no moves. -/
-def LegalParking (P : Fin 5) (big : List (Fin n)) (c : Board n 5) : List (ParkingBlock n) → Prop
+def LegalParking (P : Fin (sides+2)) (big : List (Fin n)) (c : Board n (sides+2)) : List (ParkingBlock n sides) → Prop
   | [] => True
   | b :: bs => LegalPath c b.moves ∧ Throughout (OffPeg P big) c b.moves ∧
     EveryStep (ParkingFree P b.park big) c b.moves ∧ LegalParking P big (run c b.moves) bs
 
-private theorem follow_parking (j F : Nat) (costs : FourPegCosts j F)
-    (P : Fin 5) (big : List (Fin n)) (sorted : big.Pairwise (· < ·))
-    (s : Fin 4) (c : Board n 5) (blocks : List (ParkingBlock n)) (valid : LegalParking P big c blocks) :
-    Reach (joinRanks (j := j) (fun _ => s) (onFour P big c))
-      (joinRanks (fun _ => lastPark s blocks) (onFour P big (run c (parkingMoves blocks))))
+private theorem follow_parking (j F : Nat) (costs : TrackingCosts j (sides+1) F)
+    (P : Fin (sides+2)) (big : List (Fin n)) (sorted : big.Pairwise (· < ·))
+    (s : Fin (sides+1)) (c : Board n (sides+2)) (blocks : List (ParkingBlock n sides)) (valid : LegalParking P big c blocks) :
+    Reach (joinRanks (j := j) (fun _ => s) (onRemaining P big c))
+      (joinRanks (fun _ => lastPark s blocks) (onRemaining P big (run c (parkingMoves blocks))))
       (movesOf big (parkingMoves blocks) + blocks.length*F) := by
   induction blocks generalizing s c with
   | nil => simpa [parkingMoves, movesOf, lastPark, run] using
-      Reach.refl (joinRanks (j := j) (fun _ => s) (onFour P big c))
+      Reach.refl (joinRanks (j := j) (fun _ => s) (onRemaining P big c))
   | cons b bs ih =>
     obtain ⟨legal, off, free, tail⟩ := valid
-    have shift := (costs.transfer s b.park).above_fixed (onFour P big c)
+    have shift := (costs.transfer s b.park).above_fixed (onRemaining P big c)
     have replay := replay_parked (j := j) P b.park big sorted c b.moves legal off free
     have rest := ih b.park _ tail
     simp only [parkingMoves, run_append, lastPark, List.length_cons]
@@ -430,35 +440,37 @@ private theorem follow_parking (j F : Nat) (costs : FourPegCosts j F)
 
 /-- Follow the entire schedule with a virtual tower, then move it to a
 permitted final peg. The last transfer is included even for an empty list. -/
-theorem parking_evacuation (j F : Nat) (costs : FourPegCosts j F) (P : Fin 5)
-    (A X safe : Fin 4) (sa : safe ≠ A) (sx : safe ≠ X)
+theorem parking_evacuation (j F : Nat) (costs : TrackingCosts j (sides+1) F) (P : Fin (sides+2))
+    (A X safe : Fin (sides+1)) (sa : safe ≠ A) (sx : safe ≠ X)
     (big : List (Fin n)) (sorted : big.Pairwise (· < ·))
-    (c : Board n 5) (blocks : List (ParkingBlock n)) (valid : LegalParking P big c blocks)
-    (start : onFour P big c = fun _ => A)
-    (finish : Evacuated (fun q => q ≠ A ∧ q ≠ X) (onFour P big (run c (parkingMoves blocks)))) :
+    (c : Board n (sides+2)) (blocks : List (ParkingBlock n sides)) (valid : LegalParking P big c blocks)
+    (start : onRemaining P big c = fun _ => A)
+    (finish : Evacuated (fun q => q ≠ A ∧ q ≠ X) (onRemaining P big (run c (parkingMoves blocks)))) :
     evacuationDistance (j+big.length) A X ≤ movesOf big (parkingMoves blocks)+(blocks.length+1)*F := by
   have follow := follow_parking j F costs P big sorted A c blocks valid
   rw [start,join_const] at follow
-  have last := (costs.transfer (lastPark A blocks) safe).above_fixed (onFour P big (run c (parkingMoves blocks)))
+  have last := (costs.transfer (lastPark A blocks) safe).above_fixed (onRemaining P big (run c (parkingMoves blocks)))
   obtain ⟨ms,legal,arrive,len⟩ := follow.trans last
   have feasible : EvacuationLength (j+big.length) A X ms.length := by
     refine ⟨ms,legal,?_,rfl⟩
     rw [arrive]
     intro i
-    rcases join_index (a := fun _ : Fin j => safe) (b := onFour P big (run c (parkingMoves blocks))) i with
+    rcases join_index (a := fun _ : Fin j => safe) (b := onRemaining P big (run c (parkingMoves blocks))) i with
       ⟨t,ht⟩ | ⟨t,ht⟩
     · rw [ht]; exact ⟨sa,sx⟩
     · rw [ht]; exact finish t
   have best := (evacuationDistance_spec feasible).2
   rw [Nat.succ_mul]; omega
 
-def VacantOnFour (P : Fin 5) (Y : List (Fin n)) (c : Board n 5) :=
-  ∃ a : Fin 4, ∀ d ∈ Y, omitPeg P (c d) ≠ a
+def VacantOnRemaining (P : Fin (sides+2)) (Y : List (Fin n)) (c : Board n (sides+2)) :=
+  ∃ a : Fin (sides+1), ∀ d ∈ Y, omitPeg P (c d) ≠ a
+
+abbrev VacantOnFour (P : Fin 5) (Y : List (Fin n)) (c : Board n 5) := VacantOnRemaining P Y c
 
 /-- When no listed disk subsequently arrives on P, every disk off P at the
 start stays off P throughout. For Y this follows from maximality of x. -/
-theorem off_peg_of_no_arrival (P : Fin 5) (Y : List (Fin n)) (c : Board n 5)
-    (ms : List (Move n 5)) (start : OffPeg P Y c)
+theorem off_peg_of_no_arrival (P : Fin (sides+2)) (Y : List (Fin n)) (c : Board n (sides+2))
+    (ms : List (Move n (sides+2))) (start : OffPeg P Y c)
     (avoids : ∀ m ∈ ms, m.1 ∈ Y → m.2 ≠ P) : Throughout (OffPeg P Y) c ms := by
   induction ms generalizing c with
   | nil => exact start
@@ -470,10 +482,10 @@ theorem off_peg_of_no_arrival (P : Fin 5) (Y : List (Fin n)) (c : Board n 5)
     · simpa [place, eq] using start d hd
 
 /-- The concrete list corresponding to the predicate used for M in (8). -/
-def outsideCandidates (x b : Fin n) (P : Fin 5) (mark : Board n 5) :=
+def outsideCandidates (x b : Fin n) (P : Fin p) (mark : Board n p) :=
   ((List.finRange b.val).map (belowIndex b)).filter (largerOutside x b P mark)
 
-theorem outsideCandidates_spec (x b : Fin n) (P : Fin 5) (mark : Board n 5) (ms : List (Move n 5)) :
+theorem outsideCandidates_spec (x b : Fin n) (P : Fin p) (mark : Board n p) (ms : List (Move n p)) :
     let Y := outsideCandidates x b P mark
     Y.Nodup ∧ Y.length = countBelow b (largerOutside x b P mark) ∧
       (∀ d, d ∈ Y ↔ largerOutside x b P mark d = true) ∧
@@ -494,12 +506,12 @@ theorem outsideCandidates_spec (x b : Fin n) (P : Fin 5) (mark : Board n 5) (ms 
   refine ⟨(sorted.filter _).imp (fun h => by omega), ?_, mem, ?_⟩
   · simp [outsideCandidates, countBelow, ← List.countP_eq_length_filter, List.countP_map, Function.comp_def]
   · unfold movesOf
-    have eq : (fun m : Move n 5 => decide (m.1 ∈ Y)) = (fun m => largerOutside x b P mark m.1) := by
+    have eq : (fun m : Move n p => decide (m.1 ∈ Y)) = (fun m => largerOutside x b P mark m.1) := by
       funext m
       simp [mem m.1]
     exact congrArg (fun pred => ms.countP pred) eq
 
-theorem candidates_stay_off (x b : Fin n) (P : Fin 5) (mark : Board n 5) (ms : List (Move n 5))
+theorem candidates_stay_off (x b : Fin n) (P : Fin (sides+2)) (mark : Board n (sides+2)) (ms : List (Move n (sides+2)))
     (largest : ∀ m ∈ ms, m.2 = P → m.1 ≤ x) :
     Throughout (OffPeg P (outsideCandidates x b P mark)) mark ms := by
   have mem := (outsideCandidates_spec x b P mark ms).2.2.1
@@ -512,33 +524,33 @@ theorem candidates_stay_off (x b : Fin n) (P : Fin 5) (mark : Board n 5) (ms : L
 
 /-- A real large-disk move makes the destination an empty peg for all
 retained smaller disks. This supplies the endpoint preparation hypothesis. -/
-theorem vacant_at_large_move (P : Fin 5) (Y : List (Fin n)) (c : Board n 5) (m : Move n 5)
+theorem vacant_at_large_move (P : Fin (sides+2)) (Y : List (Fin n)) (c : Board n (sides+2)) (m : Move n (sides+2))
     (legal : Legal c m) (smaller : ∀ d ∈ Y, d < m.1)
-    (off : OffPeg P Y c) (dest : m.2 ≠ P) : VacantOnFour P Y c :=
+    (off : OffPeg P Y c) (dest : m.2 ≠ P) : VacantOnRemaining P Y c :=
   ⟨omitPeg P m.2, fun d hd eq => (legal.2 d (smaller d hd)).2 (omit_inj (off d hd) dest eq)⟩
 
-private theorem empty_selection (P : Fin 5) (Y ds : List (Fin n)) (sub : ∀ d ∈ ds, d ∈ Y)
-    (c : Board n 5) (vacant : VacantOnFour P Y c) : EmptyPeg (onFour P ds c) := by
+private theorem empty_selection (P : Fin (sides+2)) (Y ds : List (Fin n)) (sub : ∀ d ∈ ds, d ∈ Y)
+    (c : Board n (sides+2)) (vacant : VacantOnRemaining P Y c) : EmptyPeg (onRemaining P ds c) := by
   obtain ⟨q, hq⟩ := vacant
   exact ⟨q, fun i => hq _ (sub _ (List.get_mem ..))⟩
 
-/-- Construct the full four-peg evacuation. Before and after the middle
+/-- Construct the evacuation on the remaining pegs. Before and after the middle
 interval we follow the parked marks. Each join costs at most 3F and the
 final relocation costs at most F, even when either exterior list is empty. -/
 theorem tracking_inequality
-    (P : Fin 5) (A X safe : Fin 4) (safeA : safe ≠ A) (safeX : safe ≠ X)
+    (P : Fin (sides+2)) (A X safe : Fin (sides+1)) (safeA : safe ≠ A) (safeX : safe ≠ X)
     (Y big : List (Fin n)) (unique : Y.Nodup) (sorted : big.Pairwise (· < ·))
     (cross : ∀ d ∈ Y, ∀ e ∈ big, d < e)
-    (j F : Nat) (hj : j ≤ Y.length) (costs : FourPegCosts j F)
-    (c : Board n 5) (pre post : List (ParkingBlock n)) (middle : List (Move n 5))
-    (start : onFour P big c = fun _ => A)
-    (mark₀ mark₁ : Board n 5) (first : mark₀ = run c (parkingMoves pre))
+    (j F : Nat) (hj : j ≤ Y.length) (costs : TrackingCosts j (sides+1) F)
+    (c : Board n (sides+2)) (pre post : List (ParkingBlock n sides)) (middle : List (Move n (sides+2)))
+    (start : onRemaining P big c = fun _ => A)
+    (mark₀ mark₁ : Board n (sides+2)) (first : mark₀ = run c (parkingMoves pre))
     (last : mark₁ = run mark₀ middle)
     (prefixValid : LegalParking P big c pre) (middleLegal : LegalPath mark₀ middle)
     (off : Throughout (OffPeg P (Y++big)) mark₀ middle)
     (suffixValid : LegalParking P big mark₁ post)
-    (empty₀ : VacantOnFour P Y mark₀) (empty₁ : VacantOnFour P Y mark₁)
-    (finish : Evacuated (fun q => q ≠ A ∧ q ≠ X) (onFour P big (run mark₁ (parkingMoves post)))) :
+    (empty₀ : VacantOnRemaining P Y mark₀) (empty₁ : VacantOnRemaining P Y mark₁)
+    (finish : Evacuated (fun q => q ≠ A ∧ q ≠ X) (onRemaining P big (run mark₁ (parkingMoves post)))) :
     Y.length * evacuationDistance (j+big.length) A X ≤
       Y.length * (movesOf big (parkingMoves pre ++ middle ++ parkingMoves post) +
         (pre.length+post.length+7)*F) + j * movesOf Y middle := by
@@ -556,20 +568,20 @@ theorem tracking_inequality
   have before := follow_parking ds.length F costs P big sorted A c pre prefixValid
   rw [start, join_const, ← first] at before
   have enter := ((costs.gather _ (empty_selection P Y ds sub mark₀ empty₀) p₀).back).above_fixed
-    (onFour P big mark₀)
+    (onRemaining P big mark₀)
   have mid := replay_middle P ds big increasing sorted smaller mark₀ middle middleLegal keep
   rw [← last] at mid
   have leave := (costs.gather _ (empty_selection P Y ds sub mark₁ empty₁) safe).above_fixed
-    (onFour P big mark₁)
+    (onRemaining P big mark₁)
   have after := follow_parking ds.length F costs P big sorted safe mark₁ post suffixValid
-  have endMove := (costs.transfer (lastPark safe post) safe).above_fixed (onFour P big (run mark₁ (parkingMoves post)))
+  have endMove := (costs.transfer (lastPark safe post) safe).above_fixed (onRemaining P big (run mark₁ (parkingMoves post)))
   obtain ⟨ms, legal, he, count⟩ :=
     (((((before.trans enter).trans mid).trans leave).trans after).trans endMove)
   have feasible : EvacuationLength (ds.length+big.length) A X ms.length := by
     refine ⟨ms, legal, ?_, rfl⟩
     rw [he]
     intro i
-    rcases join_index (a := fun _ : Fin ds.length => safe) (b := onFour P big (run mark₁ (parkingMoves post))) i with
+    rcases join_index (a := fun _ : Fin ds.length => safe) (b := onRemaining P big (run mark₁ (parkingMoves post))) i with
       ⟨t, ht⟩ | ⟨t, ht⟩
     · rw [ht]; exact ⟨safeA,safeX⟩
     · rw [ht]; exact finish t

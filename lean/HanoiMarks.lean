@@ -471,7 +471,7 @@ private theorem essential_four (ds : List (Fin n)) (sub : ∀ d ∈ ds, d ∈ g.
       · intro i eq
         apply fun e => (Ne.symm hm.1) (omit_inj (by simpa [place,eq] using after _ (List.get_mem ds i))
           (eq ▸ before _ (List.get_mem ds i)) ?_)
-        simpa [onFour,place,eq] using e)
+        simpa [onFour,onRemaining,place,eq] using e)
   exact Nat.le_trans (lower _ replay hl (fun i => moved i (allMoved _ (List.get_mem _ i)))) hc
 
 def low (t : Nat) := g.small.filter (fun d => decide (d.val < t))
