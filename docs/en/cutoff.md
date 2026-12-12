@@ -51,7 +51,7 @@ node checks/verify-five-peg-cutoff.cjs 52 52
 node checks/verify-five-peg-cutoff.cjs
 ~~~
 
-Both `misses.large` and `misses.terminal` should be zero. For the single-level example the reported size bound is explicitly conditional on excluding all higher levels. When levels 52 and above are excluded, the size conversion also checks the necessary parts of levels 50 and 51. For the full run, look for `largestPossibleFirstSize: 23653`. A failed level gives exit code 1. [Output logic](../../checks/verify-five-peg-cutoff.cjs)
+Both `misses.large` and `misses.terminal` should be zero. For the single-level example the reported size bound is explicitly conditional on excluding all higher levels. When levels 52 and above are excluded, the size conversion also checks the necessary parts of levels 50 and 51. For the full run, look for `largestPossibleFirstSize: 23652`. The endpoint also uses the four-peg cap supported by the [separate DRAT certificate](through-35.md#reproduction-and-scope). A failed level gives exit code 1. [Output logic](../../checks/verify-five-peg-cutoff.cjs)
 
 After excluding all $L\ge52$, a candidate above $T_{52}$ must have $r\le T_{52}=24{,}804$ and $n\le T_{54}=27{,}720$. For $T_i<r\le T_{i+1}$ the manuscript uses
 
@@ -84,7 +84,7 @@ For $n>23{,}658$, the capped, interior and terminal tests pass at levels 50 and 
 
 Count the smallest final bottom $b$ among the $r$ small disks. If all of them finish on its peg, their projection is a full tower transfer. At a first failure $r<n$, this costs at least $F_5(r)$. The remaining disks independently cost at least $e_4(k)$, which together suffice for the target. This one-peg case is excluded at every size.
 
-If the small disks finish on just two destinations, or any destination holds at most 20 small disks, the following disk deletion argument gives the cutoff **23,653**.
+If the small disks finish on just two destinations, or any destination holds at most 20 small disks, the following disk deletion argument already gave 23,653 before using the four-peg cap.
 
 Cut immediately before $b$ first moves. Every small disk moves in the suffix, since all three eventual bottoms still occupy the starting peg at the cut. Let $D$ count the small-disk moves in this suffix. If one destination holds at most $d$ small disks and $d\le r$, delete exactly $d$ small disks, including all those on that peg. Their deleted moves contribute at least $d$. Put $t$ new largest disks under the starting peg's stack. At the end, the two original empty pegs and the newly cleared destination can accommodate a three-peg transfer of these disks in $2^t-1$ moves. The result is an essential path, so
 $$D\ge\Gamma_5(r-d+t)+d-(2^t-1).$$
@@ -98,4 +98,10 @@ Put an extra largest disk underneath the source stack and move it between the tw
 
 $$D\ge\Gamma_5(r+t+1)-4^t.$$
 
-For a cell with $k_l\ge1$ the checker chooses $t=\min(23,k_l-1)$ and evaluates the bound at $r_l+t+1<n$. Excess small disks can be projected away. It subtracts one for the first move of $b$, already counted in the cell budget. At the former endpoint $r=23{,}450,\ k=207$, the resulting upper bound on the real large moves is $30{,}913{,}868{,}926{,}550{,}016$. The test excludes all level-51 cells above **23,653** without any restriction on the final distribution. Level 50 was already checked above this cutoff. Together with the finite search through 26 disks, the remaining interval is **27 through 23,653**. The cell $r=23{,}446,\ k=206$ at its upper end passes the necessary inequalities. [Integer checker](../../checks/verify-five-peg-cutoff.cjs) · [Finite search evidence](finite-search.md)
+For a cell with $k_l\ge1$ the checker chooses $t=\min(23,k_l-1)$ and evaluates the bound at $r_l+t+1<n$. Excess small disks can be projected away. It subtracts one for the first move of $b$, already counted in the cell budget. At the former endpoint $r=23{,}450,\ k=207$, the resulting upper bound on the real large moves is $30{,}913{,}868{,}926{,}550{,}016$. The test excludes all level-51 cells above **23,653** without any restriction on the final distribution. Level 50 was already checked above this cutoff. The cell $r=23{,}446,\ k=206$ at 23,653 survived this test.
+
+### Combining the four-peg certificate with loop erasure
+
+The new bound $\Gamma_5(m)\ge\max(m,2m-10,4m-50)$ applies at every size. In the final level-51 calculation the checker rebuilds the table from level 1, using this minimum at every tetrahedral size and interior sample. The level-51 lower bound increases from $197{,}272{,}177{,}232{,}314{,}369$ to $197{,}496{,}477{,}604{,}380{,}673$. The higher levels and terminal checks use the earlier table. The four-peg cap is a mathematical input to the numerical checker. [Certificate and counting argument](through-35.md)
+
+At $r=23{,}446,\ k=206$, the upper bound on placements drops from eight to seven. The level-51 loop-erasure check now excludes every cell above **23,652**. The ordinary level-50 check passes above the same threshold and lower levels already give 23,631. At 23,652 the test still admits $r=23{,}445,\ k=206$ with eight placements. With optimality through 35, the resulting interval for a smallest counterexample is **36 through 23,652**. [Integer checker](../../checks/verify-five-peg-cutoff.cjs)

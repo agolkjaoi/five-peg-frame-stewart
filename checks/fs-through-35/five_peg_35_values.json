@@ -1,0 +1,218 @@
+[
+  {
+    "disks": 1,
+    "essential_lower": 1,
+    "transfer_lower": 1,
+    "frame_stewart_upper": 1
+  },
+  {
+    "disks": 2,
+    "essential_lower": 2,
+    "transfer_lower": 3,
+    "frame_stewart_upper": 3
+  },
+  {
+    "disks": 3,
+    "essential_lower": 3,
+    "transfer_lower": 5,
+    "frame_stewart_upper": 5
+  },
+  {
+    "disks": 4,
+    "essential_lower": 4,
+    "transfer_lower": 7,
+    "frame_stewart_upper": 7
+  },
+  {
+    "disks": 5,
+    "essential_lower": 5,
+    "transfer_lower": 11,
+    "frame_stewart_upper": 11
+  },
+  {
+    "disks": 6,
+    "essential_lower": 6,
+    "transfer_lower": 15,
+    "frame_stewart_upper": 15
+  },
+  {
+    "disks": 7,
+    "essential_lower": 7,
+    "transfer_lower": 19,
+    "frame_stewart_upper": 19
+  },
+  {
+    "disks": 8,
+    "essential_lower": 8,
+    "transfer_lower": 23,
+    "frame_stewart_upper": 23
+  },
+  {
+    "disks": 9,
+    "essential_lower": 9,
+    "transfer_lower": 27,
+    "frame_stewart_upper": 27
+  },
+  {
+    "disks": 10,
+    "essential_lower": 10,
+    "transfer_lower": 31,
+    "frame_stewart_upper": 31
+  },
+  {
+    "disks": 11,
+    "essential_lower": 12,
+    "transfer_lower": 39,
+    "frame_stewart_upper": 39
+  },
+  {
+    "disks": 12,
+    "essential_lower": 14,
+    "transfer_lower": 47,
+    "frame_stewart_upper": 47
+  },
+  {
+    "disks": 13,
+    "essential_lower": 16,
+    "transfer_lower": 55,
+    "frame_stewart_upper": 55
+  },
+  {
+    "disks": 14,
+    "essential_lower": 18,
+    "transfer_lower": 63,
+    "frame_stewart_upper": 63
+  },
+  {
+    "disks": 15,
+    "essential_lower": 20,
+    "transfer_lower": 71,
+    "frame_stewart_upper": 71
+  },
+  {
+    "disks": 16,
+    "essential_lower": 22,
+    "transfer_lower": 79,
+    "frame_stewart_upper": 79
+  },
+  {
+    "disks": 17,
+    "essential_lower": 24,
+    "transfer_lower": 87,
+    "frame_stewart_upper": 87
+  },
+  {
+    "disks": 18,
+    "essential_lower": 26,
+    "transfer_lower": 95,
+    "frame_stewart_upper": 95
+  },
+  {
+    "disks": 19,
+    "essential_lower": 28,
+    "transfer_lower": 103,
+    "frame_stewart_upper": 103
+  },
+  {
+    "disks": 20,
+    "essential_lower": 30,
+    "transfer_lower": 111,
+    "frame_stewart_upper": 111
+  },
+  {
+    "disks": 21,
+    "essential_lower": 34,
+    "transfer_lower": 127,
+    "frame_stewart_upper": 127
+  },
+  {
+    "disks": 22,
+    "essential_lower": 38,
+    "transfer_lower": 143,
+    "frame_stewart_upper": 143
+  },
+  {
+    "disks": 23,
+    "essential_lower": 42,
+    "transfer_lower": 159,
+    "frame_stewart_upper": 159
+  },
+  {
+    "disks": 24,
+    "essential_lower": 46,
+    "transfer_lower": 175,
+    "frame_stewart_upper": 175
+  },
+  {
+    "disks": 25,
+    "essential_lower": 50,
+    "transfer_lower": 191,
+    "frame_stewart_upper": 191
+  },
+  {
+    "disks": 26,
+    "essential_lower": 54,
+    "transfer_lower": 207,
+    "frame_stewart_upper": 207
+  },
+  {
+    "disks": 27,
+    "essential_lower": 58,
+    "transfer_lower": 223,
+    "frame_stewart_upper": 223
+  },
+  {
+    "disks": 28,
+    "essential_lower": 62,
+    "transfer_lower": 239,
+    "frame_stewart_upper": 239
+  },
+  {
+    "disks": 29,
+    "essential_lower": 66,
+    "transfer_lower": 255,
+    "frame_stewart_upper": 255
+  },
+  {
+    "disks": 30,
+    "essential_lower": 70,
+    "transfer_lower": 271,
+    "frame_stewart_upper": 271
+  },
+  {
+    "disks": 31,
+    "essential_lower": 74,
+    "transfer_lower": 287,
+    "frame_stewart_upper": 287
+  },
+  {
+    "disks": 32,
+    "essential_lower": 78,
+    "transfer_lower": 303,
+    "frame_stewart_upper": 303
+  },
+  {
+    "disks": 33,
+    "essential_lower": 82,
+    "transfer_lower": 319,
+    "frame_stewart_upper": 319
+  },
+  {
+    "disks": 34,
+    "essential_lower": 86,
+    "transfer_lower": 335,
+    "frame_stewart_upper": 335
+  },
+  {
+    "disks": 35,
+    "essential_lower": 90,
+    "transfer_lower": 351,
+    "frame_stewart_upper": 351
+  },
+  {
+    "disks": 36,
+    "essential_lower": 94,
+    "transfer_lower": 367,
+    "frame_stewart_upper": 383
+  }
+]

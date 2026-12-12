@@ -16,15 +16,17 @@ For the formal theorem, start with the [cutoff proof guide](cutoff.md). For runn
 
 ## Exact counts and finite reduction
 
-**Essential paths at the cubic boundary.** For $J=\binom{p+1}3$ and $p\ge4$, each of the next three disks after $J$ costs exactly four more moves when both endpoints are free. The third increment uses a reduction to at most six pegs and finite certificates checked with Lean. A separate four-peg projection gives $114\le\Gamma_5(42)\le146$. [Proof, numerical examples and certificate checks](general-peg-short-trips.md)
+**Optimality through 35.** A four-peg certificate bounds how many disks can move one to three times. Omitting each peg in turn proves $\Gamma_5(n)\ge4n-50$. At 36 disks, two rank splits survive the transfer argument. [Proof, limits and commands](through-35.md) · [Global approaches and counterexamples](../../checks/global-routes/)
+
+**Essential paths at the cubic boundary.** For $J=\binom{p+1}3$ and $p\ge4$, each of the next three disks after $J$ costs exactly four more moves when both endpoints are free. The third increment uses a reduction to at most six pegs and finite certificates checked with Lean. With the new four-peg certificate we have $118\le\Gamma_5(42)\le146$. [Proof, numerical examples and certificate checks](general-peg-short-trips.md)
 
 **Finite searches.** The computation reduces a complete tower transfer to two evacuations and one largest-disk move. Deleting a frequently moved disk maps a candidate short evacuation to a smaller one. The search reinserts a disk of each possible rank and keeps only states reachable within the prescribed budget. The notes report exact transfer lengths through 26 disks and give examples showing why deleting a fixed number of disks cannot recover every required increment at larger sizes. [English search guide](finite-search.md) · [Japanese research notebook](../README.md)
 
-**The two largest evacuated disks.** Up to peg relabeling and shortening, the two largest evacuated disks either end on different pegs after one move each, or end on the same peg after three moves between them. This divides the lower-bound search for 26 disks into two cases. The 27-disk calculation excludes one case at 219 moves and leaves the other open. [English proof outline and commands](finite-search.md#reproduce-the-26-disk-result) · [Japanese manuscript](../five-peg-two-largest.md)
+**The two largest evacuated disks.** Up to peg relabeling and shortening, the two largest evacuated disks either end on different pegs after one move each, or end on the same peg after three moves between them. This divides the lower-bound search for 26 disks into two cases. This search excludes one case at 219 moves for 27 disks. The separate essential-path argument settles the full transfer at 223 moves. [English proof outline and commands](finite-search.md#reproduce-the-26-disk-result) · [Japanese manuscript](../five-peg-two-largest.md)
 
 **The original explicit cutoff.** A hypothetical least counterexample above $T_{4098}$ would give a short evacuation at level $L\ge4096$. The proof counts small- and large-disk moves along this path to rule it out. The final theorem in Lean needs Bousch’s four-peg metric inequality. [English proof and theorem names](cutoff.md#the-lean-theorem) · [Japanese manuscript](../five-peg-explicit-cutoff.md)
 
-**The finite-level refinement.** Integer inequalities exclude levels 52 through 4095. Checking the remaining portions of levels 50 and 51 leaves 23,653 as the largest candidate for a first failure in the manuscript. The finite levels and this conversion still need formalization. [English calculation and commands](cutoff.md#the-smaller-cutoff) · [Japanese manuscript](../five-peg-certified-levels.md)
+**The finite-level refinement.** Integer inequalities exclude levels 52 through 4095. Checking the remaining portions of levels 50 and 51 with the new four-peg certificate leaves 23,652 as the largest candidate for a first failure in the manuscript. The finite levels and this conversion still need formalization. [English calculation and commands](cutoff.md#the-smaller-cutoff) · [Japanese manuscript](../five-peg-certified-levels.md)
 
 ## Essential paths at the same disk count
 
@@ -38,7 +40,7 @@ $$
 \Gamma_p(n)\le E-D+1\le (E+g+2)/2\le(E+p)/2.
 $$
 
-Using $H_p(n)=2E+1$ gives the claimed inequality. The cases $n=0,1$ follow directly. This manuscript proof gives a sufficient target of 58 moves for $\Gamma_5(27)$, which remains open. The accompanying files include 1,800 sampled evacuations, a second-bottom experiment and four inconclusive SAT logs. The archived note studies commit `bfa3cfd`, when the cutoff was 23,658. The subsequent loop-erasure argument gives 23,653. [Japanese manuscript](../../checks/research-2026-12-12/five_peg_research_2026-12-12_ja.md) · [Checks and recorded data](../../checks/research-2026-12-12/) · [Current cutoff](cutoff.md#using-the-larger-disks-at-both-ends-of-the-suffix)
+Using $H_p(n)=2E+1$ gives the claimed inequality. The cases $n=0,1$ follow directly. This manuscript proof gives a sufficient target of 58 moves for $\Gamma_5(27)$, which the [new four-peg argument](through-35.md) reaches. The accompanying files include 1,800 sampled evacuations, a second-bottom experiment and four inconclusive SAT logs. The archived note studies commit `bfa3cfd`, when the cutoff was 23,658. Loop erasure gives 23,653, and combining it with the new bound gives 23,652. [Japanese manuscript](../../checks/research-2026-12-12/five_peg_research_2026-12-12_ja.md) · [Checks and recorded data](../../checks/research-2026-12-12/) · [Current cutoff](cutoff.md#combining-the-four-peg-certificate-with-loop-erasure)
 
 ## How the argument uses the destination pegs
 

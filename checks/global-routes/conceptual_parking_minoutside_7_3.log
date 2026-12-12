@@ -1,0 +1,9 @@
+r=7 k=3 explored=24873576 cap=32
+ j=0 best=23 rhs=23
+ j=1 best=22 rhs=21
+ j=2 best=21 rhs=19
+ j=3 best=21 rhs=19
+ j=4 best=22 rhs=21
+ j=5 best=23 rhs=23
+ j=6 best=25 rhs=25
+ failures=0

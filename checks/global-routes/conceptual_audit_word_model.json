@@ -1,0 +1,167 @@
+{
+  "word_model_verified": true,
+  "word_layers": [
+    4,
+    4,
+    4,
+    2,
+    6,
+    6,
+    4,
+    2,
+    4,
+    2,
+    1,
+    4,
+    4,
+    2,
+    4,
+    2,
+    1,
+    4,
+    2,
+    1,
+    1,
+    4,
+    4,
+    2,
+    4,
+    2,
+    1,
+    4,
+    2,
+    1,
+    1,
+    4,
+    2,
+    1,
+    1,
+    1
+  ],
+  "once_folds": [
+    {
+      "once_disk": 10,
+      "source": 1,
+      "target": 4,
+      "source_tower": 9,
+      "target_tower": 10,
+      "folded_disks": 6,
+      "folded_length": 10
+    },
+    {
+      "once_disk": 16,
+      "source": 2,
+      "target": 4,
+      "source_tower": 3,
+      "target_tower": 4,
+      "folded_disks": 12,
+      "folded_length": 27
+    },
+    {
+      "once_disk": 19,
+      "source": 3,
+      "target": 4,
+      "source_tower": 0,
+      "target_tower": 1,
+      "folded_disks": 15,
+      "folded_length": 34
+    },
+    {
+      "once_disk": 20,
+      "source": 0,
+      "target": 4,
+      "source_tower": 3,
+      "target_tower": 0,
+      "folded_disks": 12,
+      "folded_length": 31
+    },
+    {
+      "once_disk": 26,
+      "source": 1,
+      "target": 3,
+      "source_tower": 3,
+      "target_tower": 4,
+      "folded_disks": 2,
+      "folded_length": 2
+    },
+    {
+      "once_disk": 29,
+      "source": 2,
+      "target": 3,
+      "source_tower": 0,
+      "target_tower": 1,
+      "folded_disks": 5,
+      "folded_length": 9
+    },
+    {
+      "once_disk": 30,
+      "source": 0,
+      "target": 3,
+      "source_tower": 2,
+      "target_tower": 0,
+      "folded_disks": 3,
+      "folded_length": 7
+    },
+    {
+      "once_disk": 33,
+      "source": 1,
+      "target": 2,
+      "source_tower": 0,
+      "target_tower": 1,
+      "folded_disks": 1,
+      "folded_length": 1
+    },
+    {
+      "once_disk": 34,
+      "source": 0,
+      "target": 2,
+      "source_tower": 1,
+      "target_tower": 0,
+      "folded_disks": 0,
+      "folded_length": 0
+    },
+    {
+      "once_disk": 35,
+      "source": 0,
+      "target": 1,
+      "source_tower": 0,
+      "target_tower": 0,
+      "folded_disks": 0,
+      "folded_length": 0
+    }
+  ],
+  "dyadic_targets": [
+    {
+      "B": 1,
+      "K5": 0
+    },
+    {
+      "B": 2,
+      "K5": 10
+    },
+    {
+      "B": 4,
+      "K5": 50
+    },
+    {
+      "B": 8,
+      "K5": 190
+    },
+    {
+      "B": 16,
+      "K5": 638
+    },
+    {
+      "B": 32,
+      "K5": 1982
+    },
+    {
+      "B": 64,
+      "K5": 5822
+    },
+    {
+      "B": 128,
+      "K5": 16382
+    }
+  ]
+}

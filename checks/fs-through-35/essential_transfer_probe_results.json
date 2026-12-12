@@ -1,0 +1,272 @@
+[
+  {
+    "pegs": 4,
+    "evacuation_disks": 1,
+    "E": 1,
+    "shortest_goal_count": 2,
+    "bfs_visited": 4,
+    "replayed": 100,
+    "deleted_min": 0,
+    "deleted_max": 0,
+    "essential_length_min": 2,
+    "essential_length_max": 2,
+    "group_counts": [
+      1
+    ]
+  },
+  {
+    "pegs": 4,
+    "evacuation_disks": 2,
+    "E": 2,
+    "shortest_goal_count": 2,
+    "bfs_visited": 16,
+    "replayed": 100,
+    "deleted_min": 0,
+    "deleted_max": 0,
+    "essential_length_min": 3,
+    "essential_length_max": 3,
+    "group_counts": [
+      2
+    ]
+  },
+  {
+    "pegs": 4,
+    "evacuation_disks": 3,
+    "E": 4,
+    "shortest_goal_count": 6,
+    "bfs_visited": 53,
+    "replayed": 100,
+    "deleted_min": 1,
+    "deleted_max": 1,
+    "essential_length_min": 4,
+    "essential_length_max": 4,
+    "group_counts": [
+      2
+    ]
+  },
+  {
+    "pegs": 4,
+    "evacuation_disks": 4,
+    "E": 6,
+    "shortest_goal_count": 8,
+    "bfs_visited": 159,
+    "replayed": 100,
+    "deleted_min": 2,
+    "deleted_max": 2,
+    "essential_length_min": 5,
+    "essential_length_max": 5,
+    "group_counts": [
+      2
+    ]
+  },
+  {
+    "pegs": 4,
+    "evacuation_disks": 5,
+    "E": 8,
+    "shortest_goal_count": 2,
+    "bfs_visited": 417,
+    "replayed": 100,
+    "deleted_min": 3,
+    "deleted_max": 3,
+    "essential_length_min": 6,
+    "essential_length_max": 6,
+    "group_counts": [
+      2
+    ]
+  },
+  {
+    "pegs": 4,
+    "evacuation_disks": 6,
+    "E": 12,
+    "shortest_goal_count": 4,
+    "bfs_visited": 1809,
+    "replayed": 100,
+    "deleted_min": 5,
+    "deleted_max": 5,
+    "essential_length_min": 8,
+    "essential_length_max": 8,
+    "group_counts": [
+      2
+    ]
+  },
+  {
+    "pegs": 4,
+    "evacuation_disks": 7,
+    "E": 16,
+    "shortest_goal_count": 4,
+    "bfs_visited": 5648,
+    "replayed": 100,
+    "deleted_min": 7,
+    "deleted_max": 7,
+    "essential_length_min": 10,
+    "essential_length_max": 10,
+    "group_counts": [
+      2
+    ]
+  },
+  {
+    "pegs": 4,
+    "evacuation_disks": 8,
+    "E": 20,
+    "shortest_goal_count": 4,
+    "bfs_visited": 16901,
+    "replayed": 100,
+    "deleted_min": 9,
+    "deleted_max": 9,
+    "essential_length_min": 12,
+    "essential_length_max": 12,
+    "group_counts": [
+      2
+    ]
+  },
+  {
+    "pegs": 4,
+    "evacuation_disks": 9,
+    "E": 24,
+    "shortest_goal_count": 2,
+    "bfs_visited": 44598,
+    "replayed": 100,
+    "deleted_min": 11,
+    "deleted_max": 11,
+    "essential_length_min": 14,
+    "essential_length_max": 14,
+    "group_counts": [
+      2
+    ]
+  },
+  {
+    "pegs": 5,
+    "evacuation_disks": 1,
+    "E": 1,
+    "shortest_goal_count": 3,
+    "bfs_visited": 5,
+    "replayed": 100,
+    "deleted_min": 0,
+    "deleted_max": 0,
+    "essential_length_min": 2,
+    "essential_length_max": 2,
+    "group_counts": [
+      1
+    ]
+  },
+  {
+    "pegs": 5,
+    "evacuation_disks": 2,
+    "E": 2,
+    "shortest_goal_count": 6,
+    "bfs_visited": 25,
+    "replayed": 100,
+    "deleted_min": 0,
+    "deleted_max": 0,
+    "essential_length_min": 3,
+    "essential_length_max": 3,
+    "group_counts": [
+      2
+    ]
+  },
+  {
+    "pegs": 5,
+    "evacuation_disks": 3,
+    "E": 3,
+    "shortest_goal_count": 6,
+    "bfs_visited": 91,
+    "replayed": 100,
+    "deleted_min": 0,
+    "deleted_max": 0,
+    "essential_length_min": 4,
+    "essential_length_max": 4,
+    "group_counts": [
+      3
+    ]
+  },
+  {
+    "pegs": 5,
+    "evacuation_disks": 4,
+    "E": 5,
+    "shortest_goal_count": 36,
+    "bfs_visited": 368,
+    "replayed": 100,
+    "deleted_min": 1,
+    "deleted_max": 1,
+    "essential_length_min": 5,
+    "essential_length_max": 5,
+    "group_counts": [
+      3
+    ]
+  },
+  {
+    "pegs": 5,
+    "evacuation_disks": 5,
+    "E": 7,
+    "shortest_goal_count": 114,
+    "bfs_visited": 1673,
+    "replayed": 100,
+    "deleted_min": 2,
+    "deleted_max": 2,
+    "essential_length_min": 6,
+    "essential_length_max": 6,
+    "group_counts": [
+      3
+    ]
+  },
+  {
+    "pegs": 5,
+    "evacuation_disks": 6,
+    "E": 9,
+    "shortest_goal_count": 204,
+    "bfs_visited": 5976,
+    "replayed": 100,
+    "deleted_min": 3,
+    "deleted_max": 3,
+    "essential_length_min": 7,
+    "essential_length_max": 7,
+    "group_counts": [
+      3
+    ]
+  },
+  {
+    "pegs": 5,
+    "evacuation_disks": 7,
+    "E": 11,
+    "shortest_goal_count": 150,
+    "bfs_visited": 20414,
+    "replayed": 100,
+    "deleted_min": 4,
+    "deleted_max": 4,
+    "essential_length_min": 8,
+    "essential_length_max": 8,
+    "group_counts": [
+      3
+    ]
+  },
+  {
+    "pegs": 5,
+    "evacuation_disks": 8,
+    "E": 13,
+    "shortest_goal_count": 48,
+    "bfs_visited": 64514,
+    "replayed": 100,
+    "deleted_min": 5,
+    "deleted_max": 5,
+    "essential_length_min": 9,
+    "essential_length_max": 9,
+    "group_counts": [
+      3
+    ]
+  },
+  {
+    "pegs": 5,
+    "evacuation_disks": 9,
+    "E": 15,
+    "shortest_goal_count": 6,
+    "bfs_visited": 181929,
+    "replayed": 100,
+    "deleted_min": 6,
+    "deleted_max": 6,
+    "essential_length_min": 10,
+    "essential_length_max": 10,
+    "group_counts": [
+      3
+    ]
+  }
+]

@@ -1,0 +1,5 @@
+{"name": "four_peg_monotone_disk_weights", "legal": true, "length": 27, "witness_cost": 37, "minimum_FS_cost": 39, "exact_graph_distance": 37}
+{"name": "five_peg_disk_weights", "legal": true, "length": 21, "witness_cost": 29, "minimum_FS_cost": 31, "exact_graph_distance": 29}
+{"name": "frozen_final_bottoms_do_not_force_band_costs", "legal": true, "length": 10, "final_bottoms_frozen": true, "group_counts": [1, 8, 1], "serial_group_costs": [1, 9, 1]}
+{"name": "all_disks_twice_below_twice_essential_minimum", "legal": true, "length": 14, "each_disk_moves": 2, "two_times_Gamma": 16}
+{"name": "Gamma4_7_eight_move_upper_bound", "legal": true, "length": 8}

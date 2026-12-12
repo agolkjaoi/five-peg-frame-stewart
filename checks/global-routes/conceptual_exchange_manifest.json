@@ -1,0 +1,47 @@
+[
+  {
+    "file": "conceptual_exchange_block_theorem.md",
+    "bytes": 16195,
+    "sha256": "2cc385d848f83bbb6e962c95ba09342b61a78cdb3fc67e21759819fd52db9bb6"
+  },
+  {
+    "file": "conceptual_exchange_block_verify.py",
+    "bytes": 3775,
+    "sha256": "51c52afd6ceb31400290df3d9af9ec35dc0ded44650d83f6b97382af8741079d"
+  },
+  {
+    "file": "conceptual_exchange_block_templates.py",
+    "bytes": 3002,
+    "sha256": "238a4e1617d9b32528defcf79404c7bda2f2f519e10b731157feed3190318028"
+  },
+  {
+    "file": "conceptual_exchange_block_verified.jsonl",
+    "bytes": 2333,
+    "sha256": "d388ce6a6218449f372a5bbaa7ebfdfce8c6293c5fec7e414601cfce73af27a3"
+  },
+  {
+    "file": "conceptual_exchange_weighted4_7.jsonl",
+    "bytes": 2022,
+    "sha256": "4afe457a52f106683ea1801b0c10328427060a9bd73b6009a54b3b29a54339e2"
+  },
+  {
+    "file": "conceptual_exchange_weighted5_7.jsonl",
+    "bytes": 1705,
+    "sha256": "4d052320a7e699856eee363cc4bb6d5760340c88e75ba9c195d9e4f840ff9bf4"
+  },
+  {
+    "file": "conceptual_exchange_certificates.py",
+    "bytes": 3398,
+    "sha256": "3efde67a6b0907df14a007cd89c5940c8f3005b319c062feb155855bed0d845e"
+  },
+  {
+    "file": "conceptual_exchange_counterexamples.json",
+    "bytes": 6230,
+    "sha256": "1db4efecc269d63c4d956780f4115899c70532e20ad6c7b38c1789da23c50ce0"
+  },
+  {
+    "file": "conceptual_exchange_certificates.log",
+    "bytes": 657,
+    "sha256": "723720a5d45b329a1e091be9138e7bbb81cf8d0b99bf9568d5cb2b806ed3978f"
+  }
+]

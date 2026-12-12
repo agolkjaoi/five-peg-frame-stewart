@@ -139,10 +139,10 @@ function essentialContradiction(L, D, m=tetra(L)) {
   }
   return false;
 }
-function extendEssential(L) {
+function extendEssential(L, extraLowerBound = () => 0n) {
   const a = pow(L);
   const grosu = L >= 6 ? BigInt(L-1)*pow(L-6) : 0n;
-  const initial = max(BigInt(tetra(L)),grosu);
+  const initial = max(max(BigInt(tetra(L)),grosu),extraLowerBound(tetra(L)));
   const unit = max(1n,BigInt(L)*a/(L<=81?1024n:64n));
   const top = Number(fiveAt(L)/unit)+1;
   const certified = last(0,top,q => {
@@ -156,7 +156,7 @@ function extendEssential(L) {
     for(let part=1;part<8;part++) {
       const t=tetra(L)+Math.floor(part*tri(L+1)/8);
       if(t<=samples.at(-1).t) continue;
-      const lower=samples.at(-1).g;
+      const lower=max(samples.at(-1).g,extraLowerBound(t));
       const q=last(0,Number(five(t)/unit),v=>{
         const D=BigInt(v)*unit;
         return D<lower || essentialContradiction(L,D,t);
@@ -602,12 +602,24 @@ function upperSize(c) {
 // With levels 52 and above excluded, check the portions of levels 50 and
 // 51 above the proposed cutoff. The sampled bounds suffice below level 50.
 function cutoffBelowLevel52() {
-  const cutoff=23653;
+  const cutoff=23652;
   for(const [L,limit] of [[50,cutoff],[51,23658]]) {
     const large=largeDeficit(L,limit);
     assert.ok(large && terminal(L,large), `uncovered level-${L} path above cutoff`);
   }
   assert.ok(upperSize(50)<=cutoff, "uncovered size below level 50");
+
+  // Keep the higher levels and the terminal check independent of the
+  // four-peg certificate. Rebuild only the table for the level-51 endpoint.
+  // See fs-through-35/continue_sat_cap3_verified.md for the ten-disk cap.
+  function certifiedLowerBound(size) {
+    const disks = BigInt(size);
+    return max(disks, max(2n * disks - 10n, 4n * disks - 50n));
+  }
+  essential.length=1;
+  essentialSamples.length=1;
+  for(let L=1;L<=51;L++) extendEssential(L,certifiedLowerBound);
+  assert.equal(essential[51],197496477604380673n);
 
   // From the first move of the smallest bottom onward all r small disks
   // move. Delete 20, including every small disk on one final peg. This

@@ -140,7 +140,7 @@ $$
  \Gamma_5(42)\le\frac{H_5(27)+69}{2}.
 $$
 
-Consequently a lower bound of **146 moves** for essential paths on 42 disks would prove **223 moves** for the 27-disk five-peg transfer. The conditional implication is verified in Lean. The lower bound 146 remains open here. [Lean construction and conditional theorem](../../lean/HanoiPropagation.lean)
+Consequently a lower bound of **146 moves** for essential paths on 42 disks would prove **223 moves** for the 27-disk five-peg transfer. The conditional implication is verified in Lean. The lower bound 146 remains open. The [same-size transfer proof](through-35.md) now gives 223 moves independently. [Lean construction and conditional theorem](../../lean/HanoiPropagation.lean)
 
 ### What the essential-path argument proves unconditionally
 

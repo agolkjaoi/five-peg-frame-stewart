@@ -1,0 +1,11 @@
+{"cutoff":23657,"good":true}
+{
+  L: 51,
+  r: 23449,
+  k: 207,
+  markers: '8',
+  remaining: '234187180613828608',
+  Nhi: '36690703018885119'
+}
+{ L: 51, reason: 'capped case', maxK: 1183, Z: 247 }
+{"cutoff":23656,"good":false}

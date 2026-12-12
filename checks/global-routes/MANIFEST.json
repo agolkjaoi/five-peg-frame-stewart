@@ -1,0 +1,233 @@
+{
+  "date": "2026-12-12",
+  "status": "Partial global structural results; general Frame-Stewart unresolved",
+  "base_repository": "https://github.com/agolkjaoi/five-peg-frame-stewart",
+  "base_commit": "bfa3cfd85d85e7ba447dd559857dd95277a021f9",
+  "files": [
+    {
+      "path": "build_five_peg_global_bundle.py",
+      "bytes": 3008,
+      "sha256": "2b19707051d3e6077bf213a63d923c880c8c7909f527eafb6486b9d1f36861af"
+    },
+    {
+      "path": "conceptual_audit_memo.md",
+      "bytes": 18861,
+      "sha256": "06238397dee689b32f62af035b16a5be73d6b7dd63b58a25c06e9ca33f76e948"
+    },
+    {
+      "path": "conceptual_audit_word_model.json",
+      "bytes": 2454,
+      "sha256": "fec885908b84d9b9c6e5f9585516f5a084b294941d28caf8eab9a8d20fd868c7"
+    },
+    {
+      "path": "conceptual_audit_word_model.py",
+      "bytes": 3270,
+      "sha256": "86e84f2d2127a2386148a678dd78f09979674c1eb26e7a9a43a9a9baa6998746"
+    },
+    {
+      "path": "conceptual_audit_word_potential.json",
+      "bytes": 1686,
+      "sha256": "a635335214c790040646d5a7b014d1a4ee1782cb6487237142480598df98623d"
+    },
+    {
+      "path": "conceptual_audit_word_potential.py",
+      "bytes": 2084,
+      "sha256": "d13f275499917d809f59fe89f5cbbe08b32d7b4ce7b284b2eaccfb2b31ceefd3"
+    },
+    {
+      "path": "conceptual_audit_word_potential_counterexample.json",
+      "bytes": 885,
+      "sha256": "4b38e0c5d34243f6cc9407fb0ce03eb5f711c21806f6da124baa52d54b1e610d"
+    },
+    {
+      "path": "conceptual_exchange_block_dual.jsonl",
+      "bytes": 2331,
+      "sha256": "9c32c80eed299e86df8a796cf3ba25132b9cf047719d1550078192c7e2e9c60a"
+    },
+    {
+      "path": "conceptual_exchange_block_dual.py",
+      "bytes": 3024,
+      "sha256": "4ccd41412910ec4fe8de93f58014427d381f995e78b586311873fc9d75e6e0d4"
+    },
+    {
+      "path": "conceptual_exchange_block_templates.py",
+      "bytes": 3002,
+      "sha256": "238a4e1617d9b32528defcf79404c7bda2f2f519e10b731157feed3190318028"
+    },
+    {
+      "path": "conceptual_exchange_block_theorem.md",
+      "bytes": 16195,
+      "sha256": "2cc385d848f83bbb6e962c95ba09342b61a78cdb3fc67e21759819fd52db9bb6"
+    },
+    {
+      "path": "conceptual_exchange_block_verified.jsonl",
+      "bytes": 2333,
+      "sha256": "d388ce6a6218449f372a5bbaa7ebfdfce8c6293c5fec7e414601cfce73af27a3"
+    },
+    {
+      "path": "conceptual_exchange_block_verify.py",
+      "bytes": 3775,
+      "sha256": "51c52afd6ceb31400290df3d9af9ec35dc0ded44650d83f6b97382af8741079d"
+    },
+    {
+      "path": "conceptual_exchange_certificates.log",
+      "bytes": 657,
+      "sha256": "723720a5d45b329a1e091be9138e7bbb81cf8d0b99bf9568d5cb2b806ed3978f"
+    },
+    {
+      "path": "conceptual_exchange_certificates.py",
+      "bytes": 3398,
+      "sha256": "3efde67a6b0907df14a007cd89c5940c8f3005b319c062feb155855bed0d845e"
+    },
+    {
+      "path": "conceptual_exchange_counterexamples.json",
+      "bytes": 6230,
+      "sha256": "1db4efecc269d63c4d956780f4115899c70532e20ad6c7b38c1789da23c50ce0"
+    },
+    {
+      "path": "conceptual_exchange_manifest.json",
+      "bytes": 1462,
+      "sha256": "3eeaac8d23d942b02b9dff2a816dd4d6eada29be425fea99abdf42fa24e2409d"
+    },
+    {
+      "path": "conceptual_exchange_twice4_7.witness.json",
+      "bytes": 802,
+      "sha256": "2fb7ac1905407d08cc87fd689a4d97b629a4bc8f6fa2e5088f5a68bea86c4213"
+    },
+    {
+      "path": "conceptual_exchange_weighted.cpp",
+      "bytes": 3023,
+      "sha256": "028c1a45f70b2625423b06c05adc4f5146e675a5febed39d1c3c6034a10f60d4"
+    },
+    {
+      "path": "conceptual_exchange_weighted4_7.jsonl",
+      "bytes": 2022,
+      "sha256": "4afe457a52f106683ea1801b0c10328427060a9bd73b6009a54b3b29a54339e2"
+    },
+    {
+      "path": "conceptual_exchange_weighted5_7.jsonl",
+      "bytes": 1705,
+      "sha256": "4d052320a7e699856eee363cc4bb6d5760340c88e75ba9c195d9e4f840ff9bf4"
+    },
+    {
+      "path": "conceptual_parking_capacity_counter.py",
+      "bytes": 4147,
+      "sha256": "228388a6c09dde69b4a4b09bb761480e7d96b82a8a87a67b9ec1d7ddff2398b4"
+    },
+    {
+      "path": "conceptual_parking_capacity_counter_L5.json",
+      "bytes": 8746,
+      "sha256": "23082351c2f2d2124f3abdeff4d1f31dc6b8073f7397a726136f6d5981660b3f"
+    },
+    {
+      "path": "conceptual_parking_global_memo.md",
+      "bytes": 16390,
+      "sha256": "6647cc006c119ff3588452a9047172a977ebc1ae2da384a99c2394d3dadcc3a9"
+    },
+    {
+      "path": "conceptual_parking_heights.cpp",
+      "bytes": 2074,
+      "sha256": "5e4b0d8df136a935b899c77959c981ddd8eb1d3f5a16ad0898a5791adbf0c8a0"
+    },
+    {
+      "path": "conceptual_parking_minoutside.cpp",
+      "bytes": 3199,
+      "sha256": "b1e1d210a6f7fb08f74d5ee6390c5524646433a7aca6f82c881d1503e305a43d"
+    },
+    {
+      "path": "conceptual_parking_minoutside_5_5.log",
+      "bytes": 145,
+      "sha256": "be2eb98147292e7e5d5a02fc3419fbdcddfc8bd1e8a752a922ec691887292689"
+    },
+    {
+      "path": "conceptual_parking_minoutside_6_4.log",
+      "bytes": 165,
+      "sha256": "6a0f131e1126eed01f05a930d6166d024d532bb37be0a8a2119469576764ffb8"
+    },
+    {
+      "path": "conceptual_parking_minoutside_7_3.log",
+      "bytes": 185,
+      "sha256": "5c08be4d9e301e567366dce4fa7ac857f14409983e602165c69edd3c8ccd604b"
+    },
+    {
+      "path": "conceptual_parking_minoutside_8_2.log",
+      "bytes": 205,
+      "sha256": "afe20430470e3bc0a4bf7c0cdf83bfbbe6b6de38ab967c4703274ce8fd82966f"
+    },
+    {
+      "path": "conceptual_parking_shadow_lift.py",
+      "bytes": 2469,
+      "sha256": "9f54b489498f4669e44dea7386a904a7f595463e686d36176295596c35cf39b6"
+    },
+    {
+      "path": "conceptual_parking_shadow_lift_3_2.json",
+      "bytes": 980,
+      "sha256": "0b526be8bb2c71085dd2154d01057787547c9f09364ec30b38b6c7926a8a8c19"
+    },
+    {
+      "path": "conceptual_parking_terminal_sink.cpp",
+      "bytes": 3335,
+      "sha256": "73746cdb6629df5192a82c63048930278c9a42848c0d02cacb5c4c7d719e611b"
+    },
+    {
+      "path": "conceptual_parking_terminal_sink_10.log",
+      "bytes": 95,
+      "sha256": "800cf4c10dc5a4c62477d43f80d3ca478b0763921985fc1bb5daf3f400e1deaf"
+    },
+    {
+      "path": "conceptual_parking_terminal_sink_11.log",
+      "bytes": 95,
+      "sha256": "00dd986aff6a9259155588506bd9a30efb6d931931970b342bd10a92b483e526"
+    },
+    {
+      "path": "conceptual_parking_terminal_sink_7.log",
+      "bytes": 94,
+      "sha256": "e2f7517d237fe4328d2fcf0b1d7f30baac4866801d7936f99d0e35453f3cb718"
+    },
+    {
+      "path": "conceptual_parking_terminal_sink_8.log",
+      "bytes": 92,
+      "sha256": "4221526463ebceeb97367972bd1a26c86a5eb81670ad21f3530b7d789b3718dc"
+    },
+    {
+      "path": "conceptual_parking_terminal_sink_9.log",
+      "bytes": 92,
+      "sha256": "19272ecac3a3aaf11d1e02afbc37d3da85b703250070cf4d8f60e0c959898f78"
+    },
+    {
+      "path": "conceptual_parking_terminal_sink_q2_10.log",
+      "bytes": 98,
+      "sha256": "ee4aaa4c0c11abeef20cbdb02c7fa88d1d44ea6bac190f749c2b6f6b0d285fae"
+    },
+    {
+      "path": "conceptual_parking_terminal_sink_q2_7.log",
+      "bytes": 95,
+      "sha256": "75e966eecfca93d163f1c86bf8085f7451389910d7425ba0f481cb664caeafd4"
+    },
+    {
+      "path": "conceptual_parking_terminal_sink_q2_8.log",
+      "bytes": 96,
+      "sha256": "73f2d811040919ac425e7c8237cf96c7d2f135e163db2cb80f33113fb9598fc5"
+    },
+    {
+      "path": "conceptual_parking_terminal_sink_q2_9.log",
+      "bytes": 97,
+      "sha256": "8fc377139aa99c2610c3d192f67599036b331648b549b71b01beb62cb3832f9b"
+    },
+    {
+      "path": "five_peg_global_README.md",
+      "bytes": 5337,
+      "sha256": "f2867bf51ed883b318475314a0e138a4eebaa81d4869883923dcdbb47eb2ba96"
+    },
+    {
+      "path": "five_peg_global_routes_ja.md",
+      "bytes": 23145,
+      "sha256": "e2ddf5a577723396bf939295fa7cb581dcb87fc592d4de25f855f90ac8232c04"
+    },
+    {
+      "path": "next_sat_cap6_36_witness.json",
+      "bytes": 5605,
+      "sha256": "9cc83b4b608fef6b7c577e1c28b1f36c69483053d1b7c32238e9567722bccd79"
+    }
+  ]
+}

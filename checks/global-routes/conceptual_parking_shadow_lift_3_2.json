@@ -1,0 +1,84 @@
+{
+  "r": 3,
+  "j": 2,
+  "outside_pegs": 4,
+  "states": 231,
+  "failure": true,
+  "path": [
+    {
+      "move": [
+        0,
+        0,
+        4
+      ],
+      "physical": [
+        4,
+        0,
+        0
+      ],
+      "virtual_options": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "move": [
+        1,
+        0,
+        1
+      ],
+      "physical": [
+        4,
+        1,
+        0
+      ],
+      "virtual_options": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "move": [
+        0,
+        4,
+        1
+      ],
+      "physical": [
+        1,
+        1,
+        0
+      ],
+      "virtual_options": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "move": [
+        2,
+        0,
+        4
+      ],
+      "physical": [
+        1,
+        1,
+        4
+      ],
+      "virtual_options": []
+    }
+  ]
+}

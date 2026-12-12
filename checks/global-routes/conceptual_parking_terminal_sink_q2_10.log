@@ -1,0 +1,2 @@
+n=10 q=2 optimum=24 states=6611557 goals=8
+checked_symmetric_endpoints=4 no_sink_counterexample=0

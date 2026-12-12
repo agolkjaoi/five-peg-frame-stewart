@@ -1,0 +1,3 @@
+# The original manifest covers exact file bytes, including the solver logs.
+* -text
+*.gz binary
