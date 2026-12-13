@@ -1,5 +1,7 @@
 # 5本杭の二つの最小反例上界を縮める
 
+> [全円盤移動の等式](../lean/HanoiReplayFiveExact.lean)と[連続退避の下界](../lean/HanoiReplaySuccessive.lean)はその後、部分列の再生によって全範囲で Lean 検証した。以下は以前の有限還元の記録である。
+
 [English](en/gap-bounds.md) · [検算](../checks/verify-gap-bounds.py) · [共通切断](grosu-switch.md) · [旧 Γ₅ 上界](grosu-levels.md) · [旧 R₅ 上界](r5-cutoff.md)
 
 **定理（計算機を併用した証明稿）。** $F_p$ を Frame–Stewart 手数、$H_p$ を完全な塔の真の移送手数、$\Gamma_p$ を両端自由で全円盤が少なくとも一度動く最短手数とする。$G(n)$ は $n\le3$ で $n$、それ以外で $(F_5(n)+9)/4$ とする。

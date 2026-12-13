@@ -1,5 +1,7 @@
 # A finite reduction for four successive clearings on five pegs
 
+> The later replay proof establishes both the [essential cost](../../lean/HanoiReplayFiveExact.lean) and the [successive clearing lower bound](../../lean/HanoiReplaySuccessive.lean) in Lean for the full range. This note records the earlier finite reduction.
+
 **Update.** The [short-gap argument](gap-bounds.md) uses this reduction to lower the bound to **1,326 disks**.
 
 [Japanese proof](../r5-cutoff.md) · [Integer checker](../../checks/verify-r5-cutoff.py) · [Common cut](grosu-switch.md) · [Placement estimates](grosu-levels.md)

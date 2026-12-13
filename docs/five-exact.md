@@ -50,3 +50,13 @@ lake env lean --run checks/ReplayFiveKernel.lean
 [小さい側のグループ](../lean/HanoiReplayWindow.lean)は底が $P$ を出るところから、大きい側はそれより後から再生する。小さい側の退避と大きい側の[3本杭移送](../lean/HanoiReplayTransfer.lean)を、重ならない手で[別々に数える](../lean/HanoiReplaySavings.lean)。大きい側で再生開始後に一度も動かない可能性があるのは $e$ だけである。この場合は、3本杭移送の枚数を1枚増やして省略分を補うか、$e$ が最後の杭に入る1手を残す。後者では $e$ を大きい側で最小の円盤として扱い、以後の手がその杭を避けることを使う。[場合分け](../lean/HanoiReplayRoute.lean)には、途中と最後で使用可能な2杭に重なりがない場合も含まれる。
 
 こうして `observation_price → mixed_price → right_price → qFive` が成立し、[両主定理](../lean/HanoiReplayFiveExact.lean)を得る。直前の傾きの下界がすべての枚数で使えるため、原稿の強い補助命題にある再生枚数の上限は不要である。6本以上の全枚数への拡張はこの証明の範囲外である。
+
+## 連続退避への応用
+
+$L$ 枚の経路で、始点と終点を含む4時点で順に $(0,4),(0,3),(0,2),(0,1)$ を空ける最少手数を $R_5(L)$ とする。時刻が重なってもよい。どの杭も一度は空くので、元の円盤はすべて動く。さらに大きい4枚を杭0の下に足し、各時点でそのうち杭0に残る最小の1枚をもう一つの空き杭へ送る。元の円盤の手順は妨げられない。よって
+
+$$
+F_5(L+4)+9=4\Gamma_5(L+4)\le4R_5(L)+16.
+$$
+
+[Lean の系](../lean/HanoiReplaySuccessive.lean)は、0枚を含むすべての $L$ で $F_5(L+4)\le4R_5(L)+7$ を証明する。`lake build HanoiReplaySuccessive` で検証できる。

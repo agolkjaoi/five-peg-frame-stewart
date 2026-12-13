@@ -1,5 +1,7 @@
 # A 1,140-disk bound for Grosu's five-peg conjecture
 
+> The later replay proof establishes both the [essential cost](../../lean/HanoiReplayFiveExact.lean) and the [successive clearing lower bound](../../lean/HanoiReplaySuccessive.lean) in Lean for the full range. This note records the earlier finite reduction.
+
 [日本語](../grosu-gaps.md) · [Integer checker](../../checks/verify-grosu-gaps.py) · [Common cut](grosu-switch.md) · [Earlier 1,771-disk bound](grosu-levels.md)
 
 **Theorem (computer-assisted manuscript).** Write $F_p$ for the Frame–Stewart transfer count, $H_p$ for the true tower distance and $\Gamma_p$ for the shortest path moving every disk at least once with free endpoints. Put $G(n)=n$ for $n\le3$ and $G(n)=(F_5(n)+9)/4$ otherwise. If [Grosu's Conjecture 6](https://arxiv.org/pdf/1508.04272) fails on five pegs, the smallest $n_0$ with $\Gamma_5(n_0)<G(n_0)$ satisfies

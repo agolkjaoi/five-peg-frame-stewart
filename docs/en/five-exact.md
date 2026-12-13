@@ -48,3 +48,13 @@ At the intermediate time all disks are on two pegs $P,I$. The later clearing lea
 The [lower group](../../lean/HanoiReplayWindow.lean) starts at its bottom's departure from $P$. The upper group starts later. [Separate counts](../../lean/HanoiReplaySavings.lean) charge the lower clearing and [upper transfer](../../lean/HanoiReplayTransfer.lean) to disjoint sets of moves. If an upper disk remains stationary through the last segment, only $e$ can do so. In one case a larger three-peg transfer pays for omitting it. In the other, retain one arrival of $e$ and rank it as the smallest upper disk. Every later retained upper move avoids its peg. The [case analysis](../../lean/HanoiReplayRoute.lean) includes both overlapping and disjoint pairs of allowed pegs.
 
 The formal chain is `observation_price → mixed_price → right_price → qFive`, followed by the [two exact theorems](../../lean/HanoiReplayFiveExact.lean). Induction uses the preceding slope at **every** disk count. This removes the replay-size cap discussed in the manuscript. The proof does not establish every stronger auxiliary claim in that draft or settle arbitrary peg counts.
+
+## Corollary for successive clearings
+
+Let $R_5(L)$ minimize the length of a path on $L$ disks clearing $(0,4),(0,3),(0,2),(0,1)$ at four successive times including the endpoints. The times may coincide. Every original disk has to move since each peg is empty at least once. Put four new, larger disks on peg 0 underneath the original board. At each observation send the smallest remaining new disk from 0 to the other empty peg. These four moves are legal and cannot obstruct the original disks. Thus
+
+$$
+F_5(L+4)+9=4\Gamma_5(L+4)\le4R_5(L)+16.
+$$
+
+[The Lean corollary](../../lean/HanoiReplaySuccessive.lean) proves $F_5(L+4)\le4R_5(L)+7$ for every $L$, including zero. Run `lake build HanoiReplaySuccessive` to check it.

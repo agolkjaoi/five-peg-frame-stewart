@@ -1,5 +1,7 @@
 # 5本杭の Grosu 予想の最小反例は1,140枚以下
 
+> [全円盤移動の等式](../lean/HanoiReplayFiveExact.lean)と[連続退避の下界](../lean/HanoiReplaySuccessive.lean)はその後、部分列の再生によって全範囲で Lean 検証した。以下は以前の有限還元の記録である。
+
 [English](en/grosu-gaps.md) · [整数検算](../checks/verify-grosu-gaps.py) · [共通切断](grosu-switch.md) · [前稿の1,771枚](grosu-levels.md)
 
 **定理（計算機を併用した証明稿）**　始形と終形を自由に選び、全円盤を少なくとも1回動かす最少手数を $\Gamma_p(n)$ とする。塔の移動について、Frame–Stewart 手数を $F_p(n)$、真の最少手数を $H_p(n)$ と書く。$n\le3$ で $G(n)=n$、$n\ge4$ で $G(n)=(F_5(n)+9)/4$ とする。[Grosu の予想6](https://arxiv.org/pdf/1508.04272)の5本杭の場合に $\Gamma_5(n)<G(n)$ となる最小の $n_0$ が存在すれば、

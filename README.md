@@ -26,6 +26,8 @@ The [statement check](checks/CheckFivePeg.lean) prints the move rules and theore
 
 The Lean proof cuts a path into two parts and replays subsequences of peg pairs. Induction on the slope of the lower bound allows arbitrary replay sizes. The manuscript also discusses a stronger restriction on these sizes. Independent review of the formal statement and the exposition is welcome.
 
+**Successive clearings.** [`five_successive`](lean/HanoiReplaySuccessive.lean) gives $4R_5(L)\ge F_5(L+4)-7$ for every $L\ge0$ by adding four larger disks. Run `lake build HanoiReplaySuccessive` for this corollary.
+
 ## Other research questions
 
 | Question | Where to start |

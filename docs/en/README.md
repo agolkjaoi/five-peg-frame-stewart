@@ -27,7 +27,7 @@ A replay selects unordered peg pairs in their original order and realizes them a
 | $\Gamma_p(m)$ | Minimum length among legal paths that move all $m$ disks at least once, allowing arbitrary endpoints. |
 | $T_L,\ U_L$ | Tetrahedral and triangular numbers, respectively. Here $T_L=\binom{L+2}{3}$ and $U_L=\binom{L+1}{2}$. |
 
-**Successive clearings on five pegs.** For the cost $R_5(L)$ of clearing $(0,4),(0,3),(0,2),(0,1)$ in order, the first failure of $4R_5(L)\ge F_5(L+4)-7$ would occur at or below **1,326 disks**. [Manuscript](gap-bounds.md) · [Integer checker](../../checks/verify-gap-bounds.py) · [Earlier 5,843-disk reduction](r5-cutoff.md)
+**Successive clearings on five pegs.** For the cost $R_5(L)$ of clearing $(0,4),(0,3),(0,2),(0,1)$ in order, [Lean proves](../../lean/HanoiReplaySuccessive.lean) $4R_5(L)\ge F_5(L+4)-7$ for every $L$. The earlier approach bounded the first failure by **1,326 disks**. [Manuscript](gap-bounds.md) · [Integer checker](../../checks/verify-gap-bounds.py) · [Earlier 5,843-disk reduction](r5-cutoff.md)
 
 **Earlier reduction for essential paths.** The [manuscript](grosu-gaps.md) gives $n\le1{,}140$ for the least $n$ with $\Gamma_5(n)<G_5(n)$, if one exists. The [Lean file](../../lean/HanoiGrosuCut.lean) verifies cut and reinsertion lemmas. [Earlier 1,771-disk reduction](grosu-levels.md) · [Earlier bound depending on peg visits](grosu-cut.md)
 

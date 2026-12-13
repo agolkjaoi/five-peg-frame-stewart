@@ -21,7 +21,7 @@
 
 ## 以前の最小反例の上界と有限範囲の検証
 
-**5本杭の連続空け。** $(0,4),(0,3),(0,2),(0,1)$ を順に空ける距離 $R_5(L)$ について、$4R_5(L)\ge F_5(L+4)-7$ の最小反例は、あれば **1,326枚以下**。[証明稿](gap-bounds.md)・[整数検算](../checks/verify-gap-bounds.py)・[前稿の5,843枚](r5-cutoff.md)
+**5本杭の連続空け。** $(0,4),(0,3),(0,2),(0,1)$ を順に空ける距離 $R_5(L)$ について、$4R_5(L)\ge F_5(L+4)-7$ を[全枚数で Lean 検証した](../lean/HanoiReplaySuccessive.lean)。以前の研究では最小反例を **1,326枚以下** に絞った。[証明稿](gap-bounds.md)・[整数検算](../checks/verify-gap-bounds.py)・[前稿の5,843枚](r5-cutoff.md)
 
 **Grosu の5本杭予想の最小反例。** $\Gamma_5(n)<G_5(n)$ となる最初の $n$ があれば $n\le1{,}140$ となることを[証明稿](grosu-gaps.md)で示した。切断と最小円盤を戻す補題は [Lean](../lean/HanoiGrosuCut.lean) で検証した。[前稿の1,771枚](grosu-levels.md)・[各杭を使う枚数に依存する上界](grosu-cut.md)
 

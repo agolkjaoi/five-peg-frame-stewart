@@ -1,5 +1,7 @@
 # 5本杭の連続空け予想を5,843枚までに帰着する
 
+> [全円盤移動の等式](../lean/HanoiReplayFiveExact.lean)と[連続退避の下界](../lean/HanoiReplaySuccessive.lean)はその後、部分列の再生によって全範囲で Lean 検証した。以下は以前の有限還元の記録である。
+
 **追記**　[続稿](gap-bounds.md)で、本稿の帰着を使って上界を **1,326枚** に下げた。
 
 [English](en/r5-cutoff.md) · [整数検算](../checks/verify-r5-cutoff.py) · [Γ₅ の共通切断](grosu-switch.md) · [仮想塔の費用](grosu-levels.md)

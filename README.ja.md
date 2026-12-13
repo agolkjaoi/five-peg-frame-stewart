@@ -26,6 +26,8 @@ lake env lean --run checks/ReplayFiveKernel.lean
 
 経路を左右に切り、使った杭の組を順番どおりに選んで再生する。下界の傾きに関する帰納法を使うと、再生する枚数に制限を課さずに済む。原稿では枚数にも制限を課す強い形を別途扱う。定理の定式化と原稿について第三者の確認を歓迎する。
 
+**連続退避の系。** [`five_successive`](lean/HanoiReplaySuccessive.lean) は大きい円盤を4枚加えて、すべての $L\ge0$ で $4R_5(L)\ge F_5(L+4)-7$ を示す。検証には `lake build HanoiReplaySuccessive` を使う。
+
 ## 関連する研究課題
 
 | 問い | 現状 |
