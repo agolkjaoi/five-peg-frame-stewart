@@ -2,7 +2,7 @@
 
 [English home](../../README.md) · [日本語の計算研究ノート](../README.md)
 
-For the formal theorem, start with the [cutoff proof guide](cutoff.md) or the [illustrated Japanese PDF](../../output/pdf/five-peg-large-cutoff-guide-ja.pdf). For runnable evidence at small sizes, start with the [finite search guide](finite-search.md). The [project overview](../../README.md) records verification status and reproduction commands.
+For the all-size formal proof, start with the [review guide](five-exact.md) and [final statements](../../lean/HanoiReplayFiveExact.lean). The [cutoff proof guide](cutoff.md) and [illustrated Japanese PDF](../../output/pdf/five-peg-large-cutoff-guide-ja.pdf) cover an earlier method. For runnable evidence at small sizes, start with the [finite search guide](finite-search.md). The [project overview](../../README.md) records verification status and reproduction commands.
 
 ## Replay and shared disks
 
@@ -11,7 +11,7 @@ A replay selects unordered peg pairs in their original order and realizes them a
 | Manuscript | What the checker exercises |
 | --- | --- |
 | [Capped conjecture P](grosu-subwords.md) | [Bounds of 212 disks per arm, 388 in the union and 153 in a replay, plus 13 equality cases](../../checks/verify-grosu-subwords.py) |
-| [All-size five-peg proof candidate Q](grosu-replay.md) | [Short three-peg paths and sampled intermediate clearings and replays](../../checks/verify-grosu-replay.py) |
+| [Five-peg replay manuscript and its Lean variant](grosu-replay.md) | [Short three-peg paths and sampled intermediate clearings and replays](../../checks/verify-grosu-replay.py) |
 | [Sufficient condition for arbitrary peg counts](general-peg-replay.md) | [Scalar identities, suffix cuts and active sets after cutting again](../../checks/verify-general-replay.py) |
 | [Projecting shared disks onto one arm](replay-layers.md) | [431 nested transfers and 4,280 pairs of preparations](../../checks/verify-replay-layers.py) |
 | [Failure of unrestricted $V_3$](replay-layers.md#4-why-the-original-v3-is-false) | [Legal arms and projected distances for the example with maximum gain 2 against a target of 3](../../checks/verify-virtual-obstruction.py) |
@@ -29,13 +29,13 @@ A replay selects unordered peg pairs in their original order and realizes them a
 
 **Successive clearings on five pegs.** For the cost $R_5(L)$ of clearing $(0,4),(0,3),(0,2),(0,1)$ in order, the first failure of $4R_5(L)\ge F_5(L+4)-7$ would occur at or below **1,326 disks**. [Manuscript](gap-bounds.md) · [Integer checker](../../checks/verify-gap-bounds.py) · [Earlier 5,843-disk reduction](r5-cutoff.md)
 
-**First failure of Grosu’s five-peg conjecture.** The [manuscript](grosu-gaps.md) gives $n\le1{,}140$ for the least $n$ with $\Gamma_5(n)<G_5(n)$, if one exists. The [Lean file](../../lean/HanoiGrosuCut.lean) verifies cut and reinsertion lemmas. [Earlier 1,771-disk reduction](grosu-levels.md) · [Earlier bound depending on peg visits](grosu-cut.md)
+**Earlier reduction for essential paths.** The [manuscript](grosu-gaps.md) gives $n\le1{,}140$ for the least $n$ with $\Gamma_5(n)<G_5(n)$, if one exists. The [Lean file](../../lean/HanoiGrosuCut.lean) verifies cut and reinsertion lemmas. [Earlier 1,771-disk reduction](grosu-levels.md) · [Earlier bound depending on peg visits](grosu-cut.md)
 
 ## Exact counts and finite reduction
 
 **Five-peg optimality through 39 in the manuscript.** A four-peg certificate bounds how many disks can move one to three times. Omitting each peg in turn proves $\Gamma_5(n)\ge4n-50$. [Tracking a minimal subset of disks](five-peg-36-37.md) then gives 383 moves at 36 disks and 415 at 37. [Tracking with terminal conditions](five-peg-38.md) gives 447 at 38. [Selecting boards at large moves](five-peg-snapshots.md) gives 479 moves at 39 and $H_5(n)\ge24n-457$ for every $n\ge39$. [Proof, limits and commands](through-35.md) · [Global approaches and counterexamples](../../checks/global-routes/)
 
-**Essential paths at the cubic boundary.** For $J=\binom{p+1}3$ and $p\ge4$, each of the next three disks after $J$ costs exactly four more moves when both endpoints are free. The third increment uses a reduction to at most six pegs and finite certificates checked with Lean. With the new four-peg certificate we have $118\le\Gamma_5(42)\le146$. [Proof, numerical examples and certificate checks](general-peg-short-trips.md)
+**Essential paths at the cubic boundary.** For $J=\binom{p+1}3$ and $p\ge4$, each of the next three disks after $J$ costs exactly four more moves when both endpoints are free. The third increment uses a reduction to at most six pegs and finite certificates checked with Lean. The earlier certificate gives $118\le\Gamma_5(42)\le146$. [The all-size theorem gives equality at 146](../../checks/CheckFivePeg.lean). [Proof, numerical examples and certificate checks](general-peg-short-trips.md)
 
 **Finite searches.** The computation reduces a complete tower transfer to two evacuations and one largest-disk move. Deleting a frequently moved disk maps a candidate short evacuation to a smaller one. The search reinserts a disk of each possible rank and keeps only states reachable within the prescribed budget. The notes report exact transfer lengths through 26 disks and give examples showing why deleting a fixed number of disks cannot recover every required increment at larger sizes. [English search guide](finite-search.md) · [Japanese research notebook](../README.md)
 

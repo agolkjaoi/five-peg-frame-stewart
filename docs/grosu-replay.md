@@ -1,10 +1,10 @@
-# 2段の切断と部分列の再生による5本杭の Frame–Stewart 予想の証明候補
+# 2段の切断と部分列の再生による5本杭の Frame–Stewart 最適性
 
 [英語の詳細稿](en/grosu-replay.md) · [検算コード](../checks/verify-grosu-replay.py) · [前案 P](grosu-subwords.md)
 
 [補題 $V_3$ の無条件版への反例](replay-layers.md)は、後の[一般化](general-peg-replay.md)で導入した仮想塔の補題に対するもの。本稿の第7〜8節では、共有円盤を集める費用を別の方法で評価する。
 
-**検討中の証明稿。** 以下は5本杭の Grosu 予想と Frame–Stewart 予想の全枚数を対象とする証明候補である。とくに第5〜8節の再生手順は独立の確認を要する。第2節の含意は Lean で検証した。左右の費用を合わせる不等式自体の Lean 証明は残っている。末尾の経路検査は証明の点検用である。
+**検証状況。** 5本杭の Grosu の等式と Frame–Stewart 最適性は [Lean で証明した](../lean/HanoiReplayFiveExact.lean)。[検証方法と証明の流れ](five-exact.md)も参照。Lean 版では、再生枚数に制限を課さずに左右の費用を合わせる。原稿で別途扱う枚数制限付きの強い形や、同じ枚数で塔移送に移る別証明には独立した確認が必要である。
 
 ### Lean 版での帰納法
 
@@ -16,7 +16,7 @@ $$
 2\mu n\le L + 2K + D + 1
 $$
 
-を得る。ひとつ前の傾きでは全枚数を扱えるため、Lean 版の `QFive` では第1節の再生枚数の上限を外せる。初期値を $\mu=2, K=10$ とし、$l=4,5,\ldots$ で $D=2\mu(U_{l-1}+1)+1$ とする。[HanoiReplayFive](../lean/HanoiReplayFive.lean) の `QFive.grosu` と `QFive.frame_stewart` がそれぞれの条件付き定理。塔の最適性には[次の段からの伝播](../lean/HanoiPropagation.lean)を使った。いずれも4本杭の距離公式や有限探索を仮定せず、`QFive` を仮定する。
+を得る。ひとつ前の傾きでは全枚数を扱えるため、Lean 版の `QFive` では第1節の再生枚数の上限を外せる。初期値を $\mu=2, K=10$ とし、$l=4,5,\ldots$ で $D=2\mu(U_{l-1}+1)+1$ とする。[HanoiReplayFive](../lean/HanoiReplayFive.lean) の `QFive.grosu` と `QFive.frame_stewart` がそれぞれの条件付き定理。塔の最適性には[次の段からの伝播](../lean/HanoiPropagation.lean)を使った。どちらにも[最終ファイル](../lean/HanoiReplayFiveExact.lean)で `qFive : QFive` を与える。4本杭の距離公式や有限探索を仮定する必要はない。
 
 ### 4本杭の証明と5本杭で残る範囲
 
@@ -43,7 +43,7 @@ $$
 
 2行目の十分性には、[準備部分を再生に使わない評価](../lean/HanoiReplayPrefix.lean)と[合法な準備手順](../lean/HanoiReplayGather.lean)を用いた。左側に1手と長さ $H<2^z$ の集め方の逆順を付け足し、元の左側からだけ再生の手を選ぶ。こうすると左側で $A(x+z+1)-H-1$ を得られるので、合計が (Q) に届く。さらに[集める手数の回収](../lean/HanoiReplayRecover.lean)と[観測時刻を保つ射影](../lean/HanoiReplayFocus.lean)を使い、表の2行を次の十分条件に帰着した。
 
-### 未証明の手順評価
+### 片側の手順の評価
 
 [MixedPrice](../lean/HanoiReplayMixed.lean) の対象は、4本杭で全円盤を動かす一つの手順である。Lean では杭の番号を保つため使わない5本目を残した。ある大きさ以上の円盤は杭 $I$ を使わない。小さい円盤は追加の $b\le2$ 枚を除いて杭 $P$ から出発する。大きい円盤の初手の時点で、追加の各円盤は $I$ 以外にいるか、すでに $P$ を訪れている。条件を満たす追加円盤より小さい1枚は例外にできる。
 
@@ -53,7 +53,7 @@ $$
  B_4(W)\ge D(n-b-1)+1+\min(\mu b,2\mu-1).
 $$
 
-上限は $H<2^z\le2\mu$ による。Lean では [`ObservationPrice → MixedPrice`](../lean/HanoiReplayEarly.lean)、続いて `MixedPrice → RightPrice → QFive` と全枚数の結論への帰着を証明した。[一般の場合](../lean/HanoiReplayRegular.lean) は3本杭の評価を使う。大きい円盤が1枚か2枚の場合に使う[残りの仮定](../lean/HanoiReplayObservation.lean) が英語版第5節の式 (7) とその強化版である。
+上限は $H<2^z\le2\mu$ による。Lean では [`ObservationPrice → MixedPrice`](../lean/HanoiReplayEarly.lean)、続いて `MixedPrice → RightPrice → QFive` と全枚数の結論への帰着を証明した。[一般の場合](../lean/HanoiReplayRegular.lean) は3本杭の評価を使う。大きい円盤が1枚か2枚の場合には、英語版第5節の式 (7) とその強化版にあたる[退避の評価](../lean/HanoiReplayObservation.lean)を使う。[`observation_price`](../lean/HanoiReplayRoute.lean) がこれを証明する。
 
 ## 1　予想 Q
 

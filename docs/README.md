@@ -4,7 +4,7 @@
 
 2026年11月18日作成、12月14日追記　計算研究ノート
 
-初めて読む方には[当初の上限を解説する図解PDF](../output/pdf/five-peg-large-cutoff-guide-ja.pdf)と[現在の結果一覧](../README.ja.md)を用意した。各検算の実行場所は原稿のコマンド表記に従う。新しい検算はリポジトリのルートから実行する。
+初めて読む方には[全枚数証明の読み方](five-exact.md)、[当初の上限を解説する図解PDF](../output/pdf/five-peg-large-cutoff-guide-ja.pdf)と[現在の結果一覧](../README.ja.md)を用意した。各検算の実行場所は原稿のコマンド表記に従う。新しい検算はリポジトリのルートから実行する。
 
 ## 部分列再生と共有円盤
 
@@ -13,13 +13,13 @@
 | 原稿 | 検査内容 |
 | --- | --- |
 | [有限範囲の補助予想 P](grosu-subwords.md) | [片側212枚・両側の和集合388枚・再生153枚の上限と等号例13件](../checks/verify-grosu-subwords.py) |
-| [5本杭の全枚数を対象とする証明候補 Q](grosu-replay.md) | [3本杭の短い手順、途中の退避と再生の標本](../checks/verify-grosu-replay.py) |
+| [5本杭の証明稿と Lean 版の帰納法](grosu-replay.md) | [3本杭の短い手順、途中の退避と再生の標本](../checks/verify-grosu-replay.py) |
 | [任意の杭数での十分条件](general-peg-replay.md) | [定数の恒等式、切断位置、切り直したときの枚数](../checks/verify-general-replay.py) |
 | [共有円盤を片側から外す判定条件](replay-layers.md) | [FS 手順431件と左右の準備4,280件](../checks/verify-replay-layers.py) |
 | [補題 $V_3$ の無条件版への反例](en/replay-layers.md#4-why-the-original-v3-is-false) | [必要な利得3に対して最大2となる例の手順と小規模な距離探索](../checks/verify-virtual-obstruction.py) |
 | [6本杭・共有2枚の残る場合（英語詳細）](en/two-shared.md) | [小物の切断後に固定される円盤の位置](../checks/verify-two-shared.py) |
 
-## 最小反例の上界と有限範囲の検証
+## 以前の最小反例の上界と有限範囲の検証
 
 **5本杭の連続空け。** $(0,4),(0,3),(0,2),(0,1)$ を順に空ける距離 $R_5(L)$ について、$4R_5(L)\ge F_5(L+4)-7$ の最小反例は、あれば **1,326枚以下**。[証明稿](gap-bounds.md)・[整数検算](../checks/verify-gap-bounds.py)・[前稿の5,843枚](r5-cutoff.md)
 
@@ -35,11 +35,11 @@
 
 [36枚で383手](five-peg-36.md)、[37枚で415手](five-peg-37.md) を得た。常に少なくとも1枚が杭の外にいるような最小限の円盤集合を追い、高々3枚の有限検査を使う。さらに終点と初手を区別して高々5枚を追い、[38枚で447手](five-peg-38.md)を得た。[手数分布を使う方法](five-peg-39.md)で残った場合を[大物の手で区切る方法](five-peg-snapshots.md)で排除し、39枚は479手、39枚以降は $24n-457$ 手以上を得た。
 
-今回の証明稿では、反例があれば最小のものは **40枚以上23,652枚以下** と導いた。この範囲の全枚数を一括して扱う下界が残っており、予想全体は未証明である。上端を得るために、段番号 $L\ge4096$ を解析的に除き、$52\le L\le4095$ の各段で経路の手数に関する不等式を整数計算で検査した。50・51段では上限を超える枚数だけを検査し、小さい群と大きい群の手数を合わせた。証明稿と検証コードは第三者による検証を受けていない。[有限範囲への還元と再現方法](five-peg-certified-levels.md) ／ [4096段以降の証明](five-peg-explicit-cutoff.md)
+当時の証明稿では、反例があれば最小のものは **40枚以上23,652枚以下** と導いた。この範囲は今回の[全枚数定理](../lean/HanoiReplayFiveExact.lean)に含まれる。上端を得るために、段番号 $L\ge4096$ を解析的に除き、$52\le L\le4095$ の各段で経路の手数に関する不等式を整数計算で検査した。50・51段では上限を超える枚数だけを検査し、小さい群と大きい群の手数を合わせた。証明稿と検証コードは第三者による検証を受けていない。[有限範囲への還元と再現方法](five-peg-certified-levels.md) ／ [4096段以降の証明](five-peg-explicit-cutoff.md)
 
 大きな閾値の証明に使う式 (5) について、$L\ge4096$ での明示的な2行を Lean で導いた。最短退避の実際の手順から印を生成し、指定条件を満たさない選択の数 $m_0$ に対して、$J=48$ では $(m_0+10)F_4(48)\le a$、$J=176$ では $(m_0+10)F_4(176)\le a/24$ が成り立つ。最小反例より小さい塔に対する帰納仮定、原稿の退避経路の条件、4本・5本で各円盤が少なくとも一度動く経路の既知の下界を入力とする。分割漸化式の段ごとの値、準備費用、区間数と最後の数値代入は Lean で証明している。この2行は、手数の不足が小さい場合の終盤の評価に使う。[明示的な印の費用](../lean/HanoiMarkBudget.lean) ／ [4本・5本の分割漸化式](../lean/HanoiFrameLevels.lean) ／ [印を選ぶ経路](../lean/HanoiMarks.lean) ／ [着地前後の手数](../lean/HanoiLanding.lean)
 
-最初の大きな上限 **11,478,429,700枚** は、[部分列再生による4本杭の証明](../lean/HanoiReplayFourExact.lean)を使って、外部仮定なしで [Lean の `Hanoi.Replay.least_failure_le_cutoff`](../lean/HanoiReplayCutoff.lean) として証明した。同じファイルの `finite_reduction` は上限までの確認と全枚数の最適性が同値であることを示す。上限までの確認は未完。
+最初の大きな上限 **11,478,429,700枚** は、[部分列再生による4本杭の証明](../lean/HanoiReplayFourExact.lean)を使って、外部仮定なしで [Lean の `Hanoi.Replay.least_failure_le_cutoff`](../lean/HanoiReplayCutoff.lean) として証明した。同じファイルの `finite_reduction` は上限までの確認と全枚数の最適性が同値であることを示す。今回の証明は上限までの探索を経由しない。
 
 以前の証明は `least_failure_le_cutoff_from_bousch` である。文献からの入力は、終点で2本の杭が空く場合の Bousch の距離下界（定理2.9）である。4本杭の塔移送下界と、上限に使う Grosu の4本・5本杭の全円盤移動下界は、いずれもこの入力から導いた。上限以下の各枚数で下界が成立すれば全枚数に拡張できることも `all_sizes_of_finite_check_from_bousch` として検証した。23,652枚への改良は原稿と整数検算による。[上限定理](../lean/HanoiLargeLevel.lean) ／ [Bousch の仮定と Grosu の証明](five-peg-explicit-cutoff.md#bousch-distance-lean)
 

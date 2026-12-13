@@ -1,6 +1,6 @@
 # Replaying subsequences across two cuts on five pegs
 
-**Proof candidate for review.** This draft proposes an all-size argument for the five-peg case of Grosu's Conjecture 6 and thus for the five-peg Frame–Stewart conjecture. Independent review is needed, particularly in §§5–8. The conditional implication in §2 has a Lean proof. The proposed proof of the two-arm price is still under review. The accompanying tests exercise parts of the argument. They do not certify its universal quantifiers.
+**Formal status.** The [Lean proof](../../lean/HanoiReplayFiveExact.lean) establishes both five-peg conclusions for every applicable disk count. [The proof guide](five-exact.md) explains how to check it. Lean uses the uncapped two-arm inequality described in §2. The manuscript also discusses the stronger cap in §1 and an alternative same-size argument. Those details and the exposition warrant separate review.
 
 [Japanese version](../grosu-replay.md) · [Tests](../../checks/verify-grosu-replay.py) · [Earlier, capped formulation](grosu-subwords.md)
 
@@ -82,7 +82,7 @@ $$
 2\mu n\le L + 2K + D + 1.
 $$
 
-This works for every replay size because the old line already holds for **all** disk counts. Thus the Lean hypothesis `QFive` drops the cap on replay size from §1. Starting at $\mu=2$, $K=10$, take $D=2\mu(U_{l-1}+1)+1$ at $l=4,5,\ldots$. [HanoiReplayFive](../../lean/HanoiReplayFive.lean) proves the exact constants and the conditional theorems `QFive.grosu` and `QFive.frame_stewart`. The latter uses [propagation from the next level](../../lean/HanoiPropagation.lean). Neither theorem assumes a four-peg distance formula or any finite search result. Both require `QFive`.
+This works for every replay size because the old line already holds for **all** disk counts. Thus the Lean hypothesis `QFive` drops the cap on replay size from §1. Starting at $\mu=2$, $K=10$, take $D=2\mu(U_{l-1}+1)+1$ at $l=4,5,\ldots$. [HanoiReplayFive](../../lean/HanoiReplayFive.lean) proves the exact constants and the conditional theorems `QFive.grosu` and `QFive.frame_stewart`. The latter uses [propagation from the next level](../../lean/HanoiPropagation.lean). Neither theorem assumes a four-peg distance formula or any finite search result. [The final file](../../lean/HanoiReplayFiveExact.lean) supplies `qFive : QFive` to both theorems.
 
 ### What the four-peg proof settles
 
@@ -109,7 +109,7 @@ Let $y$ be the number of right-only disks. [RightPrice](../../lean/HanoiReplayBa
 
 The [prefix estimate](../../lean/HanoiReplayPrefix.lean) and [legal preparation](../../lean/HanoiReplayGather.lean) prove that the second row suffices. The preparation consists of a single edge and the reversal of a gathering of length $H<2^z$. The replay uses only letters of the original left path. This gives the left score $A(x+z+1)-H-1$. The two scores therefore cover (Q). [Recovering the gathering cost](../../lean/HanoiReplayRecover.lean) and [projecting the observation](../../lean/HanoiReplayFocus.lean) reduce both rows to the following sufficient condition.
 
-### The open single-path estimate
+### The single-path estimate
 
 [MixedPrice](../../lean/HanoiReplayMixed.lean) concerns one essential path on four usable pegs. Lean retains a fifth, unused peg to preserve the original labels. There is a rank threshold above which disks cannot use $I$. The low disks start on $P$ except for a designated set of $b\le2$ additional disks. At the first high move, each additional disk must either be off $I$ or have visited $P$ by then. One exception is permitted when a larger additional disk meets that condition.
 
@@ -119,7 +119,7 @@ $$
  B_4(W)\ge D(n-b-1)+1+\min(\mu b,2\mu-1).
 $$
 
-The cap uses $H<2^z\le2\mu$. Lean proves [`ObservationPrice → MixedPrice`](../../lean/HanoiReplayEarly.lean), then `MixedPrice → RightPrice → QFive` and both all-size conclusions. [The general case](../../lean/HanoiReplayRegular.lean) uses the three-peg estimate. With only one or two high disks the [remaining hypothesis](../../lean/HanoiReplayObservation.lean) is (7) in §5, including its strengthened and disjoint versions.
+The cap uses $H<2^z\le2\mu$. Lean proves [`ObservationPrice → MixedPrice`](../../lean/HanoiReplayEarly.lean), then `MixedPrice → RightPrice → QFive` and both all-size conclusions. [The general case](../../lean/HanoiReplayRegular.lean) uses the three-peg estimate. With one or two high disks the reduction uses [the clearing estimate](../../lean/HanoiReplayObservation.lean) from (7) in §5, including its strengthened and disjoint versions. [The proof of `observation_price`](../../lean/HanoiReplayRoute.lean) covers those cases.
 
 ## 3. Three pegs
 
