@@ -96,6 +96,19 @@ $$
 
 Indeed one may use the free four-peg price on both arms, retain both arms in full, or combine a free price with the full opposite arm. These restrictions are on a possible failure of the **auxiliary price**. They do not bound the size of a tower counterexample.
 
+### The remaining Lean hypothesis
+
+The [tower proof](../../lean/HanoiReplayClip.lean) gives the price $D$ for an ordinary tower. Thus either exclusive group starting on one peg suffices. In [the remaining geometry](../../lean/HanoiReplayGeometry.lean), orient the arms as in §7, with the first exterior exclusive disks $f<g$. Every exterior left-only disk below $g$ starts on the peg of $f$. A second blocker would give a tower replay on the right.
+
+Let $y$ be the number of right-only disks. [RightPrice](../../lean/HanoiReplayBalance.lean) asks for the following right-hand score in this orientation.
+
+| Position of the shared disks | Sufficient score on the right |
+| --- | --- |
+| Some shared disk is larger than $f$ | $D(y)$ |
+| All shared disks are smaller than $f$ | $D(y-1)+1+H$, where $H$ is the minimum gathering cost onto the peg of $f$ using the three exterior pegs. |
+
+The [prefix estimate](../../lean/HanoiReplayPrefix.lean) and [legal preparation](../../lean/HanoiReplayGather.lean) prove that the second row suffices. The preparation consists of a single edge and the reversal of a gathering of length $H<2^z$. The replay uses only letters of the original left path. This gives the left score $A(x+z+1)-H-1$. The two scores therefore cover (Q). The two entries in the table remain to be proved for all eligible arms. The proposed constructions are in §§5–8.
+
 ## 3. Three pegs
 
 The proof only needs scores. One cannot in general extract a shortest transfer on the original pairs. For example a path restricted to two edges can move all three disks, whereas a three-move essential path on three disks needs three different edges.
