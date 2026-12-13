@@ -4,7 +4,18 @@
 
 ## The Lean theorem
 
-Suppose a tower of $n$ disks on five pegs can be transferred in fewer than $F_5(n)$ moves, and every smaller tower requires at least its Frame–Stewart count. Assuming Bousch’s four-peg distance theorem, Lean proves $n\le 11{,}478{,}429{,}700$. Thus a proof of the lower bound at **every** size through this cutoff would give the lower bound for every tower. The conjecture still requires that finite proof. [Final Lean theorems](../../lean/HanoiLargeLevel.lean)
+Suppose a tower of $n$ disks on five pegs can be transferred in fewer than $F_5(n)$ moves, and every smaller tower requires at least its Frame–Stewart count. Lean proves $n\le 11{,}478{,}429{,}700$. Thus a proof of the lower bound at **every** size through this cutoff would give the lower bound for every tower. The conjecture still requires that finite proof. [Final Lean theorems](../../lean/HanoiReplayCutoff.lean)
+
+The [four-peg replay proof](../../lean/HanoiReplayFourExact.lean) supplies both inputs of `least_failure_le_cutoff_from_four_pegs` in [HanoiLargeLevel](../../lean/HanoiLargeLevel.lean). The resulting theorems use neither an external distance hypothesis nor the five-peg replay estimate `QFive`.
+
+| Declaration in `Hanoi.Replay` | Result |
+| --- | --- |
+| `four_frame_stewart`, `four_grosu` | Optimal tower transfers at all sizes and the exact essential cost from three disks on. |
+| `least_failure_le_cutoff` | The first five-peg failure has at most 11,478,429,700 disks. |
+| `counterexample_in_range` | Any failure implies a failure within the cutoff. |
+| `finite_reduction` | Equality of tower distances with FS costs at all sizes is equivalent to equality through the cutoff. |
+
+### Earlier proof using Bousch’s distance inequality
 
 | Lean declaration | What to look for |
 | --- | --- |
@@ -24,7 +35,7 @@ $$
 \ \le\ \text{number of moves} + L2^L+1-2^L .
 $$
 
-The Lean development takes this inequality for all $L$ as its literature input. Bousch’s proof of the inequality itself remains to be formalized here. The original is in French, and Grosu states the result in English as Theorem 7. [Bousch, Theorem 2.9](https://www.imo.universite-paris-saclay.fr/`thierry.bousch/preprints/revespzl.pdf#page=7) · [Grosu, *A new lower bound for the Towers of Hanoi problem*](https://arxiv.org/pdf/1508.04272)
+The earlier proof takes this inequality for all $L$ as its literature input. Bousch’s proof of the inequality itself remains to be formalized here. The original is in French, and Grosu states the result in English as Theorem 7. [Bousch, Theorem 2.9](https://www.imo.universite-paris-saclay.fr/`thierry.bousch/preprints/revespzl.pdf#page=7) · [Grosu, *A new lower bound for the Towers of Hanoi problem*](https://arxiv.org/pdf/1508.04272)
 
 ### How Grosu’s bounds enter
 

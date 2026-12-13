@@ -18,6 +18,18 @@ $$
 
 を得る。ひとつ前の傾きでは全枚数を扱えるため、Lean 版の `QFive` では第1節の再生枚数の上限を外せる。初期値を $\mu=2, K=10$ とし、$l=4,5,\ldots$ で $D=2\mu(U_{l-1}+1)+1$ とする。[HanoiReplayFive](../lean/HanoiReplayFive.lean) の `QFive.grosu` と `QFive.frame_stewart` がそれぞれの条件付き定理。塔の最適性には[次の段からの伝播](../lean/HanoiPropagation.lean)を使った。いずれも4本杭の距離公式や有限探索を仮定せず、`QFive` を仮定する。
 
+### 4本杭の証明と5本杭で残る範囲
+
+[円盤の選択と杭の除去](../lean/HanoiReplaySelect.lean)で、各側を実際に動く円盤だけに制限する。[3本杭](../lean/HanoiReplayThree.lean)では再び切ると大きい円盤が各側で高々1枚しか動けない。右側を再生すれば初手を省ける。初手も使う配置では全体で高々2枚なので直接評価できる。[塔からの手順](../lean/HanoiReplayTower.lean)では2番目に大きい円盤の初手より前を省く。[左右を合わせた不等式](../lean/HanoiReplayFour.lean)から、[4本杭の塔と全円盤移動の最少手数](../lean/HanoiReplayFourExact.lean)が外部仮定なしで決まる。
+
+5本杭で左だけ・右だけ・両方で動く枚数を $x,y,z$、和を $m$ とする。$w=U_{l-2}+1$ とおく。[RemainingFive.sufficesForQ](../lean/HanoiReplayFiveCases.lean) により、次をすべて満たす場合を示せば Lean 版の `QFive` が従う。
+
+$$
+z\le l-2,\qquad m>2(U_{l-1}+1)+z,\qquad x>w+z,\qquad y>w+z.
+$$
+
+両側に4本杭の評価を使う、両側の手順をすべて残す、片側だけをすべて残す、という選択でそれ以外の場合が閉じる。この条件は補助不等式の反例候補を絞るもので、塔の反例枚数の上限ではない。
+
 ## 1　予想 Q
 
 始形・終形が自由で全円盤を動かす手順を全移動手順と呼ぶ。最少手数を $\Gamma_p(n)$、塔の完全移送の最少手数を $H_p(n)$、Frame–Stewart 手数を $F_p(n)$ とする。既知の入力は Bousch の4本杭定理と [Grosu の論文の定理4、5](https://arxiv.org/pdf/1508.04272) である。

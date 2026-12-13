@@ -84,6 +84,18 @@ $$
 
 This works for every replay size because the old line already holds for **all** disk counts. Thus the Lean hypothesis `QFive` drops the cap on replay size from §1. Starting at $\mu=2$, $K=10$, take $D=2\mu(U_{l-1}+1)+1$ at $l=4,5,\ldots$. [HanoiReplayFive](../../lean/HanoiReplayFive.lean) proves the exact constants and the conditional theorems `QFive.grosu` and `QFive.frame_stewart`. The latter uses [propagation from the next level](../../lean/HanoiPropagation.lean). Neither theorem assumes a four-peg distance formula or any finite search result. Both require `QFive`.
 
+### What the four-peg proof settles
+
+[Selection and peg removal](../../lean/HanoiReplaySelect.lean) let us restrict an arm to its active disks. On [three pegs](../../lean/HanoiReplayThree.lean) each projected arm at the next cut has at most one active disk. Keeping the right replay proves the first-letter estimate. When that arm would use the first letter, at most two disks are active in total. [The tower argument](../../lean/HanoiReplayTower.lean) saves a prefix before the first move of the second-largest disk. [Combining two such arms](../../lean/HanoiReplayFour.lean) yields `pairFour`. The [exact four-peg theorems](../../lean/HanoiReplayFourExact.lean) then follow by slope induction and propagation.
+
+On five pegs, let $x,y$ count disks exclusive to either arm and $z$ shared disks, with $m=x+y+z$. Write $w=U_{l-2}+1$. [RemainingFive.sufficesForQ](../../lean/HanoiReplayFiveCases.lean) reduces the Lean goal to cases satisfying all four inequalities
+
+$$
+z\le l-2,\qquad m>2(U_{l-1}+1)+z,\qquad x>w+z,\qquad y>w+z.
+$$
+
+Indeed one may use the free four-peg price on both arms, retain both arms in full, or combine a free price with the full opposite arm. These restrictions are on a possible failure of the **auxiliary price**. They do not bound the size of a tower counterexample.
+
 ## 3. Three pegs
 
 The proof only needs scores. One cannot in general extract a shortest transfer on the original pairs. For example a path restricted to two edges can move all three disks, whereas a three-move essential path on three disks needs three different edges.

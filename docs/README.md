@@ -39,7 +39,9 @@
 
 大きな閾値の証明に使う式 (5) について、$L\ge4096$ での明示的な2行を Lean で導いた。最短退避の実際の手順から印を生成し、指定条件を満たさない選択の数 $m_0$ に対して、$J=48$ では $(m_0+10)F_4(48)\le a$、$J=176$ では $(m_0+10)F_4(176)\le a/24$ が成り立つ。最小反例より小さい塔に対する帰納仮定、原稿の退避経路の条件、4本・5本で各円盤が少なくとも一度動く経路の既知の下界を入力とする。分割漸化式の段ごとの値、準備費用、区間数と最後の数値代入は Lean で証明している。この2行は、手数の不足が小さい場合の終盤の評価に使う。[明示的な印の費用](../lean/HanoiMarkBudget.lean) ／ [4本・5本の分割漸化式](../lean/HanoiFrameLevels.lean) ／ [印を選ぶ経路](../lean/HanoiMarks.lean) ／ [着地前後の手数](../lean/HanoiLanding.lean)
 
-最初の大きな上限 **11,478,429,700枚** を与える Lean 定理は `least_failure_le_cutoff_from_bousch` である。文献からの入力は、終点で2本の杭が空く場合の Bousch の距離下界（定理2.9）である。4本杭の塔移送下界と、上限に使う Grosu の4本・5本杭の全円盤移動下界は、いずれもこの入力から導いた。上限以下の各枚数で下界が成立すれば全枚数に拡張できることも `all_sizes_of_finite_check_from_bousch` として検証した。23,652枚への改良は原稿と整数検算による。[上限定理](../lean/HanoiLargeLevel.lean) ／ [Bousch の仮定と Grosu の証明](five-peg-explicit-cutoff.md#bousch-distance-lean)
+最初の大きな上限 **11,478,429,700枚** は、[部分列再生による4本杭の証明](../lean/HanoiReplayFourExact.lean)を使って、外部仮定なしで [Lean の `Hanoi.Replay.least_failure_le_cutoff`](../lean/HanoiReplayCutoff.lean) として証明した。同じファイルの `finite_reduction` は上限までの確認と全枚数の最適性が同値であることを示す。上限までの確認は未完。
+
+以前の証明は `least_failure_le_cutoff_from_bousch` である。文献からの入力は、終点で2本の杭が空く場合の Bousch の距離下界（定理2.9）である。4本杭の塔移送下界と、上限に使う Grosu の4本・5本杭の全円盤移動下界は、いずれもこの入力から導いた。上限以下の各枚数で下界が成立すれば全枚数に拡張できることも `all_sizes_of_finite_check_from_bousch` として検証した。23,652枚への改良は原稿と整数検算による。[上限定理](../lean/HanoiLargeLevel.lean) ／ [Bousch の仮定と Grosu の証明](five-peg-explicit-cutoff.md#bousch-distance-lean)
 
 $L\ge4096$ では、全円盤が動く経路の三段の評価から $\Gamma_5(m)>2^L L^2/12$（$m\ge T_L$）を得て、最小の底に対する $z=Z$ を除いた。残る $41\le z<Z$ の候補では、実際の最短退避につけた印を数え、仮想の4本杭の塔の移送費用を分割で節約できる手数以下に抑えた。これで上限定理に式 (4) や印の費用を仮定する必要がなくなる。[飽和する場合](five-peg-explicit-cutoff.md#quadratic-essential) ／ [内部の費用と分割枚数](five-peg-explicit-cutoff.md#interior-marks-lean)
 

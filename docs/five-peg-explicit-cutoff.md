@@ -2,6 +2,8 @@
 
 [English proof guide](en/cutoff.md#the-lean-theorem)
 
+**Lean での更新。** [4本杭の部分列再生の証明](../lean/HanoiReplayFourExact.lean)から塔の下界と全円盤移動の下界を得た。これを使う [`Hanoi.Replay.least_failure_le_cutoff`](../lean/HanoiReplayCutoff.lean) は Bousch の距離定理も、5本杭の補助不等式 `QFive` も仮定しない。以下には距離定理を使った旧証明も残した。
+
 ここでは段番号4096以降を除く。52段から4095段を追加の整数計算で除き、最小反例の上端を23,652枚に絞る手順は[有限段の検証](five-peg-certified-levels.md)に記した。
 
 $T_s=\binom{s+2}{3}$、$U_s=\binom{s+1}{2}$ とする。全枚数の標準5本杭問題に反例があれば、その**最小の枚数** $n$ は

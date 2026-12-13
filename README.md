@@ -8,6 +8,8 @@ How many moves does it take to transfer a tower of $n$ disks between two of five
 
 **The all-size five-peg argument is a proof candidate.** The [replay draft](docs/en/grosu-replay.md) seeks to prove Grosu's essential-path bound and hence five-peg Frame–Stewart optimality. It cuts a path into two arms and replays selected moves on each arm. Lean now verifies [the implication from `QFive` to optimality for every disk count](lean/HanoiReplayFive.lean), including the cut and reinsertion. **`QFive` itself remains open in Lean.** The draft proposes a proof of a slightly stronger inequality, with limits on replay sizes. Sections 5–8 in particular need independent review.
 
+**Four pegs are fully proved in Lean.** The [tower theorem and the exact essential cost](lean/HanoiReplayFourExact.lean) follow from three-peg replays. This also [removes the external hypothesis from the five-peg cutoff](lean/HanoiReplayCutoff.lean). For five pegs, [the remaining cases of the two-arm inequality](lean/HanoiReplayFiveCases.lean) have at most $l-2$ shared disks at level $l$.
+
 | Question | Where to start |
 | --- | --- |
 | Can a finite word problem suffice? | The earlier [conjecture P](docs/en/grosu-subwords.md) requires at most **212 active disks per arm**. This counts disks in an auxiliary problem. P remains open. |
@@ -24,7 +26,7 @@ The cutoff arguments below are independent of the all-size replay draft. A bound
 | **Successive clearings** | For $R_5(L)$, the cost of clearing $(0,4),(0,3),(0,2),(0,1)$ in order, the [first failure](docs/en/gap-bounds.md) of $4R_5(L)\ge F_5(L+4)-7$ would have at most **1,326 disks**. |
 | **Optimal through 35 disks** | A four-peg, eleven-disk UNSAT certificate and the same-size transfer inequality give **223 moves at 27 disks** and **351 at 35**. The path-to-CNF reduction is a manuscript argument. [Proof and reproduction](docs/en/through-35.md) · [Certificate](checks/fs-through-35/) |
 | **21 through 26 disks** | The notes and finite searches give minimum transfer lengths of **127, 143, 159, 175, 191 and 207** moves, respectively. For 26 disks, a 103-move evacuation gives a 207-move transfer. A separate search and argument exclude evacuations of 102 moves or fewer. [Proof outline and reproduction guide](docs/en/finite-search.md) |
-| **11,478,429,700 disks** | Assuming Bousch’s four-peg distance theorem (Theorem 2.9), Lean proves that **if the conjecture fails, its smallest counterexample is at most this size**. Lower bounds for every size through the cutoff would therefore settle all sizes. That finite check is open. [The exact theorem and its assumption](docs/en/cutoff.md#the-lean-theorem) |
+| **11,478,429,700 disks** | [Lean proves](lean/HanoiReplayCutoff.lean) without any external mathematical assumption that **if the conjecture fails, its smallest counterexample is at most this size**. Lower bounds for every size through the cutoff would therefore settle all sizes. That finite check is open. [The two proofs of the cutoff](docs/en/cutoff.md#the-lean-theorem) |
 | **36 and 37 disks** | The manuscript obtains **383 and 415 moves** by tracking one virtual disk. The checker tests the arithmetic and a finite model with at most three representatives. The path reductions still need formal verification. [Proof and reproduction](docs/en/five-peg-36-37.md) |
 | **38 disks** | The manuscript obtains **447 moves**. A finite model with up to five representatives reduces the last cases to a 20-disk evacuation with prescribed move counts. [Proof and checks](docs/en/five-peg-38.md) |
 | **39 disks and beyond** | The manuscript gives **479 moves at 39 disks** and $H_5(n)\ge24n-457$ for $n\ge39$. Lean verifies [a general bound on moves between selected boards](lean/HanoiSnapshots.lean) and its six-board case. The full proof awaits independent review and formal verification. [Proof and checks](docs/en/five-peg-snapshots.md) |
@@ -97,7 +99,7 @@ The build checks all Lean modules listed in [lakefile.toml](lakefile.toml). The 
 
 The [illustrated Japanese guide](output/pdf/five-peg-large-cutoff-guide-ja.pdf) explains the original 11,478,429,700-disk theorem in 17 pages, with links to the Lean sources at the cited revision. The [English cutoff guide](docs/en/cutoff.md) also describes the later numerical refinements.
 
-- **Review the Lean result.** Start with the statement about the smallest counterexample, then follow its dependencies back to Bousch. The guide explains how the proof derives Grosu’s lower bounds and handles both the saturated and interior cases. [Cutoff proof guide](docs/en/cutoff.md)
+- **Review the Lean result.** Start with the statement about the smallest counterexample, then follow its dependencies back to the four-peg replay theorem. The guide explains how the proof derives Grosu’s lower bounds and handles both the saturated and interior cases. [Cutoff proof guide](docs/en/cutoff.md)
 - **Review the computations.** The guide explains evacuation, why the search may delete a disk, and what each part of the 26-disk check establishes. [Finite search guide](docs/en/finite-search.md)
 - **Explore a particular argument.** The English guide gives the question and result of every Japanese research note, with links to the detailed derivations. [Guide to the research notes](docs/en/README.md)
 
