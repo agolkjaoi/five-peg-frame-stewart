@@ -2,7 +2,20 @@
 
 [English home](../../README.md) · [日本語の計算研究ノート](../README.md)
 
-For the formal theorem, start with the [cutoff proof guide](cutoff.md). For runnable evidence at small sizes, start with the [finite search guide](finite-search.md). The entries below summarize the Japanese manuscripts in English and link to the underlying proofs and computations. Claims in the manuscripts have the verification status indicated in the [project overview](../../README.md).
+For the formal theorem, start with the [cutoff proof guide](cutoff.md) or the [illustrated Japanese PDF](../../output/pdf/five-peg-large-cutoff-guide-ja.pdf). For runnable evidence at small sizes, start with the [finite search guide](finite-search.md). The [project overview](../../README.md) records verification status and reproduction commands.
+
+## Replay and shared disks
+
+A replay selects unordered peg pairs in their original order and realizes them as a legal path. A shared disk moves on both arms of a cut. The drafts below need independent review. The tests cover the listed calculations and instances.
+
+| Manuscript | What the checker exercises |
+| --- | --- |
+| [Capped conjecture P](grosu-subwords.md) | [Bounds of 212 disks per arm, 388 in the union and 153 in a replay, plus 13 equality cases](../../checks/verify-grosu-subwords.py) |
+| [All-size five-peg proof candidate Q](grosu-replay.md) | [Short three-peg paths and sampled intermediate clearings and replays](../../checks/verify-grosu-replay.py) |
+| [Sufficient condition for arbitrary peg counts](general-peg-replay.md) | [Scalar identities, suffix cuts and active sets after cutting again](../../checks/verify-general-replay.py) |
+| [Projecting shared disks onto one arm](replay-layers.md) | [431 nested transfers and 4,280 pairs of preparations](../../checks/verify-replay-layers.py) |
+| [Failure of unrestricted $V_3$](replay-layers.md#4-why-the-original-v3-is-false) | [Legal arms and projected distances for the example with maximum gain 2 against a target of 3](../../checks/verify-virtual-obstruction.py) |
+| [Remaining case for two shared disks on six pegs](two-shared.md) | [Positions of stationary disks in sampled low-disk cuts](../../checks/verify-two-shared.py) |
 
 ## Notation
 
@@ -13,6 +26,8 @@ For the formal theorem, start with the [cutoff proof guide](cutoff.md). For runn
 | $e_p(m)$ | Minimum cost to evacuate a complete tower of $m$ disks, leaving its source and one other designated peg empty. This gives $H_p(m+1)=2e_p(m)+1$. |
 | $\Gamma_p(m)$ | Minimum length among legal paths that move all $m$ disks at least once, allowing arbitrary endpoints. |
 | $T_L,\ U_L$ | Tetrahedral and triangular numbers, respectively. Here $T_L=\binom{L+2}{3}$ and $U_L=\binom{L+1}{2}$. |
+
+**Successive clearings on five pegs.** For the cost $R_5(L)$ of clearing $(0,4),(0,3),(0,2),(0,1)$ in order, the first failure of $4R_5(L)\ge F_5(L+4)-7$ would occur at or below **1,326 disks**. [Manuscript](gap-bounds.md) · [Integer checker](../../checks/verify-gap-bounds.py) · [Earlier 5,843-disk reduction](r5-cutoff.md)
 
 **First failure of Grosu’s five-peg conjecture.** The [manuscript](grosu-gaps.md) gives $n\le1{,}140$ for the least $n$ with $\Gamma_5(n)<G_5(n)$, if one exists. The [Lean file](../../lean/HanoiGrosuCut.lean) verifies cut and reinsertion lemmas. [Earlier 1,771-disk reduction](grosu-levels.md) · [Earlier bound depending on peg visits](grosu-cut.md)
 

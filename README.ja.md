@@ -2,13 +2,25 @@
 
 [English](README.md) · **日本語**
 
-Research notes, Lean 4 proofs, and finite-search code for the five-peg Tower of Hanoi. Assuming Bousch’s four-peg distance theorem (Theorem 2.9), the Lean development proves that any least counterexample has at most 11,478,429,700 disks. Verification of the remaining finite range is open in this project.
-
 5本の杭を自由に使い、円盤を1枚ずつ動かして塔全体を別の杭へ移す。真の最少手数を $H_5(n)$、Frame–Stewart の分割法で得られる最少手数を $F_5(n)$ と書く。調べているのは、すべての枚数で $H_5(n)=F_5(n)$ か、という問いである。
 
-## どこまで確かめたか
+## 検討中の証明案
+
+**5本杭の全枚数を扱う議論は、独立した確認が必要な証明候補です。** [部分列再生の原稿](docs/grosu-replay.md)では、手順を左右に切り、それぞれで移動の一部を選び直して、Grosu の下界と FS 最適性を導く。特に第5〜8節が確認の対象になる。この証明案は Lean 未検証。
+
+| 問い | 結果と課題 |
+| --- | --- |
+| 有限範囲の別の問題に帰着できるか | [前案 P](docs/grosu-subwords.md) で扱うのは**片側で動く円盤が212枚以下**の補助問題。P 自体は未証明。 |
+| 杭数を増やしても使えるか | [一般の十分条件 $Q_p$](docs/general-peg-replay.md) を提案した。少ない杭数での評価を仮定すると、[共有円盤の投影](docs/replay-layers.md)で左右の両方で動く円盤が0枚か1枚の場合を扱える。補題 $V_3$ の無条件版には反例がある。 |
+| 6本で何が残るか | 共有がちょうど2枚なら、[条件付きの議論](docs/en/two-shared.md)で外側の杭の持ち主が「左・右・左」と並ぶ場合に絞った。この場合と、共有がさらに多い場合が未解決。 |
+
+## 最小反例の上界と有限範囲の結果
+
+以下の上界は全枚数の証明案に依存しない。上界が示すのは、反例が存在する場合に最初の反例を探す範囲である。範囲内の全枚数の検証は残っている。
 
 始形と終形が自由な $\Gamma_5$ に関する Grosu 予想の最小反例は、あれば **1,140枚以下**。[計算機を併用した証明稿](docs/grosu-gaps.md)でこの上界を示した。切断と最小円盤の戻し方は Lean で検証した。有限範囲全体の確認は残っている。
+
+$(0,4),(0,3),(0,2),(0,1)$ を順に空ける距離 $R_5(L)$ の予想 $4R_5(L)\ge F_5(L+4)-7$ の最小反例は、あれば **1,326枚以下**。[証明稿](docs/gap-bounds.md)・[検算](checks/verify-gap-bounds.py)・[前稿の5,843枚](docs/r5-cutoff.md)
 
 $p\ge5$ を固定し、$p-1$ 本での最適性を仮定すると、$p$ 本での最小反例の枚数に上限があることを原稿で示した。一般の $p$ に対する上限の数値化は未完。準備・追跡・固定杭を除く射影は Lean で検証した。[固定した杭数での有限還元（英語）](docs/en/general-peg-essential.md)
 
@@ -41,6 +53,8 @@ $p\ge5$ を固定し、$p-1$ 本での最適性を仮定すると、$p$ 本で�
 
 ## 証明をレビューする方へ
 
+[図解PDF「十分大きな最小反例をどう排除するか」](output/pdf/five-peg-large-cutoff-guide-ja.pdf) は、当初の上界11,478,429,700枚を導く議論を17ページで解説する。各節から当時の Lean ソースを参照できる。後の数値改善は[有限レベルの検算](docs/five-peg-certified-levels.md)にまとめた。
+
 最小反例の候補となる退避経路について、小円盤の実際の手数に見合うまで塔から何枚取り除くかを $z$ とし、その打ち切り値を $Z$ とする。手数の不足が $40\cdot2^L$ を超える候補では $z\ge41$ となる。最小の底の円盤を選ぶと、その初出発後に必要な手数から $z\le\lfloor5L^2/12\rfloor+L+2<Z$ が従う。[飽和する場合の証明](docs/five-peg-explicit-cutoff.md#quadratic-essential)
 
 **$41\le z<400$ では有限表から $j$ を選び、$400\le z<Z$ では $j=z+1$ と置く。** どちらでも、退避経路を印で区切った区間数 $B$ に対し、$(B+1)F_4(j)\le(j-z)2^{L-1}$ を証明した。[経路上の費用](lean/HanoiInteriorMarks.lean)
@@ -55,6 +69,19 @@ $p\ge5$ を固定し、$p-1$ 本での最適性を仮定すると、$p$ 本で�
 python checks/verify-grosu-cut.py
 python checks/verify-grosu-switch.py
 python checks/verify-grosu-gaps.py
+~~~
+
+[連続空けの上界](docs/gap-bounds.md)は `python checks/verify-gap-bounds.py` で検算できる。このコマンドには[旧上界5,843枚](docs/r5-cutoff.md)の検算を含む。補助表で最後に下界が届かない $N=1330$ から、$L=N-4=1326$ を得る。
+
+部分列再生の検査は Python 3.10 の標準ライブラリで実行した。アサーションを有効にし、リポジトリのルートで次を実行する。[各原稿と検査内容の対応](docs/README.md)も参照。
+
+~~~sh
+python checks/verify-grosu-subwords.py
+python checks/verify-grosu-replay.py
+python checks/verify-general-replay.py
+python checks/verify-replay-layers.py
+python checks/verify-virtual-obstruction.py
+python checks/verify-two-shared.py
 ~~~
 
 35枚までの検証には Python 3 と指定版の drat-trim を使う。続く検算は Python 3 の標準ライブラリで動く。[検証範囲と手順](docs/five-peg-through-35.md)

@@ -2,9 +2,26 @@
 
 [English research guide](en/README.md) · [Finite search instructions in English](en/finite-search.md)
 
-本文の検算コマンドは [`checks/`](../checks/) で実行する。
-
 2026年11月18日作成、12月14日追記　計算研究ノート
+
+初めて読む方には[当初の上限を解説する図解PDF](../output/pdf/five-peg-large-cutoff-guide-ja.pdf)と[現在の結果一覧](../README.ja.md)を用意した。各検算の実行場所は原稿のコマンド表記に従う。新しい検算はリポジトリのルートから実行する。
+
+## 部分列再生と共有円盤
+
+元の移動から杭対を順番どおりに選び、別の合法手順として再生する。左右の両方の手順で動く円盤を共有円盤と呼ぶ。以下の証明案は独立した確認を要する。検算コードは個別の数値や手順を検査する。
+
+| 原稿 | 検査内容 |
+| --- | --- |
+| [有限範囲の補助予想 P](grosu-subwords.md) | [片側212枚・両側の和集合388枚・再生153枚の上限と等号例13件](../checks/verify-grosu-subwords.py) |
+| [5本杭の全枚数を対象とする証明候補 Q](grosu-replay.md) | [3本杭の短い手順、途中の退避と再生の標本](../checks/verify-grosu-replay.py) |
+| [任意の杭数での十分条件](general-peg-replay.md) | [定数の恒等式、切断位置、切り直したときの枚数](../checks/verify-general-replay.py) |
+| [共有円盤を片側から外す判定条件](replay-layers.md) | [FS 手順431件と左右の準備4,280件](../checks/verify-replay-layers.py) |
+| [補題 $V_3$ の無条件版への反例](en/replay-layers.md#4-why-the-original-v3-is-false) | [必要な利得3に対して最大2となる例の手順と小規模な距離探索](../checks/verify-virtual-obstruction.py) |
+| [6本杭・共有2枚の残る場合（英語詳細）](en/two-shared.md) | [小物の切断後に固定される円盤の位置](../checks/verify-two-shared.py) |
+
+## 最小反例の上界と有限範囲の検証
+
+**5本杭の連続空け。** $(0,4),(0,3),(0,2),(0,1)$ を順に空ける距離 $R_5(L)$ について、$4R_5(L)\ge F_5(L+4)-7$ の最小反例は、あれば **1,326枚以下**。[証明稿](gap-bounds.md)・[整数検算](../checks/verify-gap-bounds.py)・[前稿の5,843枚](r5-cutoff.md)
 
 **Grosu の5本杭予想の最小反例。** $\Gamma_5(n)<G_5(n)$ となる最初の $n$ があれば $n\le1{,}140$ となることを[証明稿](grosu-gaps.md)で示した。切断と最小円盤を戻す補題は [Lean](../lean/HanoiGrosuCut.lean) で検証した。[前稿の1,771枚](grosu-levels.md)・[各杭を使う枚数に依存する上界](grosu-cut.md)
 

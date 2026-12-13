@@ -4,11 +4,24 @@
 
 How many moves does it take to transfer a tower of $n$ disks between two of five pegs? One move takes the top disk from one peg and puts it on another, always with smaller disks above larger ones. Let $H_5(n)$ be the minimum over all legal transfers and $F_5(n)$ the number of moves given by the best Frame–Stewart split. The conjecture says $H_5(n)=F_5(n)$ for every $n$. The construction gives the upper bound. This project studies the lower bound.
 
-## Results and open questions
+## Proof drafts for review
+
+**The all-size five-peg argument is a proof candidate.** The [replay draft](docs/en/grosu-replay.md) seeks to prove Grosu's essential-path bound and hence five-peg Frame–Stewart optimality. It cuts a path into two arms and replays selected moves on each arm. Sections 5–8 need independent review. The new replay arguments have no Lean verification.
+
+| Question | Where to start |
+| --- | --- |
+| Can a finite word problem suffice? | The earlier [conjecture P](docs/en/grosu-subwords.md) requires at most **212 active disks per arm**. This counts disks in an auxiliary problem. P remains open. |
+| How far does replay extend? | The [general reduction](docs/en/general-peg-replay.md) gives a sufficient inequality $Q_p$. Under the lower-peg assumptions, [ordered projections](docs/en/replay-layers.md) cover zero or one shared disk. A [counterexample](docs/en/replay-layers.md#4-why-the-original-v3-is-false) rules out the unrestricted auxiliary lemma $V_3$. |
+| What remains on six pegs? | With exactly two shared disks, the [conditional argument](docs/en/two-shared.md) leaves an alternating pattern of peg ownership. This case and the general problem with more shared disks remain open. |
+
+## Bounds and finite results
+
+The cutoff arguments below are independent of the all-size replay draft. A bound on the first failure limits where to search if a counterexample exists. It does not check every smaller instance.
 
 | Result | Evidence and scope |
 | --- | --- |
 | **Grosu’s five-peg conjecture** | A [computer-assisted manuscript](docs/en/grosu-gaps.md) bounds the first failure for paths with free endpoints by **1,140 disks**. Lean checks the cut and reinsertion lemmas. The finite range remains open. |
+| **Successive clearings** | For $R_5(L)$, the cost of clearing $(0,4),(0,3),(0,2),(0,1)$ in order, the [first failure](docs/en/gap-bounds.md) of $4R_5(L)\ge F_5(L+4)-7$ would have at most **1,326 disks**. |
 | **Optimal through 35 disks** | A four-peg, eleven-disk UNSAT certificate and the same-size transfer inequality give **223 moves at 27 disks** and **351 at 35**. The path-to-CNF reduction is a manuscript argument. [Proof and reproduction](docs/en/through-35.md) · [Certificate](checks/fs-through-35/) |
 | **21 through 26 disks** | The notes and finite searches give minimum transfer lengths of **127, 143, 159, 175, 191 and 207** moves, respectively. For 26 disks, a 103-move evacuation gives a 207-move transfer. A separate search and argument exclude evacuations of 102 moves or fewer. [Proof outline and reproduction guide](docs/en/finite-search.md) |
 | **11,478,429,700 disks** | Assuming Bousch’s four-peg distance theorem (Theorem 2.9), Lean proves that **if the conjecture fails, its smallest counterexample is at most this size**. Lower bounds for every size through the cutoff would therefore settle all sizes. That finite check is open. [The exact theorem and its assumption](docs/en/cutoff.md#the-lean-theorem) |
@@ -46,6 +59,19 @@ python checks/verify-grosu-switch.py
 python checks/verify-grosu-gaps.py
 ~~~
 
+For the [successive clearing bound](docs/en/gap-bounds.md), run `python checks/verify-gap-bounds.py`. This includes the checks for the [earlier 5,843-disk bound](docs/en/r5-cutoff.md). The last gap in the auxiliary table is at $N=1330$, corresponding to $L=N-4=1326$.
+
+The following replay tests use the Python standard library (tested on Python 3.10, assertions enabled). They check scalar identities, concrete replays, sampled cuts and the obstruction to $V_3$. Their scope is described in the [research guide](docs/en/README.md#replay-and-shared-disks).
+
+~~~sh
+python checks/verify-grosu-subwords.py
+python checks/verify-grosu-replay.py
+python checks/verify-general-replay.py
+python checks/verify-replay-layers.py
+python checks/verify-virtual-obstruction.py
+python checks/verify-two-shared.py
+~~~
+
 To reproduce the 35-disk argument, use Python 3 and the pinned drat-trim checker. The remaining Python scripts use the Python standard library. [Requirements and commands](docs/en/through-35.md#reproduction-and-scope)
 
 ~~~sh
@@ -68,6 +94,8 @@ node checks/verify-five-peg-cutoff.cjs 52 52
 The build checks the 36 Lean modules. The second command replays the 103-move witness. The third checks level 52 and repeats the size calculation using levels 50 and 51. Omit the two arguments to check all 4,044 levels from 52 through 4095. For the 26-disk lower bound, you can replay the final search from the supplied data or regenerate the intermediate sets. [Finite search instructions](docs/en/finite-search.md#reproduce-the-26-disk-result)
 
 ## Read the proofs
+
+The [illustrated Japanese guide](output/pdf/five-peg-large-cutoff-guide-ja.pdf) explains the original 11,478,429,700-disk theorem in 17 pages, with links to the Lean sources at the cited revision. The [English cutoff guide](docs/en/cutoff.md) also describes the later numerical refinements.
 
 - **Review the Lean result.** Start with the statement about the smallest counterexample, then follow its dependencies back to Bousch. The guide explains how the proof derives Grosu’s lower bounds and handles both the saturated and interior cases. [Cutoff proof guide](docs/en/cutoff.md)
 - **Review the computations.** The guide explains evacuation, why the search may delete a disk, and what each part of the 26-disk check establishes. [Finite search guide](docs/en/finite-search.md)
