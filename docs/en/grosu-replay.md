@@ -119,7 +119,7 @@ $$
  B_4(W)\ge D(n-b-1)+1+\min(\mu b,2\mu-1).
 $$
 
-The cap uses $H<2^z\le2\mu$. This is where the clearing and three-peg constructions of §§5–6 are needed. Lean proves `MixedPrice → RightPrice → QFive`, followed by both all-size conclusions. It does not yet prove `MixedPrice`.
+The cap uses $H<2^z\le2\mu$. Lean proves [`ObservationPrice → MixedPrice`](../../lean/HanoiReplayEarly.lean), then `MixedPrice → RightPrice → QFive` and both all-size conclusions. [The general case](../../lean/HanoiReplayRegular.lean) uses the three-peg estimate. With only one or two high disks the [remaining hypothesis](../../lean/HanoiReplayObservation.lean) is (7) in §5, including its strengthened and disjoint versions.
 
 ## 3. Three pegs
 

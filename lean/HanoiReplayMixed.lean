@@ -24,6 +24,7 @@ structure Mixed (c : Board n 5) (ys : List (Move n 5)) (r : Nat)
   locked : Avoids I (high r c ys)
   tower : ∀ i : Fin n, i.val < r → ¬B i → c i = P
   low : ∀ i : Fin n, B i → i.val < r
+  extraAway : ∀ i, B i → c i ≠ P
   event : FirstEvent c ys r B P I
 
 def credit (t b : Nat) := min (2^(t+1)*b) (2^(t+2)-1)
@@ -86,7 +87,7 @@ theorem MixedPrice.large (proof : MixedPrice) (h : OrderedArms t c xs ys P Q f g
   have mix : Mixed (c ∘ (ranks S).get) zs r (fun _ => False) P Q (c f) := by
     have off := locked f (Nat.le_refl _) _ _ h.right h.outerL.1
     refine ⟨h.ne,h.leftOut,z.legal,all,h.offR.sub z.letters,
-      off.sub (z.upper _ _ (fun j ge => (cut j).mp ge)),?_,fun _ bad => False.elim bad,
+      off.sub (z.upper _ _ (fun j ge => (cut j).mp ge)),?_,fun _ bad => False.elim bad,fun _ bad => False.elim bad,
       first_empty hr all⟩
     intro j lo _
     have lt := Nat.lt_of_not_le (mt (cut j).mpr (Nat.not_le_of_lt lo))
@@ -129,7 +130,8 @@ theorem MixedPrice.small (proof : MixedPrice) (h : OrderedArms t c xs ys P Q f g
   have mix : Mixed (c ∘ F) (ls++b::rs) r (B ∘ F) P Q (c f) := by
     have off := locked f (Nat.le_refl _) _ _ h.right h.outerL.1
     refine ⟨h.ne,h.leftOut,full.legal,?_,h.offR.sub full.letters,
-      off.sub (full.upper _ _ (fun j ge => (cut j).mp ge)),?_,?_,?_⟩
+      off.sub (full.upper _ _ (fun j ge => (cut j).mp ge)),?_,?_,
+      fun j bj => h.offL.start (eligible.sub (F j) bj).1,?_⟩
     · intro j
       have mem : S (F j) := (members S _).mpr ⟨j,rfl⟩
       exact full.hit j (mem.elim (h.cover _).resolve_left (fun bi => (eligible.sub _ bi).2))

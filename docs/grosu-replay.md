@@ -53,7 +53,7 @@ $$
  B_4(W)\ge D(n-b-1)+1+\min(\mu b,2\mu-1).
 $$
 
-上限は $H<2^z\le2\mu$ による。第5〜6節の退避と3本杭の手順の議論がこの部分に当たる。Lean では `MixedPrice → RightPrice → QFive` と、そこから全枚数の結論を得る部分を証明した。`MixedPrice` 自体の証明は残っている。
+上限は $H<2^z\le2\mu$ による。Lean では [`ObservationPrice → MixedPrice`](../lean/HanoiReplayEarly.lean)、続いて `MixedPrice → RightPrice → QFive` と全枚数の結論への帰着を証明した。[一般の場合](../lean/HanoiReplayRegular.lean) は3本杭の評価を使う。大きい円盤が1枚か2枚の場合に使う[残りの仮定](../lean/HanoiReplayObservation.lean) が英語版第5節の式 (7) とその強化版である。
 
 ## 1　予想 Q
 
