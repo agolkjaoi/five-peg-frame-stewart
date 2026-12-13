@@ -14,9 +14,11 @@ For the formal theorem, start with the [cutoff proof guide](cutoff.md). For runn
 | $\Gamma_p(m)$ | Minimum length among legal paths that move all $m$ disks at least once, allowing arbitrary endpoints. |
 | $T_L,\ U_L$ | Tetrahedral and triangular numbers, respectively. Here $T_L=\binom{L+2}{3}$ and $U_L=\binom{L+1}{2}$. |
 
+**First failure of Grosu’s five-peg conjecture.** The [manuscript](grosu-levels.md) gives $n\le1{,}771$ for the least $n$ with $\Gamma_5(n)<G_5(n)$, if one exists. The [Lean file](../../lean/HanoiGrosuCut.lean) verifies cut and reinsertion lemmas. [Earlier bound depending on peg visits](grosu-cut.md)
+
 ## Exact counts and finite reduction
 
-**Optimality through 35.** A four-peg certificate bounds how many disks can move one to three times. Omitting each peg in turn proves $\Gamma_5(n)\ge4n-50$. At 36 disks, two rank splits survive the transfer argument. [Proof, limits and commands](through-35.md) · [Global approaches and counterexamples](../../checks/global-routes/)
+**Five-peg optimality through 39 in the manuscript.** A four-peg certificate bounds how many disks can move one to three times. Omitting each peg in turn proves $\Gamma_5(n)\ge4n-50$. [Tracking a minimal subset of disks](five-peg-36-37.md) then gives 383 moves at 36 disks and 415 at 37. [Tracking with terminal conditions](five-peg-38.md) gives 447 at 38. [Selecting boards at large moves](five-peg-snapshots.md) gives 479 moves at 39 and $H_5(n)\ge24n-457$ for every $n\ge39$. [Proof, limits and commands](through-35.md) · [Global approaches and counterexamples](../../checks/global-routes/)
 
 **Essential paths at the cubic boundary.** For $J=\binom{p+1}3$ and $p\ge4$, each of the next three disks after $J$ costs exactly four more moves when both endpoints are free. The third increment uses a reduction to at most six pegs and finite certificates checked with Lean. With the new four-peg certificate we have $118\le\Gamma_5(42)\le146$. [Proof, numerical examples and certificate checks](general-peg-short-trips.md)
 

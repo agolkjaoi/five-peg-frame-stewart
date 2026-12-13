@@ -8,6 +8,8 @@ Research notes, Lean 4 proofs, and finite-search code for the five-peg Tower of 
 
 ## どこまで確かめたか
 
+始形と終形が自由な $\Gamma_5$ に関する Grosu 予想について、最小反例の枚数の上界 **1,771枚** を[計算機を併用した証明稿](docs/grosu-levels.md)で得た。切断と最小円盤の戻し方は Lean で検証した。有限範囲全体の確認は残っている。
+
 $p\ge5$ を固定し、$p-1$ 本での最適性を仮定すると、$p$ 本での最小反例の枚数に上限があることを原稿で示した。一般の $p$ に対する上限の数値化は未完。準備・追跡・固定杭を除く射影は Lean で検証した。[固定した杭数での有限還元（英語）](docs/en/general-peg-essential.md)
 
 すべての杭数での予想を、杭数を $m+3$ として増やす一列の盤面での相対下界に還元した。反例が一つあれば、この列では十分大きなすべての盤面で FS より一定割合だけ短くできる。有限の盤面間での節約手数の伝播と、$\Gamma_5(42)\ge146$ ならば $H_5(27)=223$ という含意を Lean で検証した。極限への移行は原稿に記載した。一般の相対下界と42枚・146手の下界は未証明である。[一般の杭数への還元と27枚の例（英語）](docs/en/general-peg-propagation.md)
@@ -23,7 +25,11 @@ $p\ge5$ を固定し、$p-1$ 本での最適性を仮定すると、$p$ 本で�
 | **35枚までの最適性** | 4本杭11枚の不充足証明書と前回の一般不等式から、**27枚で223手、35枚で351手** を得た。経路を論理式に変換する部分は原稿での証明。[証明と再現手順](docs/five-peg-through-35.md)・[証明書一式](checks/fs-through-35/) |
 | 21〜26枚 | 研究ノートと有限探索で得た最少手数は順に **127、143、159、175、191、207**。26枚では、小さい25枚を103手で退避する構成と、102手以内を除く下界を組み合わせる。[計算研究ノート](docs/README.md)・[26枚の証明と再現手順](docs/five-peg-two-largest.md) |
 | 最小反例の上限 **11,478,429,700枚** | **Bousch の4本杭距離定理（定理2.9）を前提に Lean 検証済み**。最短退避の印の個数と費用を経路から導出した。この上限まで全枚数の下界を確認すれば、任意の枚数に結論が及ぶ。[上限定理と有限範囲への還元](lean/HanoiLargeLevel.lean)・[証明の要点](docs/five-peg-explicit-cutoff.md#interior-marks-lean) |
-| 最小反例の候補 **36〜23,652枚** | 原稿と整数検算による範囲。36枚では **375〜383手**。上限の Lean 証明は未完。[上限の計算](docs/five-peg-certified-levels.md#combined-cutoff)・[36枚の絞り込み](docs/five-peg-through-35.md) |
+| **36枚と37枚の最適性** | 原稿で得た最少手数は **383手、415手**。整数部分と高々3枚の追跡モデルを検査した。経路の縮約の形式検証は残っている。[36枚の証明](docs/five-peg-36.md)・[一般の追跡補題と37枚の証明](docs/five-peg-37.md) |
+| **38枚の最適性** | 原稿で **447手** を得た。高々5枚の追跡を有限検査し、最後に残る20枚の退避を杭の組から排除する。[証明と検算](docs/five-peg-38.md) |
+| **39枚以降の下界** | 原稿と整数検算で **39枚は479手**、$n\ge39$ では $H_5(n)\ge24n-457$。[区切りの存在と手数下界の一般式](lean/HanoiSnapshots.lean)、5本杭で6時点の場合を Lean 検証。独立の査読と証明全体の形式化は未完。[証明と検算](docs/five-peg-snapshots.md) |
+| **全枚数の再帰下界** | $H_5(n)\ge\max(24n-489,32n-889)$。4本杭3枚の移動の一部を取り出し、杭の外にいる円盤を追跡して得た。[証明と次の課題](docs/five-peg-slope24.md) |
+| 塔移送の FS 予想の最小反例の候補 **40〜23,652枚** | 原稿と整数検算による範囲。上限の Lean 証明は未完。[39枚の証明](docs/five-peg-snapshots.md)・[上限の計算](docs/five-peg-certified-levels.md#combined-cutoff) |
 
 今回の $\Gamma_5(n)\ge4n-50$ を、最小の底円盤が出発した後で大物の往復を消す議論と組み合わせると、従来の上限23,653枚をさらに1枚下げられる。[整数検算コード](checks/verify-five-peg-cutoff.cjs)
 
@@ -43,10 +49,23 @@ $p\ge5$ を固定し、$p-1$ 本での最適性を仮定すると、$p$ 本で�
 
 ## 再現方法
 
-35枚までの検証には Python 3 と指定版の drat-trim を使う。[検証範囲と手順](docs/five-peg-through-35.md)
+[Grosu 予想の上界1,771枚](docs/grosu-levels.md)の検算には、リポジトリのルートで次のコマンドを実行する。最初の2本は前稿の切断と重みの評価、最後の1本は新しい上界のパラメータ区間を検査する。経路に関する議論と無限範囲の評価は証明稿に記載した。
+
+~~~sh
+python checks/verify-grosu-cut.py
+python checks/verify-grosu-switch.py
+python checks/verify-grosu-levels.py
+~~~
+
+35枚までの検証には Python 3 と指定版の drat-trim を使う。続く検算は Python 3 の標準ライブラリで動く。[検証範囲と手順](docs/five-peg-through-35.md)
 
 ~~~sh
 python checks/verify-through-35.py --checker /path/to/drat-trim
+python checks/verify-five-peg-36-37.py
+python checks/verify-five-peg-slope24.py
+python checks/verify-five-peg-38.py
+python checks/verify-five-peg-39.py
+python checks/verify-five-peg-snapshots.py
 ~~~
 
 リポジトリのルートで実行する。Lean は [lean-toolchain](lean-toolchain) で 4.19.0 に固定している。JavaScript の検算には Node.js と標準ライブラリを使う。
@@ -57,7 +76,7 @@ node checks/verify26-witness.cjs
 node checks/verify-five-peg-cutoff.cjs 52 52
 ```
 
-`lake build` は34本の Lean ファイルを検証する。2番目のコマンドは103手の具体例を再生する。3番目は52段を検算し、50・51段を使った枚数上限も再計算する。52〜4095段の全検算には引数を省く。26枚の下界を追試する方法は、保存済みの親集合から始める手順と、親集合を生成し直す手順の両方を記載した。[26枚の再現手順](docs/five-peg-two-largest.md)
+`lake build` は36本の Lean ファイルを検証する。2番目のコマンドは103手の具体例を再生する。3番目は52段を検算し、50・51段を使った枚数上限も再計算する。52〜4095段の全検算には引数を省く。26枚の下界を追試する方法は、保存済みの親集合から始める手順と、親集合を生成し直す手順の両方を記載した。[26枚の再現手順](docs/five-peg-two-largest.md)
 
 | ディレクトリ | 内容 |
 | --- | --- |
