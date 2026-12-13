@@ -6,7 +6,7 @@
 
 2026年11月18日作成、12月14日追記　計算研究ノート
 
-**Grosu の5本杭予想の最小反例。** $\Gamma_5(n)<G_5(n)$ となる最初の $n$ があれば $n\le1{,}771$ となることを[証明稿](grosu-levels.md)で示した。切断と最小円盤を戻す補題は [Lean](../lean/HanoiGrosuCut.lean) で検証した。[各杭を使う枚数に依存する前稿の上界](grosu-cut.md)
+**Grosu の5本杭予想の最小反例。** $\Gamma_5(n)<G_5(n)$ となる最初の $n$ があれば $n\le1{,}140$ となることを[証明稿](grosu-gaps.md)で示した。切断と最小円盤を戻す補題は [Lean](../lean/HanoiGrosuCut.lean) で検証した。[前稿の1,771枚](grosu-levels.md)・[各杭を使う枚数に依存する上界](grosu-cut.md)
 
 **35枚までの計算機援用証明。** 4本11枚で全円盤を各1〜3回動かす経路を不充足証明書で排除した。未使用の杭を数え、下記の一般不等式を使うと、27枚は223手、35枚は351手と決まる。[証明と再現方法](five-peg-through-35.md)・[任意枚数の議論と反例族](../checks/global-routes/five_peg_global_routes_ja.md)
 

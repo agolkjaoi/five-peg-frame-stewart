@@ -8,7 +8,7 @@ Research notes, Lean 4 proofs, and finite-search code for the five-peg Tower of 
 
 ## どこまで確かめたか
 
-始形と終形が自由な $\Gamma_5$ に関する Grosu 予想について、最小反例の枚数の上界 **1,771枚** を[計算機を併用した証明稿](docs/grosu-levels.md)で得た。切断と最小円盤の戻し方は Lean で検証した。有限範囲全体の確認は残っている。
+始形と終形が自由な $\Gamma_5$ に関する Grosu 予想の最小反例は、あれば **1,140枚以下**。[計算機を併用した証明稿](docs/grosu-gaps.md)でこの上界を示した。切断と最小円盤の戻し方は Lean で検証した。有限範囲全体の確認は残っている。
 
 $p\ge5$ を固定し、$p-1$ 本での最適性を仮定すると、$p$ 本での最小反例の枚数に上限があることを原稿で示した。一般の $p$ に対する上限の数値化は未完。準備・追跡・固定杭を除く射影は Lean で検証した。[固定した杭数での有限還元（英語）](docs/en/general-peg-essential.md)
 
@@ -49,12 +49,12 @@ $p\ge5$ を固定し、$p-1$ 本での最適性を仮定すると、$p$ 本で�
 
 ## 再現方法
 
-[Grosu 予想の上界1,771枚](docs/grosu-levels.md)の検算には、リポジトリのルートで次のコマンドを実行する。最初の2本は前稿の切断と重みの評価、最後の1本は新しい上界のパラメータ区間を検査する。経路に関する議論と無限範囲の評価は証明稿に記載した。
+[Grosu 予想の上界1,140枚](docs/grosu-gaps.md)の検算には、リポジトリのルートで次のコマンドを実行する。最初の2本は前稿の切断と重みの評価、最後の1本は[旧上界1,771枚](docs/grosu-levels.md)の検算を先に行ってから新しい上界を検査する。経路に関する議論と無限範囲の評価は証明稿に記載した。
 
 ~~~sh
 python checks/verify-grosu-cut.py
 python checks/verify-grosu-switch.py
-python checks/verify-grosu-levels.py
+python checks/verify-grosu-gaps.py
 ~~~
 
 35枚までの検証には Python 3 と指定版の drat-trim を使う。続く検算は Python 3 の標準ライブラリで動く。[検証範囲と手順](docs/five-peg-through-35.md)

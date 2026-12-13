@@ -8,7 +8,7 @@ How many moves does it take to transfer a tower of $n$ disks between two of five
 
 | Result | Evidence and scope |
 | --- | --- |
-| **Grosu’s five-peg conjecture** | A [computer-assisted manuscript](docs/en/grosu-levels.md) bounds the first failure for paths with free endpoints by **1,771 disks**. Lean checks the cut and reinsertion lemmas. The finite range remains open. |
+| **Grosu’s five-peg conjecture** | A [computer-assisted manuscript](docs/en/grosu-gaps.md) bounds the first failure for paths with free endpoints by **1,140 disks**. Lean checks the cut and reinsertion lemmas. The finite range remains open. |
 | **Optimal through 35 disks** | A four-peg, eleven-disk UNSAT certificate and the same-size transfer inequality give **223 moves at 27 disks** and **351 at 35**. The path-to-CNF reduction is a manuscript argument. [Proof and reproduction](docs/en/through-35.md) · [Certificate](checks/fs-through-35/) |
 | **21 through 26 disks** | The notes and finite searches give minimum transfer lengths of **127, 143, 159, 175, 191 and 207** moves, respectively. For 26 disks, a 103-move evacuation gives a 207-move transfer. A separate search and argument exclude evacuations of 102 moves or fewer. [Proof outline and reproduction guide](docs/en/finite-search.md) |
 | **11,478,429,700 disks** | Assuming Bousch’s four-peg distance theorem (Theorem 2.9), Lean proves that **if the conjecture fails, its smallest counterexample is at most this size**. Lower bounds for every size through the cutoff would therefore settle all sizes. That finite check is open. [The exact theorem and its assumption](docs/en/cutoff.md#the-lean-theorem) |
@@ -38,12 +38,12 @@ At any FS level, consider the large moves needed before a given peg can finish r
 
 ## Reproduce the checks
 
-For the [1,771-disk bound](docs/en/grosu-levels.md), run these Python 3 checks from the repository root. The first two cover the earlier cut and weight estimates. The last checks the parameter intervals in the new bound. The path arguments and the infinite tail are in the manuscript.
+For the [1,140-disk bound](docs/en/grosu-gaps.md), run these Python 3 checks from the repository root. The first two cover earlier cut and weight estimates. The last reruns the checks for the [1,771-disk bound](docs/en/grosu-levels.md) before checking the new intervals. The path arguments and the infinite tail are in the manuscripts.
 
 ~~~sh
 python checks/verify-grosu-cut.py
 python checks/verify-grosu-switch.py
-python checks/verify-grosu-levels.py
+python checks/verify-grosu-gaps.py
 ~~~
 
 To reproduce the 35-disk argument, use Python 3 and the pinned drat-trim checker. The remaining Python scripts use the Python standard library. [Requirements and commands](docs/en/through-35.md#reproduction-and-scope)

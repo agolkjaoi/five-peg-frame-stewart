@@ -1,5 +1,7 @@
 # A 1,771-disk bound for Grosu's five-peg conjecture
 
+**Update.** The [short-gap argument](grosu-gaps.md) reduces the bound to **1,140 disks** using this result for levels 21 and above.
+
 [日本語](../grosu-levels.md) · [Common-cut proof](grosu-switch.md) · [Integer checker](../../checks/verify-grosu-levels.py)
 
 **Theorem (computer-assisted manuscript).** Let $\Gamma_5(n)$ be the shortest path moving every disk at least once on five pegs, with free endpoints. Put $G_5(n)=n$ for $n\le3$ and $G_5(n)=(F_5(n)+9)/4$ for $n\ge4$, where $F_p$ is the Frame–Stewart transfer count. If [Grosu's Conjecture 6](https://arxiv.org/pdf/1508.04272) fails for five pegs, its first failure satisfies

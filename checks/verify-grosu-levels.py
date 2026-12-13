@@ -123,7 +123,6 @@ def charge(mass, a, b):
 def local_check(l, D, step, beta, errors, shifted):
     """Small deficits. For l=UNIFORM check all levels >= UNIFORM together."""
     uniform = l == UNIFORM
-    upper = D+step
     lam = 1 << (l-2)
     K = 145 if uniform else ((1+tri(l-3))*P//2+D-2*beta)//P-1
     assert 1 <= K < len(errors) and D <= (K+1)*P//2
@@ -145,6 +144,16 @@ def local_check(l, D, step, beta, errors, shifted):
         while g4(i)<limit:
             outer += charge(i*P-2*D+2*beta,g4(i),min(g4(i+1),limit))
             i += 1
+    def joint_errors(a):
+        return one_level_errors(l,beta,a,len(errors)-1)
+    return check_schedules(D,step,beta,K,G,outer,errors,shifted,
+                           None if uniform else joint_errors)
+
+
+def check_schedules(D,step,beta,K,G,outer,errors,shifted,joint_errors):
+    """Check ordinary placements and tracking, given the cumulative bounds."""
+    uniform = joint_errors is None
+    upper = D+step
     if not slope_choices(outer,upper):
         return False
     min_i = max(0,ceildiv(2*(D-beta),P))
@@ -159,7 +168,7 @@ def local_check(l, D, step, beta, errors, shifted):
             return rows[key]
         if joint and a not in shifted:
             assert not uniform
-            shifted[a] = one_level_errors(l,beta,a,len(errors)-1)
+            shifted[a] = joint_errors(a)
         r = [0]*(K+2)
         r[K+1] = outer
         for i in range(K,a-1,-1):

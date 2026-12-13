@@ -14,7 +14,7 @@ For the formal theorem, start with the [cutoff proof guide](cutoff.md). For runn
 | $\Gamma_p(m)$ | Minimum length among legal paths that move all $m$ disks at least once, allowing arbitrary endpoints. |
 | $T_L,\ U_L$ | Tetrahedral and triangular numbers, respectively. Here $T_L=\binom{L+2}{3}$ and $U_L=\binom{L+1}{2}$. |
 
-**First failure of Grosu’s five-peg conjecture.** The [manuscript](grosu-levels.md) gives $n\le1{,}771$ for the least $n$ with $\Gamma_5(n)<G_5(n)$, if one exists. The [Lean file](../../lean/HanoiGrosuCut.lean) verifies cut and reinsertion lemmas. [Earlier bound depending on peg visits](grosu-cut.md)
+**First failure of Grosu’s five-peg conjecture.** The [manuscript](grosu-gaps.md) gives $n\le1{,}140$ for the least $n$ with $\Gamma_5(n)<G_5(n)$, if one exists. The [Lean file](../../lean/HanoiGrosuCut.lean) verifies cut and reinsertion lemmas. [Earlier 1,771-disk reduction](grosu-levels.md) · [Earlier bound depending on peg visits](grosu-cut.md)
 
 ## Exact counts and finite reduction
 

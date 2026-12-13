@@ -1,5 +1,7 @@
 # 5本杭の Grosu 予想の最小反例は1,771枚以下
 
+**追記**　[印の間隔を使う続稿](grosu-gaps.md)で、レベル21以上に本稿の結果を使い、上界を **1,140枚** に下げた。
+
 [English](en/grosu-levels.md)・[前稿の切断と4本杭の評価](grosu-switch.md)・[整数検算](../checks/verify-grosu-levels.py)
 
 **定理（計算機を併用した証明稿）。** 始形と終形を自由に選び、5本杭で全円盤を少なくとも1回動かす最短手数を $\Gamma_5(n)$ とする。$n\le3$ のとき $G_5(n)=n$、$n\ge4$ では Frame–Stewart の手数 $F_5(n)$ を用いて $G_5(n)=(F_5(n)+9)/4$ と置く。[Grosu の予想6](https://arxiv.org/pdf/1508.04272) に5本杭で反例があれば、最小反例の枚数は
