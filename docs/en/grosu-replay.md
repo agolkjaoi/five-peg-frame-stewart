@@ -1,6 +1,6 @@
 # Replaying subsequences across two cuts on five pegs
 
-**Proof candidate for review.** This draft proposes an all-size argument for the five-peg case of Grosu's Conjecture 6 and thus for the five-peg Frame–Stewart conjecture. Independent review is needed, particularly in §§5–8. No Lean proof of the new lemmas is claimed. The accompanying tests exercise parts of the argument. They do not certify its universal quantifiers.
+**Proof candidate for review.** This draft proposes an all-size argument for the five-peg case of Grosu's Conjecture 6 and thus for the five-peg Frame–Stewart conjecture. Independent review is needed, particularly in §§5–8. The conditional implication in §2 has a Lean proof. The proposed proof of the two-arm price is still under review. The accompanying tests exercise parts of the argument. They do not certify its universal quantifiers.
 
 [Japanese version](../grosu-replay.md) · [Tests](../../checks/verify-grosu-replay.py) · [Earlier, capped formulation](grosu-subwords.md)
 
@@ -71,6 +71,18 @@ $$
 $$
 
 This would prove the desired lower bound. The [same-size argument](README.md#essential-paths-at-the-same-disk-count) gives $H_5(n)\ge4\Gamma_5(n)-9$, hence $H_5(n)=F_5(n)$ for $n\ge4$, with the smaller cases immediate. For clarity, in a shortest tower evacuation on $n-1$ disks a largest visitor to each target stays at its first arrival. Group by increasing final bottoms. Each group starts replay at its own bottom's first departure. Smaller groups are already replaying then. Each group member still moves because the final bottom must arrive below it. The deleted prefixes cost at least $\sum_i(H_{6-i}(s_i)-1)/2$ for group sizes $s_i$, since larger groups avoid earlier targets. Transferring groups as towers to successive targets gives $E\le\sum_i H_{6-i}(s_i)$ for the evacuation length $E$. With at most three groups, appending one new bottom move gives $\Gamma_5(n)\le (E+5)/2$. Reflection gives $H_5(n)=2E+1$.
+
+### Lean proof by induction on the slope
+
+[HanoiReplay](../../lean/HanoiReplay.lean) proves the substitution lemma. [HanoiReplayCut](../../lean/HanoiReplayCut.lean) includes a central move in both outward paths when needed. The resulting lengths sum to at most the original length plus one.
+
+In [HanoiReplaySupport](../../lean/HanoiReplaySupport.lean), suppose every essential path of length $L$ on $n$ disks satisfies $\mu n\le L+K$. If the two-arm price is at least $2\mu m-D$, applying the old line to both substituted paths gives
+
+$$
+2\mu n\le L + 2K + D + 1.
+$$
+
+This works for every replay size because the old line already holds for **all** disk counts. Thus the Lean hypothesis `QFive` drops the cap on replay size from §1. Starting at $\mu=2$, $K=10$, take $D=2\mu(U_{l-1}+1)+1$ at $l=4,5,\ldots$. [HanoiReplayFive](../../lean/HanoiReplayFive.lean) proves the exact constants and the conditional theorems `QFive.grosu` and `QFive.frame_stewart`. The latter uses [propagation from the next level](../../lean/HanoiPropagation.lean). Neither theorem assumes a four-peg distance formula or any finite search result. Both require `QFive`.
 
 ## 3. Three pegs
 

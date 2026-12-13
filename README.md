@@ -6,7 +6,7 @@ How many moves does it take to transfer a tower of $n$ disks between two of five
 
 ## Proof drafts for review
 
-**The all-size five-peg argument is a proof candidate.** The [replay draft](docs/en/grosu-replay.md) seeks to prove Grosu's essential-path bound and hence five-peg Frame–Stewart optimality. It cuts a path into two arms and replays selected moves on each arm. Sections 5–8 need independent review. The new replay arguments have no Lean verification.
+**The all-size five-peg argument is a proof candidate.** The [replay draft](docs/en/grosu-replay.md) seeks to prove Grosu's essential-path bound and hence five-peg Frame–Stewart optimality. It cuts a path into two arms and replays selected moves on each arm. Lean now verifies [the implication from `QFive` to optimality for every disk count](lean/HanoiReplayFive.lean), including the cut and reinsertion. **`QFive` itself remains open in Lean.** The draft proposes a proof of a slightly stronger inequality, with limits on replay sizes. Sections 5–8 in particular need independent review.
 
 | Question | Where to start |
 | --- | --- |
@@ -91,7 +91,7 @@ node checks/verify26-witness.cjs
 node checks/verify-five-peg-cutoff.cjs 52 52
 ~~~
 
-The build checks the 36 Lean modules. The second command replays the 103-move witness. The third checks level 52 and repeats the size calculation using levels 50 and 51. Omit the two arguments to check all 4,044 levels from 52 through 4095. For the 26-disk lower bound, you can replay the final search from the supplied data or regenerate the intermediate sets. [Finite search instructions](docs/en/finite-search.md#reproduce-the-26-disk-result)
+The build checks all Lean modules listed in [lakefile.toml](lakefile.toml). The second command replays the 103-move witness. The third checks level 52 and repeats the size calculation using levels 50 and 51. Omit the two arguments to check all 4,044 levels from 52 through 4095. For the 26-disk lower bound, you can replay the final search from the supplied data or regenerate the intermediate sets. [Finite search instructions](docs/en/finite-search.md#reproduce-the-26-disk-result)
 
 ## Read the proofs
 
