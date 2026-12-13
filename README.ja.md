@@ -8,7 +8,7 @@
 
 **5本杭の全枚数を扱う議論は、独立した確認が必要な証明候補です。** [部分列再生の原稿](docs/grosu-replay.md)では、手順を左右に切り、それぞれで移動の一部を選び直して、Grosu の下界と FS 最適性を導く。Lean では、切断と再挿入を含めて [補助不等式 `QFive` から全枚数の最適性を導く部分](lean/HanoiReplayFive.lean)が通った。**`QFive` 自体の Lean 証明は残っている。** 原稿では再生枚数にも上限を課した少し強い不等式を扱っている。特に第5〜8節が確認の対象になる。
 
-**4本杭は塔の最適性と全円盤を動かす最少手数の両方が [Lean で証明済み](lean/HanoiReplayFourExact.lean)。** 3本杭での再生を使った。この結果で [5本杭の上限定理の外部仮定も外れた](lean/HanoiReplayCutoff.lean)。5本杭の補助不等式については、段 $l$ で左右とも動く共有円盤が $l-2$ 枚以下の[場合に絞った](lean/HanoiReplayGeometry.lean)。さらに[右側の手順の評価 `RightPrice`](lean/HanoiReplayBalance.lean) が示せれば足りる。この評価はまだ仮定に残っている。
+**4本杭は塔の最適性と全円盤を動かす最少手数の両方が [Lean で証明済み](lean/HanoiReplayFourExact.lean)。** 3本杭での再生を使った。この結果で [5本杭の上限定理の外部仮定も外れた](lean/HanoiReplayCutoff.lean)。5本杭の補助不等式については、段 $l$ で左右とも動く共有円盤が $l-2$ 枚以下の[場合に絞った](lean/HanoiReplayGeometry.lean)。現在の[十分条件 `MixedPrice`](lean/HanoiReplayMixed.lean) は、一つの4本杭の手順に関する評価である。大きい円盤は3本だけを使い、小さい円盤は高々2枚を除いて同じ杭から出発する。この評価が未証明である。
 
 | 問い | 結果と課題 |
 | --- | --- |

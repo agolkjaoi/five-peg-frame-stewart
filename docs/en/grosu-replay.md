@@ -96,7 +96,7 @@ $$
 
 Indeed one may use the free four-peg price on both arms, retain both arms in full, or combine a free price with the full opposite arm. These restrictions are on a possible failure of the **auxiliary price**. They do not bound the size of a tower counterexample.
 
-### The remaining Lean hypothesis
+### Reduction to the right arm
 
 The [tower proof](../../lean/HanoiReplayClip.lean) gives the price $D$ for an ordinary tower. Thus either exclusive group starting on one peg suffices. In [the remaining geometry](../../lean/HanoiReplayGeometry.lean), orient the arms as in §7, with the first exterior exclusive disks $f<g$. Every exterior left-only disk below $g$ starts on the peg of $f$. A second blocker would give a tower replay on the right.
 
@@ -107,7 +107,19 @@ Let $y$ be the number of right-only disks. [RightPrice](../../lean/HanoiReplayBa
 | Some shared disk is larger than $f$ | $D(y)$ |
 | All shared disks are smaller than $f$ | $D(y-1)+1+H$, where $H$ is the minimum gathering cost onto the peg of $f$ using the three exterior pegs. |
 
-The [prefix estimate](../../lean/HanoiReplayPrefix.lean) and [legal preparation](../../lean/HanoiReplayGather.lean) prove that the second row suffices. The preparation consists of a single edge and the reversal of a gathering of length $H<2^z$. The replay uses only letters of the original left path. This gives the left score $A(x+z+1)-H-1$. The two scores therefore cover (Q). The two entries in the table remain to be proved for all eligible arms. The proposed constructions are in §§5–8.
+The [prefix estimate](../../lean/HanoiReplayPrefix.lean) and [legal preparation](../../lean/HanoiReplayGather.lean) prove that the second row suffices. The preparation consists of a single edge and the reversal of a gathering of length $H<2^z$. The replay uses only letters of the original left path. This gives the left score $A(x+z+1)-H-1$. The two scores therefore cover (Q). [Recovering the gathering cost](../../lean/HanoiReplayRecover.lean) and [projecting the observation](../../lean/HanoiReplayFocus.lean) reduce both rows to the following sufficient condition.
+
+### The open single-path estimate
+
+[MixedPrice](../../lean/HanoiReplayMixed.lean) concerns one essential path on four usable pegs. Lean retains a fifth, unused peg to preserve the original labels. There is a rank threshold above which disks cannot use $I$. The low disks start on $P$ except for a designated set of $b\le2$ additional disks. At the first high move, each additional disk must either be off $I$ or have visited $P$ by then. One exception is permitted when a larger additional disk meets that condition.
+
+Write $n$ for the number of disks including the additional ones. The score required on that path is
+
+$$
+ B_4(W)\ge D(n-b-1)+1+\min(\mu b,2\mu-1).
+$$
+
+The cap uses $H<2^z\le2\mu$. This is where the clearing and three-peg constructions of §§5–6 are needed. Lean proves `MixedPrice → RightPrice → QFive`, followed by both all-size conclusions. It does not yet prove `MixedPrice`.
 
 ## 3. Three pegs
 

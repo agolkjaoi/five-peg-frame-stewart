@@ -50,9 +50,6 @@ theorem clip (hr : r ≤ n) (c : Board n p) (xs ys zs : List (Move n p))
   · rw [word_append]; exact sub.trans (List.sublist_append_right ..)
   · rw [length_word,List.length_append,List.length_append]; omega
 
-/-- A visit is a board observation, possibly the initial or final board. -/
-def AtPeg (c : Board n p) (xs : List (Move n p)) (i : Fin n) (P : Fin p) : Prop :=
-  ∃ us vs, xs = us ++ vs ∧ run c us i = P
 
 theorem AtPeg.final (c : Board n p) (xs : List (Move n p)) (i : Fin n) :
     AtPeg c xs i (run c xs i) := ⟨xs,[],by simp,rfl⟩

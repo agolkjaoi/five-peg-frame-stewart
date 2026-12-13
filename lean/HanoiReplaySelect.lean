@@ -171,19 +171,45 @@ theorem high_sub (r : Nat) (c : Board n p) (xs : List (Move n p)) :
     · exact .cons _ (ih _)
     · exact .cons₂ _ (ih _)
 
+/-- A visit is a board observation, possibly the initial or final board. -/
+def AtPeg (c : Board n p) (xs : List (Move n p)) (i : Fin n) (P : Fin p) : Prop :=
+  ∃ us vs, xs = us ++ vs ∧ run c us i = P
+
+noncomputable def work (S : Fin n → Prop) (xs : List (Move n p)) : Nat := by
+  classical
+  exact xs.countP (fun a => decide (S a.1))
+
+theorem atPeg_cons {c : Board n p} {xs : List (Move n p)} {i : Fin n} {a : Move n p} {A : Fin p} :
+    AtPeg c (a::xs) i A ↔ c i = A ∨ AtPeg (place c a.1 a.2) xs i A := by
+  constructor
+  · rintro ⟨us,vs,eq,e⟩
+    cases us with
+    | nil => exact .inl e
+    | cons b us =>
+      have h := List.cons.inj eq
+      refine .inr ⟨us,vs,h.2,?_⟩
+      rw [h.1]; exact e
+  · rintro (e | ⟨us,vs,eq,e⟩)
+    · exact ⟨[],_,rfl,e⟩
+    · exact ⟨a::us,vs,by simp [eq],e⟩
+
 /-- The projection keeps exactly the letters of the selected ranks. -/
-theorem select (f : Fin k → Fin n) (ord : ∀ i j, i < j → f i < f j)
+theorem select_full (f : Fin k → Fin n) (ord : ∀ i j, i < j → f i < f j)
     (c : Board n p) (xs : List (Move n p)) (leg : LegalPath c xs) :
     ∃ ys, LegalPath (c ∘ f) ys ∧ run (c ∘ f) ys = run c xs ∘ f ∧
       (word (c ∘ f) ys).Sublist (word c xs) ∧
       (∀ i, Visits xs (f i) → Visits ys i) ∧
       ((∀ i, Visits xs i → ∃ j, f j = i) → ys.length = xs.length) ∧
+      (∀ i A, AtPeg c xs (f i) A ↔ AtPeg (c ∘ f) ys i A) ∧
+      (∀ S, (∀ i, S i ↔ ∃ j, f j = i) → ys.length = work S xs) ∧
       ∀ r s, (∀ i : Fin k, s ≤ i.val → r ≤ (f i).val) →
         (high s (c ∘ f) ys).Sublist (high r c xs) := by
+  classical
   induction xs generalizing c with
-  | nil => exact ⟨[],trivial,rfl,.refl _,fun _ h => by simp [Visits] at h,fun _ => rfl,fun _ _ _ => .refl _⟩
+  | nil => exact ⟨[],trivial,rfl,.refl _,fun _ h => by simp [Visits] at h,fun _ => rfl,
+      by simp [AtPeg,run],fun _ _ => rfl,fun _ _ _ => .refl _⟩
   | cons a xs ih =>
-    obtain ⟨ys,legal,last,sub,visit,len,hiSub⟩ := ih _ leg.2
+    obtain ⟨ys,legal,last,sub,visit,len,obs,pay,hiSub⟩ := ih _ leg.2
     by_cases hit : ∃ i, f i = a.1
     · obtain ⟨i,hi⟩ := hit
       have same : ∀ j, f j = a.1 ↔ j = i := by
@@ -194,11 +220,11 @@ theorem select (f : Fin k → Fin n) (ord : ∀ i j, i < j → f i < f j)
         exact ⟨fun _ => by omega,congrArg f⟩
       have update : place c a.1 a.2 ∘ f = place (c ∘ f) i a.2 := by
         funext j; simp [place,same]
-      rw [update] at legal last sub hiSub
+      rw [update] at legal last sub obs hiSub
       have step : Legal (c ∘ f) (i,a.2) := by
         simp only [Legal,Function.comp_apply,hi]
         exact ⟨leg.1.1,fun j hj => leg.1.2 _ (by simpa only [hi] using ord j i hj)⟩
-      refine ⟨(i,a.2)::ys,⟨step,legal⟩,last,?_,?_,?_,?_⟩
+      refine ⟨(i,a.2)::ys,⟨step,legal⟩,last,?_,?_,?_,?_,?_,?_⟩
       · simp only [word,Function.comp_apply,hi]
         exact .cons₂ _ sub
       · intro j h
@@ -206,6 +232,13 @@ theorem select (f : Fin k → Fin n) (ord : ∀ i j, i < j → f i < f j)
         exact h.imp (fun e => ((same j).mp e.symm).symm) (visit j)
       · intro cover
         rw [List.length_cons,List.length_cons,len (fun j h => cover j ((visits_cons ..).mpr (.inr h)))]
+      · intro j A
+        rw [atPeg_cons,atPeg_cons,obs]
+        rfl
+      · intro S sel
+        have mem := (sel _).mpr ⟨i,hi⟩
+        rw [List.length_cons,pay S sel]
+        simp [work,List.countP_cons,mem]
       · intro r s bound
         have tail := hiSub r s bound
         simp only [high,Function.comp_apply,hi]
@@ -219,16 +252,34 @@ theorem select (f : Fin k → Fin n) (ord : ∀ i j, i < j → f i < f j)
           exact .cons₂ _ tail
     · have update : place c a.1 a.2 ∘ f = c ∘ f := by
         funext j; simp [place,show f j ≠ a.1 from fun h => hit ⟨j,h⟩]
-      rw [update] at legal last sub hiSub
-      refine ⟨ys,legal,last,?_,?_,fun cov => False.elim (hit (cov _ ((visits_cons ..).mpr (.inl rfl)))),?_⟩
+      rw [update] at legal last sub obs hiSub
+      refine ⟨ys,legal,last,?_,?_,fun cov => False.elim (hit (cov _ ((visits_cons ..).mpr (.inl rfl)))),?_,?_,?_⟩
       · rw [word]; exact .cons _ sub
       · intro i h
         exact visit i (((visits_cons ..).mp h).resolve_left (fun e => hit ⟨i,e.symm⟩))
+      · intro i A
+        rw [atPeg_cons,obs]
+        exact or_iff_right_of_imp (fun e => ⟨[],ys,rfl,e⟩)
+      · intro S sel
+        have miss := mt (sel _).mp hit
+        rw [pay S sel]
+        simp [work,List.countP_cons,miss]
       · intro r s bound
         simp only [high]
         split
         · exact hiSub r s bound
         · exact .cons _ (hiSub r s bound)
+
+theorem select (f : Fin k → Fin n) (ord : ∀ i j, i < j → f i < f j)
+    (c : Board n p) (xs : List (Move n p)) (leg : LegalPath c xs) :
+    ∃ ys, LegalPath (c ∘ f) ys ∧ run (c ∘ f) ys = run c xs ∘ f ∧
+      (word (c ∘ f) ys).Sublist (word c xs) ∧
+      (∀ i, Visits xs (f i) → Visits ys i) ∧
+      ((∀ i, Visits xs i → ∃ j, f j = i) → ys.length = xs.length) ∧
+      ∀ r s, (∀ i : Fin k, s ≤ i.val → r ≤ (f i).val) →
+        (high s (c ∘ f) ys).Sublist (high r c xs) := by
+  obtain ⟨ys,ly,last,sub,hit,len,_,_,hi⟩ := select_full f ord c xs leg
+  exact ⟨ys,ly,last,sub,hit,len,hi⟩
 
 theorem rank_mem (i : Fin n) : i ∈ List.finRange n :=
   List.mem_iff_get.mpr ⟨⟨i.val,by simp⟩,by simp⟩
