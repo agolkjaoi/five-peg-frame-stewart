@@ -22,19 +22,51 @@ lake env lean --run checks/ReplayFiveKernel.lean
 
 [定理の確認](checks/CheckFivePeg.lean)では合法手の定義と定理の型を表示し、分割費用が通常の最小化漸化式を満たすことも証明する。両主定理が使う公理は `propext`、`Classical.choice`、`Quot.sound` のみ。[カーネルでの再検査](checks/ReplayFiveKernel.lean)は `Init` と `Std` を読み込んだ新しい環境で行う。有限探索・数値上界・外部の数学的仮定はいずれも不要。
 
-[**証明の読み方**](docs/five-exact.md)・[数学的な議論](docs/grosu-replay.md)・[4本杭の結果](lean/HanoiReplayFourExact.lean)
+[**全枚数証明の図解PDF（24ページ）**](output/pdf/five-peg-proof-guide-ja.pdf)・[伝播を使う別の解説（28ページ）](output/pdf/five-peg-final-proof-ja.pdf)・[**証明の読み方**](docs/five-exact.md)・[数学的な議論](docs/grosu-replay.md)・[4本杭の結果](lean/HanoiReplayFourExact.lean)
 
 経路を左右に切り、使った杭の組を順番どおりに選んで再生する。下界の傾きに関する帰納法を使うと、再生する枚数に制限を課さずに済む。原稿では枚数にも制限を課す強い形を別途扱う。定理の定式化と原稿について第三者の確認を歓迎する。
 
 **連続退避の系。** [`five_successive`](lean/HanoiReplaySuccessive.lean) は大きい円盤を4枚加えて、すべての $L\ge0$ で $4R_5(L)\ge F_5(L+4)-7$ を示す。検証には `lake build HanoiReplaySuccessive` を使う。
 
-## 関連する研究課題
+**同じ枚数で完結する別証明。** [24ページの図解](output/pdf/five-peg-proof-guide-ja.pdf)と[対応する Lean 証明](checks/CheckFiveDirect.lean)では、全円盤移動の下界と[任意の杭数での比較](lean/HanoiTowerClip.lean)を組み合わせる。$n\ge4$ で次の両端が一致する。
+
+$$
+F_5(n)+9\le 4\Gamma_5(n)\le H_5(n)+9\le F_5(n)+9.
+$$
+
+例えば $\Gamma_5(27)\ge58$ から $H_5(27)\ge223$ が出る。この経路は `lake build HanoiTowerClip` と `lake env lean checks/CheckFiveDirect.lean` で検証できる。5本杭で[指定した2本に退避する最少手数](docs/five-exact.md)も全枚数で証明した。
+
+## 6本杭以降の到達点
+
+6本以上の全枚数に対する予想は未解決である。[研究ノート](docs/README.md)では Lean で証明した部分、外部の有限検査、原稿で論証した部分を区別している。
+
+| 問題 | 到達点 | 検証の範囲 |
+| --- | --- | --- |
+| 6本杭の塔移送 | 72枚まで。原稿の結果を合わせると最小反例は、あれば73〜186,229,582枚。 | [70枚まで](docs/free-slots.md)は2通りの探索と Lean での含意。[71・72枚](docs/six-through-72.md)と[上界](docs/six-peg-cutoff.md)には原稿での論証を含む。 |
+| 6本杭の全円盤移動 | 70枚まで。最小反例の枚数上界は未解決。 | [予想値との差の評価と整数検算](docs/six-grosu.md) |
+| 7本杭の塔移送と全円盤移動 | 126枚まで | [2通りの探索と Lean での含意](docs/offset-six.md) |
+| 任意の $p\ge5$ | $\binom{p+1}{3}+9$ 枚までの塔移送 | [原稿、有限検査、LRAT 証明書](docs/offset-nine.md) |
+
+### 部分列再生と関連する結果
+
+[**6本杭の共有3枚**](docs/replay-triple.md)では、共有3枚で $l\ge5$ の再生不等式を扱う。有限検査は小物3枚の高々4手、431通りである。[第0段](docs/six-price-zero.md)と共有2枚以下の原稿を合わせると、再生不等式の反例には共有4枚以上が必要になる。今回の議論は Lean 未検証で、6本杭全体は未解決である。
+
+[**6本杭の共有2枚**](docs/replay-detour.md)では、左右の両方で動く円盤が2枚の場合に全段の再生不等式を示す証明原稿をまとめた。[Lean で証明した出発点](lean/HanoiReplayDetour.lean)は、任意の杭数で円盤が既に訪れた杭に戻るたびに $2n-\binom p2$ へ1手加えられるという下界である。
+
+[**7本杭126枚までの最適性**](docs/offset-six.md)を計算機援用で示した。$\Gamma_7(n)\ge4n-133$ が全枚数で成り立ち、$H_7(126)=1{,}471,\ \Gamma_7(126)=371$ となる。5本杭11枚の有限命題を2通りの全探索で確認し、そこからの含意を [Lean](lean/HanoiClearPairs.lean) で証明した。
+
+[**3回以内で動く円盤の枚数**](docs/middle-triple.md)が $\binom{p+1}3$ 枚を超えるには、異なる4本を $A\to B\to C\to D$ と動く円盤が必要である。その円盤の渡った各対をより大きな円盤も渡り、さらに $AC,AD,BC,BD$ の少なくとも1対を1回移動の円盤が渡らない。[Lean での必要枚数の証明](lean/HanoiShortSupport.lean)
+
+[**6本杭で72枚までの塔移送**](docs/six-through-72.md)では、退避先を2本に制限した下界と小物の追跡により $H_6(71)=801,\ H_6(72)=833$ を得た。追加分は証明原稿と有限検査による。5本杭の指定2本への退避の最少手数 $\min_{a+b=m}(F_5(a)+F_4(b))$ は全枚数で Lean 検証済み。
+
+[**6本杭70枚までの計算機援用証明**](docs/free-slots.md)では、5本杭21枚の有限命題を2通りの全探索で検証した。この命題から $H_6(70)=769,\ \Gamma_6(70)=195$ を含む結果までの含意と、任意の杭数での $H_p(n)\ge4\Gamma_p(n)-2p+1$ を Lean で証明した。
 
 | 問い | 現状 |
 | --- | --- |
 | 有限範囲の別の問題に帰着できるか | [前案 P](docs/grosu-subwords.md) で扱うのは**片側で動く円盤が212枚以下**の補助問題。P 自体は未証明。 |
 | 杭数を増やしても使えるか | [一般の十分条件 $Q_p$](docs/general-peg-replay.md) を提案した。少ない杭数での評価を仮定すると、[共有円盤の投影](docs/replay-layers.md)で左右の両方で動く円盤が0枚か1枚の場合を扱える。補題 $V_3$ の無条件版には反例がある。 |
-| 6本で何が残るか | 共有がちょうど2枚なら、[条件付きの議論](docs/en/two-shared.md)で外側の杭の持ち主が「左・右・左」と並ぶ場合に絞った。この場合と、共有がさらに多い場合が未解決。 |
+| 6本の最小反例は何枚までか | [上界の証明原稿](docs/six-peg-cutoff.md)と[数値検算](checks/verify-six-peg-cutoff.py)により **186,229,582枚以下**。空き杭対の補題、全円盤移動の初期下界、仮定付きの総枚数への換算は Lean で検証済み。 |
+| 6本の部分列再生で何が残るか | [第0段の証明稿](docs/six-price-zero.md)は共有2枚の帰着と43通りの外部検査を使う。第1段は未解決。[Lean の帰着](lean/HanoiReplayBand.lean)により、第1段と5本の枚数上限から126枚までの最適性が従う。 |
 
 ## 以前の最小反例の上界と有限探索
 
@@ -48,11 +80,11 @@ $p\ge5$ を固定し、$p-1$ 本での最適性を仮定すると、$p$ 本で�
 
 すべての杭数での予想を、杭数を $m+3$ として増やす一列の盤面での相対下界に還元した。反例が一つあれば、この列では十分大きなすべての盤面で FS より一定割合だけ短くできる。有限の盤面間での節約手数の伝播と、$\Gamma_5(42)\ge146$ ならば $H_5(27)=223$ という含意を Lean で検証した。極限への移行は原稿に記載した。一般の相対下界は未証明である。42枚は[今回の証明](checks/CheckFivePeg.lean)で $\Gamma_5(42)=146$ と確定した。[一般の杭数への還元と27枚の例（英語）](docs/en/general-peg-propagation.md)
 
-始点と終点を自由に選び、全円盤を少なくとも1回動かす最短手数を $\Gamma_p$ とする。$J=\binom{p+1}{3}$ と置くと、任意の $p\ge4$ で、$J$ 枚を超えた最初の **3枚はそれぞれちょうど4手** を要する。3枚目の値は5本杭で42手、6本杭で67手、7本杭で103手。原稿で反例候補を6本以下に縮約し、有限の論理式を Lean の LRAT 検査器で検証した。以前の4本杭の証明書までを使うと **$118\le\Gamma_5(42)\le146$** となる。また、1回動く円盤が担当しない杭対と、持ち主のいない杭の三つ組が互いに杭を共有しなければ、境界から何枚先でも傾き4の下界が成り立つ。[数え方・証明書・再現手順（英語）](docs/en/general-peg-short-trips.md)
+[**任意の杭数で境界から9枚先まで**](docs/offset-nine.md)　$J=\binom{p+1}3$ と置くと、$p\ge4$ で $\Gamma_p(J+t)\ge2J-\binom p2+3t+\min(t,9)$ が成り立つ。$p\ge5,\ 0\le t\le9$ では等号となり、塔の移送も $J+9$ 枚まで最適となる。例えば8本杭93枚は689手。[印のない対が一つのときの割り当て](docs/single-gap.md)と、5本以下の全探索、空き三つ組の列挙、計35件の不充足証明書を使う計算機援用の証明である。[8枚先までの証明](docs/offset-eight.md)・[7枚先までの証明](docs/offset-seven.md)・[6枚先までの証明](docs/offset-six.md)・[5枚先までの別証明](docs/offset-five.md)・[3枚先と欠けが互いに交わらない場合（英語）](docs/en/general-peg-short-trips.md)
 
 任意の $p\ge3$ について、**$\binom{p+1}{3}$ 枚まで** FS の最適性を Lean で証明した。退避先を $q$ 本に指定したときの手数の下界を使う。また、全杭数を通じて枚数が最小の反例があるなら、その短い退避経路は次の条件を満たす。退避先の各杭 $C$ について、最後に $C$ にいない円盤だけで出発杭以外の全杭を同時に占める時刻がある。時刻は $C$ ごとに異なってよい。[退避の下界と最小反例の必要条件（英語）](docs/en/general-peg-evacuation.md)
 
-研究ノートでは、任意の $p\ge3$ について FS 最適性の範囲を **$\binom{p+1}{3}+5$ 枚まで**広げた。たとえば6本杭40枚は289手、7本杭61枚は431手となる。$J=\binom{p+1}{3}$ とすると、すべての $e\ge0$ で $H_p(J+e)\ge F_p(J)+12e+4\min(e,5)$ を得た。帰納法の出発点に Bousch の4本杭の定理と本リポジトリの5本杭の結果を使う。複数の円盤が同じ杭を一時的に経由するとき、その杭を消した盤面で各円盤の2手を1手に置き換えられる条件を Lean で検証した。追跡経路の数え上げと最終的な帰納法は原稿での証明である。[5枚先の証明と任意の段での分割条件（英語）](docs/en/general-peg-fifth-disk.md)・[4枚先までの証明（英語）](docs/en/general-peg-outside-intervals.md)
+以前の別証明では、任意の $p\ge3$ について FS 最適性の範囲を **$\binom{p+1}{3}+5$ 枚まで**広げた。たとえば6本杭40枚は289手、7本杭61枚は431手となる。$J=\binom{p+1}{3}$ とすると、すべての $e\ge0$ で $H_p(J+e)\ge F_p(J)+12e+4\min(e,5)$ を得た。帰納法の出発点に Bousch の4本杭の定理と本リポジトリの5本杭の結果を使う。複数の円盤が同じ杭を一時的に経由するとき、その杭を消した盤面で各円盤の2手を1手に置き換えられる条件を Lean で検証した。追跡経路の数え上げと最終的な帰納法は原稿での証明である。[5枚先の証明と任意の段での分割条件（英語）](docs/en/general-peg-fifth-disk.md)・[4枚先までの証明（英語）](docs/en/general-peg-outside-intervals.md)
 
 | 対象 | 結果と検証範囲 |
 | --- | --- |
@@ -104,6 +136,10 @@ python checks/verify-general-replay.py
 python checks/verify-replay-layers.py
 python checks/verify-virtual-obstruction.py
 python checks/verify-two-shared.py
+python -S checks/verify-replay-detour.py
+python -S checks/verify-replay-triple.py
+python -S checks/verify-replay-excursion.py
+python -S checks/verify-replay-excursion-alt.py
 ~~~
 
 35枚までの検証には Python 3 と指定版の drat-trim を使う。続く検算は Python 3 の標準ライブラリで動く。[検証範囲と手順](docs/five-peg-through-35.md)

@@ -10,6 +10,8 @@ $$
 $$
 In a least counterexample, let $r$ count the smallest final evacuation bottom and all smaller disks, and $k=n-1-r$. For fixed $p$, (7) puts $k$ within $O_p(W_L\log L/L)$ of the FS level width $W_L$ at $r$. If $p$ itself is the least failing peg count, (12) narrows this to $O_p(L^{p-4})$ and bounds the deficit in small-disk moves by $O_p(2^L)$. The final section excludes the remaining candidates at sufficiently large levels by tracking disks between two placements. The two gathering constructions, the tracking path, and the projections with one or two blocked pegs have Lean proofs. The asymptotic estimates and the fixed-peg finite reduction are manuscript proofs.
 
+For six pegs, the [quantitative version](six-peg-cutoff.md) uses the five-peg theorem to obtain a manuscript cutoff of **186,229,582 disks**. The general argument here leaves the constants dependent on the peg count.
+
 ## Level sizes
 
 Put $T_L^{(q)}=\binom{L+q-3}{q-2}$. For $q=p$ abbreviate this to $T_L$, put $W_L=T_{L+1}-T_L=\binom{L+p-3}{p-3}$, and write $m=T_L+e$, $0\le e<W_L$. The FS increment on this interval is $F_p(m+1)-F_p(m)=2^L$. Summing the increments gives, uniformly in $e$,

@@ -51,6 +51,35 @@ lake env lean --run checks/ReplayFiveKernel.lean
 
 こうして `observation_price → mixed_price → right_price → qFive` が成立し、[両主定理](../lean/HanoiReplayFiveExact.lean)を得る。直前の傾きの下界がすべての枚数で使えるため、原稿の強い補助命題にある再生枚数の上限は不要である。6本以上の全枚数への拡張はこの証明の範囲外である。
 
+## 指定した2本への退避
+
+[解説PDF](../output/pdf/five-peg-final-proof-ja.pdf)の25〜26ページでは、5本杭の塔 $m$ 枚を指定した2本に退避する最少手数が $\min_{a+b=m}(F_5(a)+F_4(b))$ であることを示す。[`five_parking_exact`](../lean/HanoiParkingExtension.lean) は、2回の分割手順で達成でき、同じ2本を使う任意の退避がその手数以上となることを証明する。途中は全ての杭を使ってよい。
+
+例えば23枚の退避に $D$ 手かかるとする。下に4枚追加して退避し、空いた3本で4枚の塔を15手で移す。出発杭と移送先を交換して退避を逆再生すると $223=H_5(27)\le2D+15$。従って $D\ge104$ であり、17枚と6枚に分けて移すと達成する。[一般の式の導出](six-through-72.md)と[検証用の定理一覧](../checks/CheckParkingExtension.lean)を参照。5本の結果は6本で使う探索を必要としない。
+
+~~~sh
+lake build
+lake env lean checks/CheckParkingExtension.lean
+lake env lean --run checks/ReplayFiveKernel.lean general
+~~~
+
+## 同じ枚数で直接比べる
+
+[日本語の解説「27枚を222手で移せない理由」](../output/pdf/five-peg-proof-guide-ja.pdf)は、6枚の配置から始めて、同じ枚数で二つの等式を結ぶ。傾きの帰納法から得る下界、塔から取り出した全円盤移動、FS 構成の順に並べると、$n\ge4$ で
+
+$$
+F_5(n)+9\le 4\Gamma_5(n)\le H_5(n)+9\le F_5(n)+9.
+$$
+
+[この結び方の Lean 検証](../checks/CheckFiveDirect.lean)では、`same_n` が両等式と達成例、`tower` が0枚からの塔移送、`twenty_seven` が傾き4の下界だけで27枚の最適性を導く。既存の5本杭の最終等式を使わず、`qFive` から得た下界を用いる。
+
+~~~sh
+lake build HanoiTowerClip
+lake env lean checks/CheckFiveDirect.lean
+~~~
+
+[解説PDF](../output/pdf/five-peg-final-proof-ja.pdf)の27〜28ページでは別の結び方を紹介する。[`same_size`](../lean/HanoiTowerClip.lean) は $p\ge3$ で $H_p(n)\ge4\Gamma_p(n)-2p+1$ を与える。例えば $\Gamma_5(27)\ge4\cdot27-50=58$ だけで $H_5(27)\ge223$ となる。本文で42枚を経由した証明はこの結果に依存しない。[直接比較の議論](free-slots.md)も参照。
+
 ## 連続退避への応用
 
 $L$ 枚の経路で、始点と終点を含む4時点で順に $(0,4),(0,3),(0,2),(0,1)$ を空ける最少手数を $R_5(L)$ とする。時刻が重なってもよい。どの杭も一度は空くので、元の円盤はすべて動く。さらに大きい4枚を杭0の下に足し、各時点でそのうち杭0に残る最小の1枚をもう一つの空き杭へ送る。元の円盤の手順は妨げられない。よって

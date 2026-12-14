@@ -2,6 +2,8 @@
 
 [Projection criterion](replay-layers.md) · [Tower removal and notation](general-peg-replay.md#5-removing-a-tower-on-one-arm) · [Local checks](../../checks/verify-two-shared.py) · [日本語](../replay-layers.md)
 
+The [Lean proof of `single_survivor` and `second_threshold`](replay-residue.md) establishes the rank interval here when the smallest exclusive threshold precedes all shared disks. The remaining claims below are manuscript arguments. The [follow-up manuscript](replay-detour.md) treats the configuration isolated here.
+
 **Conditional manuscript argument.** Assume the free-arm and tower estimates up to five pegs in the previous notes. The following narrows the possible two-shared-disk failures of $Q_6$. It does not assume $V_3$ in general, which [fails](replay-layers.md#4-why-the-original-v3-is-false).
 
 Write $P$ for the special peg available only on the right, $Q$ for the special peg available only on the left. List the four other pegs in the order of their first exclusive disks, with empty thresholds last. When there are exactly two shared disks $a<b$, a failure must satisfy all of the following, up to exchanging the arms.
@@ -10,7 +12,9 @@ Write $P$ for the special peg available only on the right, $Q$ for the special p
 * Disk $a$ starts on peg 2 and $b$ on peg 3 or 4 in that order of pegs.
 * Each shared disk moves exactly once on the **left**.
 
-These are necessary conditions only. There may be no failures.
+The [rank-order criterion](general-replay-finite.md#4-reordering-the-retained-disks) adds a necessary reachability condition to this alternating case. The [split case](replay-split.md) also requires a path on the right, weighted cut bounds on both arms and, at the first index, a single right move of the larger shared disk. These conditions do not establish the existence of a failure.
+
+[Test S of the index-zero manuscript](six-price-zero.md) excludes the alternating case at the first index using an additional computer search. The later [strict suffix argument](replay-detour.md) covers this case at every index, subject to the manuscript proof below.
 
 ## 1. A right arm with two small shared disks
 

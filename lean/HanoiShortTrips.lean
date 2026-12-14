@@ -7,10 +7,10 @@ open FrameLevels IntervalBound
 
 variable {n p : Nat}
 
-private abbrev pos (c : Board n p) (ms : List (Move n p)) (t : Nat) := run c (ms.take t)
-private abbrev spent (ms : List (Move n p)) (d : Fin n) (t : Nat) := movesOf [d] (ms.take t)
+abbrev pos (c : Board n p) (ms : List (Move n p)) (t : Nat) := run c (ms.take t)
+abbrev spent (ms : List (Move n p)) (d : Fin n) (t : Nat) := movesOf [d] (ms.take t)
 
-private theorem monotone_time (c : Board n p) (ms : List (Move n p)) (d : Fin n)
+theorem monotone_time (c : Board n p) (ms : List (Move n p)) (d : Fin n)
     {t s : Nat} (ts : t ≤ s) : spent ms d t ≤ spent ms d s ∧
     (pos c ms t d ≠ pos c ms s d → spent ms d t < spent ms d s) := by
   have split : ms.take s = ms.take t ++ (ms.drop t).take (s-t) := by
@@ -21,7 +21,7 @@ private theorem monotone_time (c : Board n p) (ms : List (Move n p)) (d : Fin n)
   · exact False.elim (ne (Grosu.stationary_of_zero _ _ _ zero).symm)
   · omega
 
-private theorem spent_le (ms : List (Move n p)) (d : Fin n) (t : Nat) :
+theorem spent_le (ms : List (Move n p)) (d : Fin n) (t : Nat) :
     spent ms d t ≤ movesOf [d] ms := by
   have h := movesOf_append [d] (ms.take t) (ms.drop t)
   rw [List.take_append_drop] at h; unfold spent; omega
@@ -47,7 +47,7 @@ private theorem sample (d : Fin n) (c : Board n p) (xs ys : List (Move n p)) :
     · subst a; simpa [stops,movesOf,List.countP_cons,run,place] using h
     · simpa [stops,movesOf,List.countP_cons,run,place,e,Ne.symm e] using h
 
-private theorem at_time (d : Fin n) (c : Board n p) (ms : List (Move n p)) (t : Nat) :
+theorem at_time (d : Fin n) (c : Board n p) (ms : List (Move n p)) (t : Nat) :
     (c d :: stops d ms)[spent ms d t]? = some (pos c ms t d) := by
   simpa using sample d c (ms.take t) (ms.drop t)
 
@@ -78,14 +78,14 @@ private theorem pick_move (ms : List (Move n p)) (d : Fin n) (j : Nat) (room : j
 
 /-- A move recorded with its time, both peg labels, and how many moves
 the same disk had made before it. -/
-private structure Event (c : Board n p) (ms : List (Move n p)) (d : Fin n)
+structure Event (c : Board n p) (ms : List (Move n p)) (d : Fin n)
     (t : Nat) (a b : Fin p) : Prop where
   source : pos c ms t d=a
   allowed : Legal (pos c ms t) (d,b)
   afterPeg : pos c ms (t+1) d=b
   cost : spent ms d (t+1)=spent ms d t+1
 
-private theorem event_at (c : Board n p) (ms : List (Move n p)) (leg : LegalPath c ms)
+theorem event_at (c : Board n p) (ms : List (Move n p)) (leg : LegalPath c ms)
     (d : Fin n) (j : Nat) (room : j < movesOf [d] ms) :
     ∃ t a b, spent ms d t=j ∧ Event c ms d t a b := by
   obtain ⟨xs,b,ys,rfl,count⟩ := pick_move ms d j room
@@ -98,13 +98,13 @@ private theorem event_at (c : Board n p) (ms : List (Move n p)) (leg : LegalPath
   · simp [pos,next,run_append,run,place]
   · simp [spent,before,next,movesOf_append,movesOf]
 
-private def Uses (c : Board n p) (ms : List (Move n p)) (d : Fin n) (S : List (Fin p)) :=
+def Uses (c : Board n p) (ms : List (Move n p)) (d : Fin n) (S : List (Fin p)) :=
   ∃ t a b, Event c ms d t a b ∧ a∈S ∧ b∈S
 
 private def Inside (c : Board n p) (ms : List (Move n p)) (d : Fin n) (S : List (Fin p)) :=
   ∀ t, pos c ms t d ∈ S
 
-private theorem pair_clear {c : Board n p} {ms : List (Move n p)} {d : Fin n}
+theorem pair_clear {c : Board n p} {ms : List (Move n p)} {d : Fin n}
     {S : List (Fin p)} {a b : Fin p} (members : ∀ v, v∈S ↔ v=a ∨ v=b)
     (use : Uses c ms d S) :
     ∃ t, ∀ i : Fin n, i < d → pos c ms t i ≠ a ∧ pos c ms t i ≠ b := by
@@ -117,7 +117,7 @@ private theorem pair_clear {c : Board n p} {ms : List (Move n p)} {d : Fin n}
   rcases (members x).mp hx with ex | ex <;> rcases (members y).mp hy with ey | ey <;>
     simp_all [And.comm]
 
-private def choices {α : Type} : Nat → List α → List (List α)
+def choices {α : Type} : Nat → List α → List (List α)
   | 0, _ => [[]]
   | _+1, [] => []
   | r+1, x::xs => choices (r+1) xs ++ (choices r xs).map (x::·)
@@ -135,9 +135,9 @@ private theorem filter_choice {α : Type} (f : α → Bool) (xs : List α) :
       | zero => rw [size] at ih; simpa only [choices] using ih
       | succ r => rw [size] at ih; exact List.mem_append_left _ ih
 
-private def labels (p : Nat) (r : Nat) := choices r (List.finRange p)
+def labels (p : Nat) (r : Nat) := choices r (List.finRange p)
 
-private theorem get_label (ds : List (Fin p)) (nd : ds.Nodup) :
+theorem get_label (ds : List (Fin p)) (nd : ds.Nodup) :
     ∃ S ∈ labels p ds.length, S.length=ds.length ∧ ∀ v, v∈S ↔ v∈ds := by
   let S := (List.finRange p).filter (fun v => decide (v∈ds))
   have mem (v : Fin p) : v∈S ↔ v∈ds := by
@@ -150,7 +150,7 @@ private theorem get_label (ds : List (Fin p)) (nd : ds.Nodup) :
   refine ⟨S,?_,size,mem⟩
   rw [←size]; exact filter_choice _ _
 
-private theorem choice_lengths {α : Type} (xs : List α) :
+theorem choice_lengths {α : Type} (xs : List α) :
     (choices 1 xs).length=xs.length ∧
     (choices 2 xs).length+xs.length=tri xs.length ∧
     (choices 3 xs).length+(choices 2 xs).length+tri xs.length=tet xs.length := by
@@ -162,7 +162,7 @@ private theorem choice_lengths {α : Type} (xs : List α) :
     simp only [Nat.reduceAdd] at *
     omega
 
-private def Owner (c : Board n p) (ms : List (Move n p)) (d : Fin n) (S : List (Fin p)) :=
+def Owner (c : Board n p) (ms : List (Move n p)) (d : Fin n) (S : List (Fin p)) :=
   Uses c ms d S ∧ ∀ u : Fin n, d < u → ¬ Uses c ms u S
 
 private inductive Award (c : Board n p) (ms : List (Move n p)) (d : Fin n) (S : List (Fin p)) : Prop where
@@ -170,7 +170,7 @@ private inductive Award (c : Board n p) (ms : List (Move n p)) (d : Fin n) (S : 
   | triple : S.length=3 → Inside c ms d S →
       (∀ i : Fin n, i < d → Inside c ms i S → 3 ≤ movesOf [i] ms) → Award c ms d S
 
-private theorem pair_label {a b : Fin p} (diff : a ≠ b) :
+theorem pair_label {a b : Fin p} (diff : a ≠ b) :
     ∃ S ∈ labels p 2, S.length=2 ∧ ∀ v, v∈S ↔ v=a ∨ v=b := by
   simpa using get_label [a,b] (by simp [diff])
 
@@ -184,7 +184,7 @@ private theorem four_changes {c : Board n p} {ms : List (Move n p)} {i : Fin n}
   have := spent_le ms i y
   omega
 
-private theorem witnessed {c : Board n p} {ms : List (Move n p)} (leg : LegalPath c ms)
+theorem witnessed {c : Board n p} {ms : List (Move n p)} (leg : LegalPath c ms)
     (d : Fin n) (j : Nat) (room : j < movesOf [d] ms) {a b : Fin p}
     (atA : (c d :: stops d ms)[j]?=some a) (atB : (c d :: stops d ms)[j+1]?=some b) :
     ∃ t, spent ms d t=j ∧ Event c ms d t a b := by
@@ -354,13 +354,13 @@ theorem three_move_line (n p : Nat) : EssentialLowerBound n (p+1) (3*n - tri p -
 
 theorem five_peg_42 : EssentialLowerBound 42 5 96 := three_move_line 42 4
 
-private structure OnceAt (c : Board n p) (ms : List (Move n p)) (d : Fin n) (t : Nat) : Prop where
+structure OnceAt (c : Board n p) (ms : List (Move n p)) (d : Fin n) (t : Nat) : Prop where
   action : ms[t]?=some (d,run c ms d)
   legal : Legal (pos c ms t) (d,run c ms d)
   before : ∀ s, s ≤ t → pos c ms s d=c d
   after : ∀ s, t < s → pos c ms s d=run c ms d
 
-private theorem once_at (c : Board n p) (ms : List (Move n p)) (leg : LegalPath c ms)
+theorem once_at (c : Board n p) (ms : List (Move n p)) (leg : LegalPath c ms)
     (d : Fin n) (one : movesOf [d] ms=1) : ∃ t, OnceAt c ms d t := by
   obtain ⟨xs,b,ys,rfl,zero⟩ := pick_move ms d 0 (by omega)
   let zs := xs++(d,b)::ys
@@ -392,7 +392,7 @@ private theorem once_at (c : Board n p) (ms : List (Move n p)) (leg : LegalPath 
     have noMore := Grosu.stationary_of_zero d (pos c zs s) (zs.drop s) (by omega)
     simpa [pos,←run_append] using noMore.symm
 
-private theorem departure_before_arrival {c : Board n p} {ms : List (Move n p)}
+theorem departure_before_arrival {c : Board n p} {ms : List (Move n p)}
     {i j : Fin n} {s t : Nat} (arrive : OnceAt c ms i s) (leave : OnceAt c ms j t)
     (same : run c ms i=c j) : t<s := by
   have ne : i ≠ j := by

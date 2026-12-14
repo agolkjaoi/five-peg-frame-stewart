@@ -1,5 +1,7 @@
 # Essential paths just beyond the cubic boundary
 
+See also the [eighth increment](offset-eight.md), the [seventh increment](offset-seven.md) and the [sixth increment and seven-peg result](offset-six.md). The [calculation through the fifth increment](offset-five.md) gives $\Gamma_p(J+t)=2J-E+4t$ for $0\le t\le5$ and every $p\ge4$. This note records the earlier proof through the third increment and the arbitrary-offset result for disjoint defects.
+
 Let $\Gamma_p(N)$ be the fewest moves on $p$ pegs that move every one of $N$ disks at least once. Both endpoint boards are free. Put $E=\binom p2$ and $J=\binom{p+1}3$. The first two linear pieces give $\Gamma_p(J)=2J-E$. For every $p\ge4$,
 
 $$
@@ -8,7 +10,7 @@ $$
 
 At the third offset this gives $\Gamma_5(23)=42$, $\Gamma_6(38)=67$ and $\Gamma_7(59)=103$. Lean verifies the first-offset equality with Bousch's four-peg distance theorem as an explicit input. The second and third offsets use the manuscript reductions and finite Boolean certificates checked with Lean's LRAT checker. The third-offset reduction needs only four-, five- and six-peg boards once the smaller offsets are known. [Lean lower bounds and constructions](../../lean/HanoiEssentialShadows.lean) · [Earlier exact pieces](general-peg-propagation.md) · [Grosu, Theorem 5 and Conjecture 6](https://arxiv.org/pdf/1508.04272)
 
-For arbitrary offsets and peg counts, disjoint missing-single pairs and unused triples always satisfy the slope-four lower bound. If all singles are present, the stronger cap $w_1+w_2+w_3\le J$ holds whenever the intersection graph of the unused triples is triangle-free. The original local four-peg projections give **$114\le\Gamma_5(42)\le146$**. These are bounds for paths that move every disk with free endpoints. The [complete four-peg certificate](through-35.md) now gives $\Gamma_5(42)\ge118$ and settles the 27-disk tower by a different implication.
+For arbitrary offsets and peg counts, disjoint missing-single pairs and unused triples always satisfy the slope-four lower bound. If all singles are present, the [middle-time proof in Lean](middle-triple.md) gives $w_1+w_2+w_3\le J$ even when the intersection graph of the unused triples contains triangles. It also gives the cap whenever every disk moving at most three times visits at most three pegs. The original local four-peg projections give **$114\le\Gamma_5(42)\le146$**. These are bounds for paths that move every disk with free endpoints. The [complete four-peg certificate](through-35.md) now gives $\Gamma_5(42)\ge118$ and settles the 27-disk tower by a different implication.
 
 ## Giving each disk that moves at most twice a distinct pair or triple
 

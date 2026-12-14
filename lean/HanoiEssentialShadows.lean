@@ -57,6 +57,9 @@ private theorem full_counts (ms : List (Move n p)) :
   have all (d : Fin n) : d ∈ List.finRange n := List.mem_iff_get.mpr ⟨⟨d.val,by simp⟩,by simp⟩
   simp [movesOf,all]
 
+theorem sum_frequencies (ms : List (Move n p)) :
+    ((List.finRange n).map (fun d => movesOf [d] ms)).sum = ms.length := full_counts ms
+
 /-- An individual disk with m moves contributes w(m) to the sum. -/
 def WeightBound (p : Nat) (w : Nat → Nat) (K : Nat) := ∀ {n : Nat}
     (c : Board n p) (ms : List (Move n p)), LegalPath c ms →
@@ -413,7 +416,7 @@ theorem five_line (metric : Grosu.BouschDistance) (n : Nat) :
 theorem five_peg_42 (metric : Grosu.BouschDistance) : EssentialLowerBound 42 5 101 :=
   five_line metric 42
 
-private theorem fourth_intercept (i : Nat) :
+theorem fourth_intercept (i : Nat) :
     Propagation.base i 4+2*(i+3)+4*tri (i+2) = 8*tet (i+2)+1 := by
   induction i with
   | zero => simp [Propagation.base,tet,tri]
@@ -545,6 +548,45 @@ theorem count_with_cap {k a K : Nat} (bound : MoveCapacity.Capacity (k+2) a K)
     (fun i => (has_move i zs).mp ((counts i).symm ▸ (cap _ (List.get_mem ds i)).1))
     (fun i => (counts i).symm ▸ (cap _ (List.get_mem ds i)).2)
 
+theorem pay_if_heavy {p a H G : Nat} (lower : EssentialLowerBound H p G)
+    (c : Board (H+1) p) (ms : List (Move (H+1) p)) (leg : LegalPath c ms)
+    (all : ∀ d, Essential.Visits ms d) (large : ∃ d, a ≤ movesOf [d] ms) :
+    G+a ≤ ms.length := by
+  let n := H+1
+  obtain ⟨d,paid⟩ := large
+  let ds := (List.finRange n).erase d
+  have nd : (List.finRange n).Nodup := (Grosu.ranks_sorted n).imp Fin.ne_of_lt
+  have mem : d ∈ List.finRange n := List.mem_iff_get.mpr ⟨⟨d.val,by simp [n]⟩,by simp [n]⟩
+  have size : ds.length=H := by simp only [ds,List.length_erase_of_mem mem,List.length_finRange,n]; omega
+  obtain ⟨zs,lz,_,_,counts⟩ := Essential.replay_counts ds.get
+    (Essential.order_get ds ((Grosu.ranks_sorted n).sublist (List.erase_sublist ..))) (fun _ => True) id
+    (fun _ _ _ _ eq => eq) c ms leg (Essential.everywhere _ _ (by intros; trivial))
+  have lo : EssentialLowerBound ds.length p G := size.symm ▸ lower
+  have price := lo _ zs lz (fun i => (has_move i zs).mp ((counts i).symm ▸ (has_move _ ms).mpr (all _)))
+  have sum := full_counts zs
+  simp only [total,counts] at sum
+  rw [sum_get ds (fun j => movesOf [j] ms),total_counts _ ms (nd.erase d)] at sum
+  change movesOf ds ms=zs.length at sum
+  have room : movesOf (d::ds) ms ≤ ms.length := List.countP_le_length
+  have gone : d ∉ ds := fun h => (nd.mem_erase_iff.mp h).1 rfl
+  rw [movesOf_cons ms d ds (List.nodup_cons.mpr ⟨gone,nd.erase d⟩)] at room
+  omega
+
+/-- If the lower bound is known one disk earlier, only the paths with
+every frequency below the proposed increment need testing. -/
+theorem step_under_cap {p a H G : Nat} (lower : EssentialLowerBound H p G)
+    (test : ∀ (c : Board (H+1) p) (ms : List (Move (H+1) p)), LegalPath c ms →
+      (∀ d, Essential.Visits ms d) → (∀ d, movesOf [d] ms < a) → G+a ≤ ms.length) :
+    EssentialLowerBound (H+1) p (G+a) := by
+  intro c ms leg all
+  let n := H+1
+  by_cases small : ∀ d, movesOf [d] ms < a
+  · exact test c ms leg all small
+  have large : ∃ d : Fin n, a ≤ movesOf [d] ms := by
+    apply Classical.byContradiction
+    exact fun no => small (fun d => Nat.lt_of_not_ge (fun h => no ⟨d,h⟩))
+  exact pay_if_heavy lower c ms leg all large
+
 /-- After this capacity is exhausted, each additional disk costs at
 least a+1 moves. Delete a disk exceeding the cap and replay all others. -/
 theorem continue_after_cap {p a H G : Nat}
@@ -554,30 +596,11 @@ theorem continue_after_cap {p a H G : Nat}
   induction t with
   | zero => simpa using lower
   | succ t ih =>
-    intro c ms leg all
-    let n := H+(t+1)
-    have large : ∃ d : Fin n, a<movesOf [d] ms := by
-      apply Classical.byContradiction; intro none
-      have bad := capacity c ms leg all (fun d => Nat.le_of_not_gt (fun h => none ⟨d,h⟩))
-      omega
-    obtain ⟨d,paid⟩ := large
-    let ds := (List.finRange n).erase d
-    have nd : (List.finRange n).Nodup := (Grosu.ranks_sorted n).imp Fin.ne_of_lt
-    have mem : d ∈ List.finRange n := List.mem_iff_get.mpr ⟨⟨d.val,by simp⟩,by simp⟩
-    have size : ds.length=H+t := by simp only [ds,List.length_erase_of_mem mem,List.length_finRange,n]; omega
-    obtain ⟨zs,lz,_,_,counts⟩ := Essential.replay_counts ds.get
-      (Essential.order_get ds ((Grosu.ranks_sorted n).sublist (List.erase_sublist ..))) (fun _ => True) id
-      (fun _ _ _ _ eq => eq) c ms leg (Essential.everywhere _ _ (by intros; trivial))
-    have lo : EssentialLowerBound ds.length p (G+(a+1)*t) := size.symm ▸ ih
-    have price := lo _ zs lz (fun i => (has_move i zs).mp ((counts i).symm ▸ (has_move _ ms).mpr (all _)))
-    have sum := full_counts zs
-    simp only [total,counts] at sum
-    rw [sum_get ds (fun j => movesOf [j] ms),total_counts _ ms (nd.erase d)] at sum
-    change movesOf ds ms=zs.length at sum
-    have room : movesOf (d::ds) ms ≤ ms.length := List.countP_le_length
-    have gone : d ∉ ds := fun h => (nd.mem_erase_iff.mp h).1 rfl
-    rw [movesOf_cons ms d ds (List.nodup_cons.mpr ⟨gone,nd.erase d⟩)] at room
-    rw [Nat.mul_succ]; omega
+    rw [Nat.mul_succ,← Nat.add_assoc G]
+    apply step_under_cap ih
+    intro c ms leg all small
+    have := capacity c ms leg all (fun d => Nat.le_of_lt_succ (small d))
+    omega
 
 /-- Every disk beyond the pair-and-triple capacity costs at least three
 additional moves, given any lower bound at or beyond the boundary. -/
@@ -654,5 +677,98 @@ theorem five_fourth_level_of_four_cap
   change ChangingPath (20+t) 5 (40+4*t-10) at up
   rw [show 40+4*t-10=30+4*t by omega] at up
   exact ⟨low,up⟩
+
+/-- Finite question on exactly b+1 disks. Initial and final boards
+are arbitrary. Only the number of moves of each disk is bounded. -/
+def Excluded (p a b : Nat) : Prop :=
+  ∀ (c : Board (b+1) p) (ms : List (Move (b+1) p)), LegalPath c ms →
+    (∀ d, 0 < movesOf [d] ms) → (∀ d, movesOf [d] ms ≤ a) → False
+
+theorem Excluded.bound {a b : Nat} (cap : Excluded p a b) :
+    WeightBound p (fun m => if m ≤ a then 1 else 0) b := by
+  intro n c ms leg vis
+  let keep (d : Fin n) := decide (movesOf [d] ms ≤ a)
+  let ds := (List.finRange n).filter keep
+  have len : ds.length ≤ b := by
+    apply Classical.byContradiction
+    intro many
+    let f : Fin (b+1) → Fin n := fun i => ds.get (Fin.castLE (by omega) i)
+    have good (i) : movesOf [f i] ms ≤ a :=
+      of_decide_eq_true (List.mem_filter.mp (List.get_mem ds _)).2
+    have order (i j) (lt : i < j) : f i < f j :=
+      Essential.order_get ds ((Grosu.ranks_sorted n).filter _) _ _ lt
+    obtain ⟨zs,lz,_,_,counts⟩ := Essential.replay_counts f order (fun _ => True)
+      id (fun _ _ _ _ eq => eq) c ms leg (Essential.everywhere _ _ (by intros; trivial))
+    exact cap _ zs lz (fun i => (counts i).symm ▸ vis (f i)) (fun i => (counts i).symm ▸ good i)
+  have eq := absent_weight (m := 1) (List.finRange n) keep
+  simpa [ds,total,keep] using Nat.le_trans (Nat.le_of_eq eq) (by simpa using len : ds.length*1 ≤ b)
+
+/-- A cap on one fewer peg suffices even though the lifted weights
+are no longer proportional to the savings. Mix in the single-move bound. -/
+theorem fourth_weight_of_cap (r : Nat) (cap : Excluded (r+4) 3 (tet (r+3))) :
+    WeightBound (r+5) (fun m => 4-m) (2*tet (r+4)+tri (r+4)) := by
+  let w (m : Nat) := (r+4-m)*(if m ≤ 3 then 1 else 0)
+  have lifted : WeightBound (r+5) w ((r+5)*tet (r+3)) :=
+    lift_weight (r+3) (w := fun m => if m ≤ 3 then 1 else 0) (K := tet (r+3)) cap.bound
+  have single : WeightBound (r+5) (fun m => 2-m) (tri (r+4)) :=
+    weight_of_line (a := 2) (K := tri (r+4)) (fun n => Grosu.twice_minus_pairs n (r+4))
+  have price (m : Nat) (pos : 0 < m) : (r+2)*(4-m) ≤ 2*w m + r*(2-m) := by
+    rcases (show m=1 ∨ m=2 ∨ m=3 ∨ 4 ≤ m by omega) with rfl|rfl|rfl|h
+    · simp [w]; omega
+    · simp [w]; omega
+    · simp [w]; omega
+    · rw [Nat.sub_eq_zero_of_le h,Nat.mul_zero]; exact Nat.zero_le _
+  have eq : (r+2)*(2*tet (r+4)+tri (r+4)) = 2*((r+5)*tet (r+3))+r*tri (r+4) := by
+    have triple : 3*tet (r+3)=tri (r+4)*(r+3) := triple_size (r+3)
+    rw [show tet (r+4)=tet (r+3)+tri (r+4) from rfl]
+    simp only [Nat.add_mul,Nat.mul_add,Nat.mul_assoc] at triple ⊢
+    rw [Nat.mul_comm (tri (r+4)) r] at triple
+    simp only [← Nat.mul_assoc r 2,Nat.mul_comm r 2,Nat.mul_assoc 2 r]
+    omega
+  intro n c ms leg vis
+  let m (d : Fin n) := movesOf [d] ms
+  have sum (ds : List (Fin n)) :
+      (r+2)*total ds (fun d => 4-m d) ≤ 2*total ds (fun d => w (m d)) + r*total ds (fun d => 2-m d) := by
+    induction ds with
+    | nil => simp [total]
+    | cons d ds ih =>
+      have point := price (m d) (vis d)
+      simp only [total,List.map_cons,List.sum_cons,Nat.mul_add] at ih ⊢
+      omega
+  apply Nat.le_of_mul_le_mul_left _ (show 0 < r+2 by omega)
+  rw [eq]
+  exact Nat.le_trans (sum _) (Nat.add_le_add
+    (Nat.mul_le_mul_left _ (lifted c ms leg vis)) (Nat.mul_le_mul_left _ (single c ms leg vis)))
+
+/-- Count the same disk family over all omissions of one peg within B.
+Unlike lift_weight, disk properties here refer to the original path. -/
+theorem sum_omit_in_place (c : Board n p) (ms : List (Move n p))
+    (B : List (Fin p)) (nd : B.Nodup) (ds : List (Fin n)) (w : Fin n → Nat) (K : Nat)
+    (bound : ∀ a ∈ B, ((ds.filter (fun d => decide (a ∉ itinerary d c ms))).map w).sum ≤ K) :
+    (ds.map (fun d => (B.length - (movesOf [d] ms + 1)) * w d)).sum ≤ B.length * K := by
+  let reward (d : Fin n) (a : Fin p) := if a ∉ itinerary d c ms then w d else 0
+  have low (d : Fin n) : (B.length - (movesOf [d] ms + 1)) * w d ≤ total B (reward d) := by
+    let seen (a : Fin p) := decide (a ∈ itinerary d c ms)
+    have used := Grosu.distinct_count (B.filter seen) (itinerary d c ms) (nd.filter _)
+      (fun a h => of_decide_eq_true (List.mem_filter.mp h).2)
+    rw [itinerary_length] at used
+    have split := List.length_eq_countP_add_countP seen (l := B)
+    simp only [List.countP_eq_length_filter] at split
+    have eq : total B (reward d) = (B.filter (fun a => decide (¬seen a=true))).length * w d := by
+      simpa [reward,seen] using absent_weight (m := w d) B (fun a => decide (¬seen a=true))
+    rw [eq]
+    exact Nat.mul_le_mul_right _ (by omega)
+  have high (a : Fin p) (ha : a ∈ B) : total ds (fun d => reward d a) ≤ K := by
+    have eq (xs : List (Fin n)) : total xs (fun d => reward d a) =
+        ((xs.filter (fun d => decide (a ∉ itinerary d c ms))).map w).sum := by
+      induction xs with
+      | nil => rfl
+      | cons d xs ih => by_cases h : a ∈ itinerary d c ms <;>
+          simp [total,reward,List.filter_cons,h] at ih ⊢ <;> omega
+    rw [eq]
+    exact bound a ha
+  have h := total_mono B _ (fun _ => K) high
+  rw [total_const, ← switch_sums ds B reward] at h
+  exact Nat.le_trans (total_mono ds _ _ (fun d _ => low d)) h
 
 end Hanoi.EssentialShadows

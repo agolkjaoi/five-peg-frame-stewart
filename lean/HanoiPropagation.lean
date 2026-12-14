@@ -119,7 +119,7 @@ private theorem plan_size {i n f : Nat} (plan : Plan i n f) : n ≤ f := by
   | empty _ => exact Nat.le_refl _
   | split _ _ _ _ _ => omega
 
-private theorem support (i l : Nat) {n f : Nat} (plan : Plan i n f) :
+theorem plan_support (i l : Nat) {n f : Nat} (plan : Plan i n f) :
     base i l+2^l*n ≤ f+2^l*start i l := by
   induction i generalizing l n f with
   | zero =>
@@ -140,7 +140,7 @@ private theorem support (i l : Nat) {n f : Nat} (plan : Plan i n f) :
 theorem optimal_split_cost (i l e : Nat) (room : e ≤ width i l) :
     Plan i (start i l+e) (cost i l e) ∧ ∀ f, Plan i (start i l+e) f → cost i l e ≤ f := by
   refine ⟨cell_plan i l e room, fun f plan => ?_⟩
-  have h := support i l plan
+  have h := plan_support i l plan
   rw [Nat.mul_add] at h
   unfold cost
   omega

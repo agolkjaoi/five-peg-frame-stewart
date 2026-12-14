@@ -2,9 +2,33 @@
 
 [English home](../../README.md) · [日本語の計算研究ノート](../README.md)
 
-For the all-size formal proof, start with the [review guide](five-exact.md) and [final statements](../../lean/HanoiReplayFiveExact.lean). The [cutoff proof guide](cutoff.md) and [illustrated Japanese PDF](../../output/pdf/five-peg-large-cutoff-guide-ja.pdf) cover an earlier method. For runnable evidence at small sizes, start with the [finite search guide](finite-search.md). The [project overview](../../README.md) records verification status and reproduction commands.
+For the all-size formal proof, start with the [Japanese guide at the same disk count (PDF)](../../output/pdf/five-peg-proof-guide-ja.pdf), the [review guide](five-exact.md) and [final statements](../../lean/HanoiReplayFiveExact.lean). A [second Japanese guide](../../output/pdf/five-peg-final-proof-ja.pdf) uses propagation. The [cutoff proof guide](cutoff.md) and [illustrated Japanese PDF](../../output/pdf/five-peg-large-cutoff-guide-ja.pdf) cover an earlier method. For runnable evidence at small sizes, start with the [finite search guide](finite-search.md). The [project overview](../../README.md) records verification status and reproduction commands.
+
+[**Nine increments for arbitrary peg counts**](offset-nine.md) gives tower optimality through $J+9$ for $p\ge5$, where $J=\binom{p+1}{3}$. The proof uses finite searches, the [assignment lemma](single-gap.md) and 35 unsatisfiability certificates. The full reduction remains a manuscript argument.
+
+[**Seven pegs through 126 disks**](offset-six.md) gives a computer-assisted proof of $\Gamma_7(n)\ge4n-133$ for every $n$, with $H_7(126)=1{,}471$ and $\Gamma_7(126)=371$. Two exhaustive searches check the five-peg, eleven-disk premise. [Lean](../../lean/HanoiClearPairs.lean) verifies the implication.
+
+[**Disks making at most three moves**](middle-triple.md) can exceed $\binom{p+1}3$ in number only if some disk visits distinct pegs $A\to B\to C\to D$, a larger disk also traverses each pair it uses, and at least one of $AC,AD,BC,BD$ has no one-move disk. [Lean gives a quantitative obstruction](../../lean/HanoiShortSupport.lean) for arbitrary peg counts.
+
+[**Six-peg tower transfers through 72 disks**](six-through-72.md) gives $H_6(71)=801$ and $H_6(72)=833$ by a manuscript argument and finite checks. Lean verifies the exact five-peg cost $\min_{a+b=m}(F_5(a)+F_4(b))$ for parking on two prescribed pegs at every size.
+
+[**Six pegs through 70 disks**](free-slots.md) gives a computer-assisted proof including $H_6(70)=769$ and $\Gamma_6(70)=195$. Lean verifies the implication from a five-peg premise checked by two exhaustive searches. The general inequality $H_p(n)\ge4\Gamma_p(n)-2p+1$ is unconditional in Lean.
+
+For the [first six-peg failure](six-peg-cutoff.md), the numerical bound is **186,229,582 disks** in the manuscript. See the [scalar checker](../../checks/verify-six-peg-cutoff.py) and [partial Lean verification](../../lean/HanoiSixCutoff.lean).
+
+The [six-peg essential-path estimates](six-grosu.md) bound the shortfall from Grosu’s prediction. The disk cutoff for this question remains open.
 
 ## Replay and shared disks
+
+[Three shared disks on six pegs](replay-triple.md) covers $l\ge5$ using a four-peg improvement of up to three moves and [a small finite check](../../checks/verify-replay-excursion.py). Together with the first level and smaller overlaps, the manuscripts require at least four shared disks in any failure. This step has not been formalized in Lean.
+
+[One extra move on four pegs](replay-detour.md) gives a manuscript argument for overlap two on six pegs at every slope. [Lean](../../lean/HanoiReplayDetour.lean) checks the strengthened base case for arbitrary peg counts.
+
+[The first six-peg price](six-price-zero.md) uses the two-disk manuscript and external searches. Higher indices remain open. See the [reduction using the same indices on each peg count](general-replay-finite.md) and its [Lean example](../../checks/CheckReplayBand.lean).
+
+[Necessary conditions after erasing shared disks](replay-residue.md) proves the six-peg replay inequality at every slope when at most one disk moves on both arms. It also gives necessary conditions on disk ranks and peg visits for a failure with two or more shared disks.
+
+[Finite tests at each slope](general-replay-finite.md) gives the Lean reduction beyond five pegs, the open six-peg tests and a criterion for reordering disks.
 
 A replay selects unordered peg pairs in their original order and realizes them as a legal path. A shared disk moves on both arms of a cut. The drafts below need independent review. The tests cover the listed calculations and instances.
 
@@ -35,7 +59,7 @@ A replay selects unordered peg pairs in their original order and realizes them a
 
 **Five-peg optimality through 39 in the manuscript.** A four-peg certificate bounds how many disks can move one to three times. Omitting each peg in turn proves $\Gamma_5(n)\ge4n-50$. [Tracking a minimal subset of disks](five-peg-36-37.md) then gives 383 moves at 36 disks and 415 at 37. [Tracking with terminal conditions](five-peg-38.md) gives 447 at 38. [Selecting boards at large moves](five-peg-snapshots.md) gives 479 moves at 39 and $H_5(n)\ge24n-457$ for every $n\ge39$. [Proof, limits and commands](through-35.md) · [Global approaches and counterexamples](../../checks/global-routes/)
 
-**Essential paths at the cubic boundary.** For $J=\binom{p+1}3$ and $p\ge4$, each of the next three disks after $J$ costs exactly four more moves when both endpoints are free. The third increment uses a reduction to at most six pegs and finite certificates checked with Lean. The earlier certificate gives $118\le\Gamma_5(42)\le146$. [The all-size theorem gives equality at 146](../../checks/CheckFivePeg.lean). [Proof, numerical examples and certificate checks](general-peg-short-trips.md)
+[**Nine increments beyond the cubic boundary**](offset-nine.md) gives $\Gamma_p(J+t)\ge2J-\binom p2+3t+\min(t,9)$ for $J=\binom{p+1}3$ and $p\ge4$. For $p\ge5$ equality holds through $t=9$, giving tower optimality through $J+9$ and $H_8(93)=689$. The computer-assisted proof uses an [assignment for one unmarked pair per support](single-gap.md), searches on up to five pegs, enumeration of vacant triples and 35 Boolean certificates in total. [Eighth increment](offset-eight.md) · [Seventh increment](offset-seven.md) · [First six increments](offset-six.md) · [Separate proof of five increments](offset-five.md) · [Three increments and disjoint defects](general-peg-short-trips.md)
 
 **Finite searches.** The computation reduces a complete tower transfer to two evacuations and one largest-disk move. Deleting a frequently moved disk maps a candidate short evacuation to a smaller one. The search reinserts a disk of each possible rank and keeps only states reachable within the prescribed budget. The notes report exact transfer lengths through 26 disks and give examples showing why deleting a fixed number of disks cannot recover every required increment at larger sizes. [English search guide](finite-search.md) · [Japanese research notebook](../README.md)
 
@@ -47,7 +71,7 @@ A replay selects unordered peg pairs in their original order and realizes them a
 
 ## Essential paths at the same disk count
 
-The December 12 manuscript derives $H_p(n)\ge4\Gamma_p(n)-2p+1$ for $p\ge3$. Here is the argument for $n\ge2$. In a shortest evacuation of $n-1$ disks, write $E$ for the length and order the $g\le p-2$ occupied destinations by increasing bottom disk. Each bottom is the largest disk ever to visit its peg. Otherwise the largest visitor could have stayed there from its first arrival, saving moves.
+The [Lean proof](free-slots.md) works with an arbitrary path from a tower that moves every disk. The December 12 manuscript derives $H_p(n)\ge4\Gamma_p(n)-2p+1$ for $p\ge3$. Here is the argument for $n\ge2$. In a shortest evacuation of $n-1$ disks, write $E$ for the length and order the $g\le p-2$ occupied destinations by increasing bottom disk. Each bottom is the largest disk ever to visit its peg. Otherwise the largest visitor could have stayed there from its first arrival, saving moves.
 
 Split the ranks into consecutive groups ending at those bottoms. Group $i$ has $n_i$ disks and can use only $q_i=p-i+1$ pegs. Start each group in its configuration just before its bottom first leaves the source, deleting that group's earlier moves. These cuts occur in increasing order. At every retained move, all smaller disks are already following their original trajectories, so the move remains legal. Every disk still moves because its eventual bottom was on the source at its group's cut and needed to land underneath it. Append one new largest disk move between the two empty pegs.
 

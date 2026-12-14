@@ -32,27 +32,6 @@ theorem Score.empty (le : L ≤ w.length + D) : Score μ w L D :=
 theorem Plays.keep (play : Plays n w) (le : L ≤ μ*n + D) : Score μ w L D :=
   ⟨n,w,play,.refl _,by omega⟩
 
-theorem Avoids.sub {P : Fin p} (h : Avoids P w) (inc : t.Sublist w) : Avoids P t :=
-  fun e he => h e (inc.subset he)
-
-theorem Avoids.step {P a b : Fin p} (h : Avoids P (edge a b::w)) :
-    (a ≠ P ∧ b ≠ P) ∧ Avoids P w := by
-  have hh := h _ List.mem_cons_self
-  refine ⟨?_,fun e he => h e (List.mem_cons_of_mem _ he)⟩
-  unfold edge at hh
-  split at hh <;> simp only at hh <;> omega
-
-theorem Avoids.start {P : Fin p} {c : Board n p} {xs : List (Move n p)}
-    (h : Avoids P (word c xs)) {i : Fin n} (v : Visits xs i) : c i ≠ P := by
-  induction xs generalizing c with
-  | nil => simp [Visits] at v
-  | cons a xs ih =>
-    rw [word] at h
-    by_cases eq : i = a.1
-    · exact eq.symm ▸ h.step.1.1
-    · have a' := ih h.step.2 (((visits_cons ..).mp v).resolve_left (Ne.symm eq))
-      simpa [place,eq] using a'
-
 def liftPeg (P : Fin (k+2)) (a : Fin (k+1)) : Fin (k+2) :=
   if a.val < P.val then ⟨a.val, by omega⟩ else ⟨a.val+1, by omega⟩
 
@@ -160,16 +139,6 @@ theorem Support.freeOff {K B : Nat} (s : Support (k+1) μ K) (hp : 2 ≤ k+1)
   induction xs generalizing c with
   | nil => rfl
   | cons a xs ih => simp [high,word,ih]
-
-theorem high_sub (r : Nat) (c : Board n p) (xs : List (Move n p)) :
-    (high r c xs).Sublist (word c xs) := by
-  induction xs generalizing c with
-  | nil => exact .refl _
-  | cons a xs ih =>
-    simp only [high,word]
-    split
-    · exact .cons _ (ih _)
-    · exact .cons₂ _ (ih _)
 
 /-- A visit is a board observation, possibly the initial or final board. -/
 def AtPeg (c : Board n p) (xs : List (Move n p)) (i : Fin n) (P : Fin p) : Prop :=

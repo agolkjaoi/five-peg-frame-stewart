@@ -91,7 +91,7 @@ def interchangeable(a, b, missing, empty, supports):
 
 
 def make_problem(pegs, missing_singles, empty_labels, supports=None, three_count=None,
-                 free_order=False, local_caps=False):
+                 free_order=False, local_caps=False, *, all_directions=False):
     pairs = list(itertools.combinations(range(pegs), 2))
     triples = list(itertools.combinations(range(pegs), 3))
     routes = []
@@ -102,15 +102,15 @@ def make_problem(pegs, missing_singles, empty_labels, supports=None, three_count
     for pair in pairs:
         if pair not in missing_singles:
             singles[pair] = len(routes)
-            allow_reverse = free_order and not interchangeable(
-                *pair, missing_singles, empty_labels, supports or ())
+            allow_reverse = all_directions or (free_order and not interchangeable(
+                *pair, missing_singles, empty_labels, supports or ()))
             routes.append([pair, pair[::-1]] if allow_reverse else [pair])
     triple_owners = {}
     for triple in triples:
         if triple in empty_labels:
             continue
         triple_owners[triple] = len(routes)
-        if all(pair in singles for pair in itertools.combinations(triple, 2)):
+        if not all_directions and all(pair in singles for pair in itertools.combinations(triple, 2)):
             # With all three singles, the initial peg precedes the final
             # peg in their topological order.
             routes.append([w for w in itertools.permutations(triple)
@@ -129,7 +129,7 @@ def make_problem(pegs, missing_singles, empty_labels, supports=None, three_count
     defects = [set(s) for s in (*missing_singles, *empty_labels)]
     # Four-peg runs establish the base lower bound without using it.
     intact = [set(s) for s in itertools.combinations(range(pegs), 4)
-              if pegs > 4 and not any(bad.issubset(s) for bad in defects)]
+              if not all_directions and pegs > 4 and not any(bad.issubset(s) for bad in defects)]
     number = len(missing_singles) + 2 * len(empty_labels) + 1 if three_count is None else three_count
     expensive = []
     for index in range(number):
@@ -193,7 +193,7 @@ def make_problem(pegs, missing_singles, empty_labels, supports=None, three_count
 
     # On each filled triangle the five events alternate. Direct clauses
     # save the solver from re-deriving this on every triangle.
-    for triple, d in triple_owners.items():
+    for triple, d in (() if all_directions else triple_owners.items()):
         if all(pair in singles for pair in itertools.combinations(triple, 2)):
             for bit, (a, b, c) in zip(choices[d], routes[d]):
                 incident = [singles[edge(b, c)], singles[edge(a, c)], singles[edge(a, b)]]
@@ -210,7 +210,7 @@ def make_problem(pegs, missing_singles, empty_labels, supports=None, three_count
 
     # An arriving singleton cannot arrive before a departing singleton
     # leaves the same peg.
-    for first in singles.values():
+    for first in (() if all_directions else singles.values()):
         for second in singles.values():
             if first == second:
                 continue

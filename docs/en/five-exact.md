@@ -49,6 +49,30 @@ The [lower group](../../lean/HanoiReplayWindow.lean) starts at its bottom's depa
 
 The formal chain is `observation_price → mixed_price → right_price → qFive`, followed by the [two exact theorems](../../lean/HanoiReplayFiveExact.lean). Induction uses the preceding slope at **every** disk count. This removes the replay-size cap discussed in the manuscript. The proof does not establish every stronger auxiliary claim in that draft or settle arbitrary peg counts.
 
+## Parking on two prescribed pegs
+
+The exact cost of parking a five-peg tower of $m$ disks on two prescribed pegs off the source is $\min_{a+b=m}(F_5(a)+F_4(b))$. [`five_parking_exact`](../../lean/HanoiParkingExtension.lean) constructs two successive split plans and proves a matching lower bound for every legal path to those pegs. All pegs may be used along the way. No external cap is needed.
+
+For example, after parking 23 disks in $D$ moves, transfer four extra larger disks on the three free pegs, then reverse the parking path with the source and target exchanged. Thus $223=H_5(27)\le2D+15$, giving $D\ge104$. Transfers of 17 and 6 disks attain 104. See the [general argument](six-through-72.md), [Japanese guide](../../output/pdf/five-peg-final-proof-ja.pdf) on pages 25–26 and [audit](../../checks/CheckParkingExtension.lean).
+
+~~~sh
+lake build
+lake env lean checks/CheckParkingExtension.lean
+lake env lean --run checks/ReplayFiveKernel.lean general
+~~~
+
+## Direct comparison at the same size
+
+The [24-page Japanese guide](../../output/pdf/five-peg-proof-guide-ja.pdf) starts with a six-disk configuration. The [same-size Lean check](../../checks/CheckFiveDirect.lean) combines the lower bound from `qFive`, a path clipped from a tower and the split construction. For $n\ge4$ these give
+
+$$
+F_5(n)+9\le 4\Gamma_5(n)\le H_5(n)+9\le F_5(n)+9.
+$$
+
+Run `lake build HanoiTowerClip` and `lake env lean checks/CheckFiveDirect.lean`. The proof of `same_n` uses the supporting lines directly. The example `twenty_seven` needs only the first doubling to slope four.
+
+Pages 27–28 of the [Japanese guide](../../output/pdf/five-peg-final-proof-ja.pdf) give another way to finish. [`same_size`](../../lean/HanoiTowerClip.lean) gives $H_p(n)\ge4\Gamma_p(n)-2p+1$ for every $p\ge3$. For example, $\Gamma_5(27)\ge4\cdot27-50=58$ already implies $H_5(27)\ge223$. The original proof via 42 disks is independent of this argument. See the [proof of the comparison](free-slots.md#2-from-essential-paths-to-tower-distance-at-the-same-size).
+
 ## Corollary for successive clearings
 
 Let $R_5(L)$ minimize the length of a path on $L$ disks clearing $(0,4),(0,3),(0,2),(0,1)$ at four successive times including the endpoints. The times may coincide. Every original disk has to move since each peg is empty at least once. Put four new, larger disks on peg 0 underneath the original board. At each observation send the smallest remaining new disk from 0 to the other empty peg. These four moves are legal and cannot obstruct the original disks. Thus

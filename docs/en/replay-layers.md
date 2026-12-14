@@ -4,6 +4,8 @@
 
 This research note proves cases of the intermediate inequality $Q_p$ for arbitrary peg count, conditional on the free-arm bound at the preceding peg count. It also disproves the unrestricted preparation assertion $V_3$ in the earlier note. The counterexample is specific to that auxiliary assertion. The Frame–Stewart problem remains open in this work.
 
+The [formal proof for zero or one shared disk](replay-residue.md) now gives these cases unconditionally for six pegs, using the [five-peg result](five-exact.md). The other arguments below retain their stated hypotheses.
+
 ## 1. What a projection buys
 
 Keep the [notation of the preceding note](general-peg-replay.md#1-constants-and-statement). Each arm uses $q=p-1$ pegs, of which $d=q-1$ are exterior, i.e. accessible to both. Let $x,y,z$ count the disks active only on the left, only on the right, and on both. Write $m=x+y+z$. The two free bounds, when the active counts add up to $m$, fall short of $Q_p$ by exactly $K_d(\lambda)$.

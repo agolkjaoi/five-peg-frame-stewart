@@ -4,7 +4,9 @@
 
 **Update.** [Shared disks and ordered projections](replay-layers.md) gives a counterexample to unrestricted $V_3$ and a replacement using erasures. It covers disjoint active sets and one shared disk at any peg count, conditional on the lower-peg bounds. See also [the six-peg reduction for two shared disks](two-shared.md).
 
-**Research draft.** The reduction to $Q_p$ below works for arbitrary $p$. The main new cases are the suffix lemma and the six-peg case with disjoint active sets. The six-peg conclusions assume the lower-peg inequalities, including the unreviewed five-peg draft. There is an explicit remaining case in §6. Neither the five-peg draft nor this argument has been verified in Lean.
+**Current status.** [Slope induction and finite tests](general-replay-finite.md) removes the replay-size restriction. The five-peg theorem, the uncapped suffix lemma and the conditional reduction for arbitrary peg counts have Lean proofs.
+
+**Scope of this earlier draft.** This version uses a cap on replay size. The later [five-peg proof](five-exact.md) uses uncapped replay. For the six-peg question raised in §6, see the [Lean results for at most one shared disk](replay-residue.md) and the subsequent manuscripts for [two](replay-detour.md) and [three](replay-triple.md).
 
 ## 1. Constants and statement
 

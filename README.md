@@ -22,19 +22,51 @@ lake env lean --run checks/ReplayFiveKernel.lean
 
 The [statement check](checks/CheckFivePeg.lean) prints the move rules and theorem types, proves that the split costs satisfy the usual minimum recurrences, and reports the axioms. Both main theorems use only `propext`, `Classical.choice` and `Quot.sound`. The [kernel check](checks/ReplayFiveKernel.lean) rechecks the proof declarations over a fresh Lean environment with `Init` and `Std`. The proof requires no finite search, numerical cutoff or external mathematical hypothesis.
 
-[**How to review the proof**](docs/en/five-exact.md) · [Mathematical argument](docs/en/grosu-replay.md) · [Four-peg results](lean/HanoiReplayFourExact.lean)
+[**Japanese illustrated guide (24 pages)**](output/pdf/five-peg-proof-guide-ja.pdf) · [Earlier guide via propagation (28 pages)](output/pdf/five-peg-final-proof-ja.pdf) · [**How to review the proof**](docs/en/five-exact.md) · [Mathematical argument](docs/en/grosu-replay.md) · [Four-peg results](lean/HanoiReplayFourExact.lean)
 
 The Lean proof cuts a path into two parts and replays subsequences of peg pairs. Induction on the slope of the lower bound allows arbitrary replay sizes. The manuscript also discusses a stronger restriction on these sizes. Independent review of the formal statement and the exposition is welcome.
 
 **Successive clearings.** [`five_successive`](lean/HanoiReplaySuccessive.lean) gives $4R_5(L)\ge F_5(L+4)-7$ for every $L\ge0$ by adding four larger disks. Run `lake build HanoiReplaySuccessive` for this corollary.
 
-## Other research questions
+**A direct proof at the same disk count.** The [24-page guide](output/pdf/five-peg-proof-guide-ja.pdf) and its [Lean check](checks/CheckFiveDirect.lean) combine the lower bound on essential paths with a [comparison valid on any number of pegs](lean/HanoiTowerClip.lean). For $n\ge4$ the endpoints of this chain agree.
+
+$$
+F_5(n)+9\le 4\Gamma_5(n)\le H_5(n)+9\le F_5(n)+9.
+$$
+
+For example, $\Gamma_5(27)\ge58$ gives $H_5(27)\ge223$. To verify this route, run `lake build HanoiTowerClip` and `lake env lean checks/CheckFiveDirect.lean`. The [two-peg parking theorem](docs/en/five-exact.md#parking-on-two-prescribed-pegs) also holds for every five-peg tower size.
+
+## Beyond five pegs
+
+The all-size question for six or more pegs remains open here. The [research guide](docs/en/README.md) separates Lean theorems, externally checked finite premises and manuscript arguments.
+
+| Problem | Current result | Evidence |
+| --- | --- | --- |
+| Six-peg tower transfers | Through 72 disks. The first failure, if any, lies between 73 and 186,229,582 in the manuscripts. | [Through 70](docs/en/free-slots.md) uses two independent searches and a Lean implication. [71–72](docs/en/six-through-72.md) and the [upper bound](docs/en/six-peg-cutoff.md) include arguments outside Lean. |
+| Six-peg essential paths | Exact through 70 disks. The first-failure cutoff for this problem is open. | [Loss estimates and integer checks](docs/en/six-grosu.md) |
+| Seven-peg towers and essential paths | Through 126 disks | [Two finite searches and a Lean implication](docs/en/offset-six.md) |
+| Arbitrary $p\ge5$ | Tower optimality through $\binom{p+1}{3}+9$ disks | [Manuscript with finite checks and LRAT certificates](docs/en/offset-nine.md) |
+
+### Replay inequalities and related results
+
+[**Three shared disks on six pegs**](docs/en/replay-triple.md) gives a computer-assisted manuscript proof of the replay inequality at every level $l\ge5$ for overlap three. The finite step checks 431 projections of at most four moves each. Together with the [first level](docs/en/six-price-zero.md) and smaller overlaps, the manuscript arguments require at least four shared disks in any failure. The general six-peg inequality remains open.
+
+[**Two shared disks on six pegs**](docs/en/replay-detour.md) gives a manuscript proof of the replay inequality at every slope for overlap two. The [Lean base case](lean/HanoiReplayDetour.lean) adds one move to $2n-\binom p2$ for each arrival of a disk on a peg it has already visited. The higher-slope argument uses a strict four-peg suffix estimate.
+
+[**Seven pegs through 126 disks**](docs/en/offset-six.md) gives a computer-assisted proof of $\Gamma_7(n)\ge4n-133$ for every $n$, with $H_7(126)=1{,}471$ and $\Gamma_7(126)=371$. Two exhaustive searches check the five-peg, eleven-disk premise. [Lean](lean/HanoiClearPairs.lean) verifies the implication.
+
+[**Disks making at most three moves**](docs/en/middle-triple.md) can exceed $\binom{p+1}3$ in number only if some disk visits distinct pegs $A\to B\to C\to D$, a larger disk also traverses each pair it uses, and at least one of $AC,AD,BC,BD$ has no one-move disk. [Lean gives a quantitative obstruction](lean/HanoiShortSupport.lean) for arbitrary peg counts.
+
+[**Six-peg tower transfers through 72 disks**](docs/en/six-through-72.md) gives $H_6(71)=801$ and $H_6(72)=833$ by a manuscript argument and finite checks. Lean verifies the exact five-peg cost $\min_{a+b=m}(F_5(a)+F_4(b))$ for parking on two prescribed pegs at every size.
+
+[**Six pegs through 70 disks**](docs/en/free-slots.md) gives a computer-assisted proof including $H_6(70)=769$ and $\Gamma_6(70)=195$. Lean verifies the implication from a five-peg premise checked by two exhaustive searches. The general inequality $H_p(n)\ge4\Gamma_p(n)-2p+1$ is unconditional in Lean.
 
 | Question | Where to start |
 | --- | --- |
 | Can a finite word problem suffice? | The earlier [conjecture P](docs/en/grosu-subwords.md) requires at most **212 active disks per arm**. This counts disks in an auxiliary problem. P remains open. |
 | How far does replay extend? | The [general reduction](docs/en/general-peg-replay.md) gives a sufficient inequality $Q_p$. Under the lower-peg assumptions, [ordered projections](docs/en/replay-layers.md) cover zero or one shared disk. A [counterexample](docs/en/replay-layers.md#4-why-the-original-v3-is-false) rules out the unrestricted auxiliary lemma $V_3$. |
-| What remains on six pegs? | With exactly two shared disks, the [conditional argument](docs/en/two-shared.md) leaves an alternating pattern of peg ownership. This case and the general problem with more shared disks remain open. |
+| How large can the first six-peg failure be? | The [numerical reduction](docs/en/six-peg-cutoff.md) gives **186,229,582 disks** as a manuscript upper bound. Lean checks the changed-pair lemma, an essential-path seed and the conditional conversion to disk count. The [integer checker](checks/verify-six-peg-cutoff.py) covers the scalar inequalities. |
+| What remains in six-peg replay? | The [index-zero manuscript](docs/en/six-price-zero.md) uses the two-disk reduction and 43 external exclusions. Index one remains open. [Lean](lean/HanoiReplayBand.lean) shows that the second test and a five-peg capacity bound would give optimality through 126 disks. |
 
 ## Earlier bounds and finite searches
 
@@ -63,11 +95,11 @@ For fixed $p\ge5$, a manuscript argument excludes a first failure at all suffici
 
 A separate argument reduces the conjecture for **all peg counts** to a relative lower bound along one sequence of transfers with $m+3$ pegs. A single counterexample saves a positive fraction of the FS cost on every sufficiently large member of the sequence. Lean verifies the finite propagation inequality and the implication $\Gamma_5(42)\ge146\Rightarrow H_5(27)=223$. The limiting argument is in the manuscript. The general relative bound remains open. [The new proof](checks/CheckFivePeg.lean) gives the exact value $\Gamma_5(42)=146$. [Proof and the 27-disk example](docs/en/general-peg-propagation.md)
 
-For essential paths with free endpoints, put $J=\binom{p+1}3$. Each of the first **three** disks beyond $J$ adds exactly four moves for every $p\ge4$. At the third offset the exact costs on five, six and seven pegs are 42, 67 and 103. The manuscript reduces the third offset to boards with at most six pegs and uses finite proofs checked by Lean's LRAT checker. The four-peg certificate alone gives **$118\le\Gamma_5(42)\le146$**. At arbitrary offsets the slope-four lower bound holds whenever the missing-single pairs and unused triples are pairwise disjoint. [Proofs and certificate checks](docs/en/general-peg-short-trips.md)
+[**Nine increments beyond the cubic boundary**](docs/en/offset-nine.md) gives $\Gamma_p(J+t)\ge2J-\binom p2+3t+\min(t,9)$ for $J=\binom{p+1}3$ and $p\ge4$. For $p\ge5$ equality holds through $t=9$, giving tower optimality through $J+9$ and $H_8(93)=689$. The computer-assisted proof uses an [assignment for one unmarked pair per support](docs/en/single-gap.md), searches on up to five pegs, enumeration of vacant triples and 35 Boolean certificates in total. [Eighth increment](docs/en/offset-eight.md) · [Seventh increment](docs/en/offset-seven.md) · [First six increments](docs/en/offset-six.md) · [Separate proof of five increments](docs/en/offset-five.md) · [Three increments and disjoint defects](docs/en/general-peg-short-trips.md)
 
 For **every $p\ge3$**, Lean verifies FS optimality through **$\binom{p+1}{3}$ disks**. The proof counts the moves needed to evacuate a tower onto $q$ prescribed pegs. Beyond this range, any first counterexample must satisfy a further condition. For each occupied final peg $C$, disks ending outside $C$ must at some instant occupy every non-source peg. The instant can differ for each $C$. [Evacuation bound and first-counterexample condition](docs/en/general-peg-evacuation.md)
 
-The manuscript extends optimality to **$\binom{p+1}{3}+5$ disks for every $p\ge3$**, giving $H_6(40)=289$ and $H_7(61)=431$. With $J=\binom{p+1}{3}$ it gives $H_p(J+e)\ge F_p(J)+12e+4\min(e,5)$ for all $e\ge0$. The induction uses Bousch's four-peg result and the project's five-peg bounds. Lean verifies the cut, matching, peg replay and tracking lemmas, including the simultaneous replacement of several two-move visits by direct moves. The general interval count and the final induction are manuscript proofs. [Fifth disk and a split test at any level](docs/en/general-peg-fifth-disk.md) · [First four disks beyond the boundary](docs/en/general-peg-outside-intervals.md)
+An earlier independent argument gives optimality through **$\binom{p+1}{3}+5$ disks for every $p\ge3$**, giving $H_6(40)=289$ and $H_7(61)=431$. With $J=\binom{p+1}{3}$ it gives $H_p(J+e)\ge F_p(J)+12e+4\min(e,5)$ for all $e\ge0$. The induction uses Bousch's four-peg result and the project's five-peg bounds. Lean verifies the cut, matching, peg replay and tracking lemmas, including the simultaneous replacement of several two-move visits by direct moves. The general interval count and the final induction are manuscript proofs. [Fifth disk and a split test at any level](docs/en/general-peg-fifth-disk.md) · [First four disks beyond the boundary](docs/en/general-peg-outside-intervals.md)
 
 At any FS level, consider the large moves needed before a given peg can finish receiving large disks. Moves using disjoint pegs may be postponed. If that history leaves two or more pegs available, fictitious small disks can wait on several pegs at once. This gives a lower bound on the actual large moves and excludes one class of candidates at six pegs and 41 disks. Lean checks the reordering and the lower bound for arbitrary peg and disk counts. [Proof, first-counterexample condition and 41-disk example](docs/en/general-peg-move-order.md)
 
@@ -92,6 +124,10 @@ python checks/verify-general-replay.py
 python checks/verify-replay-layers.py
 python checks/verify-virtual-obstruction.py
 python checks/verify-two-shared.py
+python -S checks/verify-replay-detour.py
+python -S checks/verify-replay-triple.py
+python -S checks/verify-replay-excursion.py
+python -S checks/verify-replay-excursion-alt.py
 ~~~
 
 To reproduce the 35-disk argument, use Python 3 and the pinned drat-trim checker. The remaining Python scripts use the Python standard library. [Requirements and commands](docs/en/through-35.md#reproduction-and-scope)
