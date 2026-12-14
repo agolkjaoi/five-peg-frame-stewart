@@ -2,6 +2,8 @@
 
 **English** · [日本語](README.ja.md)
 
+**Six-peg proof candidate for review** · [Manuscript](docs/en/six-replay-five.md) · [Verification instructions](output/review/START-HERE.md) · [Download the review ZIP](https://raw.githubusercontent.com/agolkjaoi/five-peg-frame-stewart/main/output/review/six-peg-frame-stewart-review.zip)
+
 [**The main theorem**](lean/HanoiReplayFiveExact.lean) proves that the minimum number of legal moves between two distinct tower pegs is $H_5(n)=F_5(n)$ for **every** $n\ge0$. It also gives $4\Gamma_5(n)=F_5(n)+9$ for $n\ge4$. Here $\Gamma_5$ minimizes the length of a path that moves every disk at least once, with both endpoints free.
 
 | Lean theorem in `Hanoi.Replay` | What it proves |
@@ -38,18 +40,20 @@ For example, $\Gamma_5(27)\ge58$ gives $H_5(27)\ge223$. To verify this route, ru
 
 ## Beyond five pegs
 
-The all-size question for six or more pegs remains open here. The [research guide](docs/en/README.md) separates Lean theorems, externally checked finite premises and manuscript arguments.
+The [six-peg proof candidate](docs/en/six-replay-five.md) gives an all-size argument for review. The geometric reductions are at manuscript stage. The [research guide](docs/en/README.md) separates Lean theorems, external finite checks and manuscript arguments.
 
 | Problem | Current result | Evidence |
 | --- | --- | --- |
-| Six-peg tower transfers | Through 72 disks. The first failure, if any, lies between 73 and 186,229,582 in the manuscripts. | [Through 70](docs/en/free-slots.md) uses two independent searches and a Lean implication. [71–72](docs/en/six-through-72.md) and the [upper bound](docs/en/six-peg-cutoff.md) include arguments outside Lean. |
-| Six-peg essential paths | Exact through 70 disks. The first-failure cutoff for this problem is open. | [Loss estimates and integer checks](docs/en/six-grosu.md) |
+| Six-peg tower transfers | All sizes in a computer-assisted manuscript, awaiting review. | [Proof map](docs/en/six-replay-five.md) and [conditional Lean implication](lean/HanoiSixReplayConclusion.lean). The earlier [through 72](docs/en/six-through-72.md) argument is separate. |
+| Six-peg essential paths | The same manuscript gives $4\Gamma_6(n)=F_6(n)+11$ for $n\ge5$. | [Moving the observation](docs/en/six-replay-six.md), [nine shares](checks/verify-six-replay-five.py) and [five-peg capacity](docs/en/free-slots.md). |
 | Seven-peg towers and essential paths | Through 126 disks | [Two finite searches and a Lean implication](docs/en/offset-six.md) |
 | Arbitrary $p\ge5$ | Tower optimality through $\binom{p+1}{3}+9$ disks | [Manuscript with finite checks and LRAT certificates](docs/en/offset-nine.md) |
 
 ### Replay inequalities and related results
 
-[**Three shared disks on six pegs**](docs/en/replay-triple.md) gives a computer-assisted manuscript proof of the replay inequality at every level $l\ge5$ for overlap three. The finite step checks 431 projections of at most four moves each. Together with the [first level](docs/en/six-price-zero.md) and smaller overlaps, the manuscript arguments require at least four shared disks in any failure. The general six-peg inequality remains open.
+[**Six pegs at every positive index**](docs/en/six-replay-five.md) combines the [multi-interval argument](docs/en/six-replay-slopes.md), [level 7](docs/en/six-replay-seven.md) and [level 6](docs/en/six-replay-six.md) with the last price of weight four. The [Lean conclusion](lean/HanoiSixReplayConclusion.lean) assumes `FiveCap` and the positive-index prices. These premises are external to that proof. A [rank update on arbitrary peg counts](docs/en/replay-profile.md) gives a separate way of combining successive observations.
+
+[**Three shared disks on six pegs**](docs/en/replay-triple.md) gives a computer-assisted manuscript proof of the replay inequality at every level $l\ge5$ for overlap three. The finite step checks 431 projections of at most four moves each. Together with the [first level](docs/en/six-price-zero.md) and smaller overlaps, the manuscript arguments require at least four shared disks in any failure. The later argument handles the remaining overlaps on paper.
 
 [**Two shared disks on six pegs**](docs/en/replay-detour.md) gives a manuscript proof of the replay inequality at every slope for overlap two. The [Lean base case](lean/HanoiReplayDetour.lean) adds one move to $2n-\binom p2$ for each arrival of a disk on a peg it has already visited. The higher-slope argument uses a strict four-peg suffix estimate.
 
@@ -65,8 +69,8 @@ The all-size question for six or more pegs remains open here. The [research guid
 | --- | --- |
 | Can a finite word problem suffice? | The earlier [conjecture P](docs/en/grosu-subwords.md) requires at most **212 active disks per arm**. This counts disks in an auxiliary problem. P remains open. |
 | How far does replay extend? | The [general reduction](docs/en/general-peg-replay.md) gives a sufficient inequality $Q_p$. Under the lower-peg assumptions, [ordered projections](docs/en/replay-layers.md) cover zero or one shared disk. A [counterexample](docs/en/replay-layers.md#4-why-the-original-v3-is-false) rules out the unrestricted auxiliary lemma $V_3$. |
-| How large can the first six-peg failure be? | The [numerical reduction](docs/en/six-peg-cutoff.md) gives **186,229,582 disks** as a manuscript upper bound. Lean checks the changed-pair lemma, an essential-path seed and the conditional conversion to disk count. The [integer checker](checks/verify-six-peg-cutoff.py) covers the scalar inequalities. |
-| What remains in six-peg replay? | The [index-zero manuscript](docs/en/six-price-zero.md) uses the two-disk reduction and 43 external exclusions. Index one remains open. [Lean](lean/HanoiReplayBand.lean) shows that the second test and a five-peg capacity bound would give optimality through 126 disks. |
+| What was the earlier six-peg tower cutoff? | The [numerical reduction](docs/en/six-peg-cutoff.md) gives **186,229,582 disks** as a manuscript upper bound. Lean checks the changed-pair lemma, an essential-path seed and the conditional conversion to disk count. The [integer checker](checks/verify-six-peg-cutoff.py) covers the scalar inequalities. |
+| What still needs verification on six pegs? | The [proof candidate](docs/en/six-replay-five.md) needs independent review, especially the [asymmetric price](docs/en/replay-corner.md) and the path-to-integer reductions. The separate [index-zero proof](docs/en/six-price-zero.md) with 43 exclusions is unnecessary for this route. |
 
 ## Earlier bounds and finite searches
 

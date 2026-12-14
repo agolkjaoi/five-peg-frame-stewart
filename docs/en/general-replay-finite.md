@@ -2,9 +2,13 @@
 
 [日本語](../general-replay-finite.md) · [Five-peg proof](five-exact.md) · [Slope induction](../../lean/HanoiReplayGeneral.lean) · [Finite reduction](../../lean/HanoiReplayFinite.lean) · [Further constraints on shared disks](replay-residue.md)
 
-**Status.** Lean connects the proved results for three through five pegs to a sufficient condition for all higher peg counts. For each fixed peg count and slope only finitely many pairs of paths remain. There are infinitely many slopes. The [first six-peg price](six-price-zero.md) has a computer-assisted manuscript argument. Sections 1–3 describe formalized implications. Section 4 gives a manuscript criterion and sample checks for a class of pairs.
+[Two cuts for six pegs](replay-packets.md) use the [four-peg correction term](replay-corner.md) to rule out fixed overlaps at sufficiently high levels in the manuscript.
 
-A [separate computer-assisted argument](free-slots.md) gives both exact costs through 70 disks on six pegs. The [extension through 72 disks](six-through-72.md) concerns tower transfers. The next six-peg replay price remains open. Its [remaining cases](replay-triple.md#7-a-stronger-restriction-at-the-second-price) require at least four shared disks below the smallest exclusive disk on the common pegs, according to the manuscript.
+**Status.** Lean connects the proved results for three through five pegs to a sufficient condition for all higher peg counts. For each fixed peg count and slope only finitely many pairs of paths remain. There are infinitely many slopes in the general reduction. For six pegs a [later manuscript](six-replay-five.md) gives a proof candidate at every level $l\ge5$. The [first six-peg price](six-price-zero.md) has a computer-assisted manuscript argument. Sections 1–3 describe formalized implications. Section 4 gives a manuscript criterion and sample checks for a class of pairs.
+
+A [separate computer-assisted argument](free-slots.md) gives both exact costs through 70 disks on six pegs. The [extension through 72 disks](six-through-72.md) concerns tower transfers. An earlier reduction of the next six-peg price showed that [possible failures](replay-triple.md#7-a-stronger-restriction-at-the-second-price) require at least four shared disks below the smallest exclusive disk on the common pegs, according to the manuscript.
+
+[Prescribed clearances](prescribed-clearance.md) give a direct bound on small-disk costs for the step from slope four to eight on six pegs. The gain is exact for words on at most three pegs and beats replay by three moves in a five-peg example. The bound needed for all pairs remains open.
 
 ## 1. Induction on the slope
 

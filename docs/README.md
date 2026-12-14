@@ -2,9 +2,13 @@
 
 [English research guide](en/README.md) · [Finite search instructions in English](en/finite-search.md)
 
-2026年11月18日作成、12月14日追記　計算研究ノート
+2026年11月18日作成、12月15日追記　計算研究ノート
 
 初めて読む方には[同じ枚数で全枚数証明を追う図解PDF](../output/pdf/five-peg-proof-guide-ja.pdf)と[全枚数証明の読み方](five-exact.md)を用意した。[伝播を使う証明の解説PDF](../output/pdf/five-peg-final-proof-ja.pdf)、[当初の上限を解説する図解PDF](../output/pdf/five-peg-large-cutoff-guide-ja.pdf)、[現在の結果一覧](../README.ja.md)も参照。各検算の実行場所は原稿のコマンド表記に従う。新しい検算はリポジトリのルートから実行する。
+
+[**6本杭の全枚数の証明候補**](six-replay-five.md)に証明の全体像、[整数と配置の検算](../checks/verify-six-replay-five.py)、[Lean の仮定の一覧](../lean/HanoiSixReplayConclusion.lean)をまとめた。経路の帰着や枚数上限の外部検査には独立の確認が必要である。
+
+[複数時刻で順位ごとの下界を更新する方法](replay-profile.md)では、局所的な全円盤移動の仮定の下で、任意の杭数での平均の公式を [Lean で検証した](../lean/HanoiReplayProfile.lean)。
 
 [**任意の杭数で境界から9枚先まで**](offset-nine.md)　$J=\binom{p+1}3$ と置くと、$p\ge4$ で $\Gamma_p(J+t)\ge2J-\binom p2+3t+\min(t,9)$ が成り立つ。$p\ge5,\ 0\le t\le9$ では等号となり、塔の移送も $J+9$ 枚まで最適となる。例えば8本杭93枚は689手。[印のない対が一つのときの割り当て](single-gap.md)と、5本以下の全探索、空き三つ組の列挙、計35件の不充足証明書を使う計算機援用の証明である。[8枚先までの証明](offset-eight.md)・[7枚先までの証明](offset-seven.md)・[6枚先までの証明](offset-six.md)・[5枚先までの別証明](offset-five.md)・[3枚先と欠けが互いに交わらない場合（英語）](en/general-peg-short-trips.md)
 
@@ -18,19 +22,37 @@
 
 [6本杭の最小反例の上界](six-peg-cutoff.md)では、証明原稿と数値検算で **186,229,582枚以下** まで絞った。[一部の Lean 検証](../lean/HanoiSixCutoff.lean)も含む。
 
-[6本杭の Grosu 予想](six-grosu.md)では予想値から何手短くなり得るかを評価した。最小反例の枚数上界は未解決。
+[6本杭の連続空け](r6-cutoff.md)は65枚まで予想値に一致する。上の範囲に塔移送の反例があれば、$R_6$ も **189,125,197枚以下** で破れることを [Lean で検証した](../lean/HanoiStar.lean)。$R_6$ 単独での最小反例の上界は未解決。
+
+[完全な塔からの交互退避](alternating.md)では、$(0,p-2),(0,p-1)$ を交互に空ける最短手数を、5本杭の全枚数・全回数で [Lean 検証した](../lean/HanoiAlternating.lean)。一般の杭数では塔移送の最適性から等式が従う。6本杭では塔移送の証明原稿を含めて67枚まで全回数で確定する。
+
+[6本杭の Grosu 予想との差の評価](six-grosu.md)から[段階7](six-replay-seven.md)、[段階6](six-replay-six.md)へと最小反例の上界を下げた。底の初出発後も経路を含められる一段の評価は [Lean 検証済み](../lean/HanoiReplaySlopes.lean)。
 
 ## 部分列再生と共有円盤
+
+[Replay の重み変更と両方向の退避](replay-frontier.md)では、共有円盤がほぼ全て動き終わる時刻を第1の切断まで早めた。共通杭を使い切る区間の評価により、段階518以上の反例候補では観測区間の全時刻で小円盤群の14枚以上が専用杭の外に必要となる。重みの変更と条件付きの塔の選択は [Lean で検証](../lean/HanoiReplayFrontier.lean)。切断と区間の評価は原稿段階。
+
+[6本杭の共有円盤と二つの切断](replay-packets.md)では、補助不等式の反例候補で共有円盤のうち $\binom l2-O(l\log l)$ 枚が切断前に共通4本で片側の移動を終えていることを示す。全ての固定共有枚数で高い段階を除外する。任意の4本杭の配置を $2F_4(n)$ 手以内で集める構成と一部の費用計算は [Lean で検証](../lean/HanoiReplayPackets.lean)。切断の適用は原稿段階。
+
+[4本杭の冒頭の余分な費用](replay-corner.md)では、3本杭の塔までの距離で補正項を表し、6本杭の途中に現れる4本杭の非対称な評価を全ての共有枚数に拡張する。Lean 未形式化。
+
+[1枚の検査で関所コストを判定する](replay-center.md)では、予備杭があるとき、重み4で最大の改善を得るための必要十分条件を任意の杭数で証明する。6本杭では最短9文字で50点を得る例があり、同じ列の通常の再生は11点。一般の重みでも実際の塔を強制する十分条件を与える。塔の下界と条件付きの計算は [Lean 検証済み](../lean/HanoiReplayCenter.lean)。
+
+[杭集合列を帰納法の対象にする](replay-gates.md)では、任意のサイズでの分割と合成、支持直線と1枚ずつの挿入不等式の同値性を [Lean で証明](../lean/HanoiReplayGates.lean)した。3本以下の射影の最適得点だけでは、重み4の得点差を復元できない。
+
+[仮想塔の途中で別の塔を動かす](replay-interrupt.md)では、所有者が L,R,L の順でも、共有円盤が最初の区間だけにあり1本の塔をなす場合を扱う。6本杭の傾き8で高さ6まで。複数時刻に拡張できる原稿であり、未形式化。
+
+[円盤ごとに観測時刻を変える Replay](replay-boundary.md) では、小さい円盤ほど長い入れ子の区間を再生できることを任意の杭数で [Lean 検証](../lean/HanoiReplayNested.lean) した。6本杭の第2段で小さい共有円盤が4枚なら、反例候補に $9\le k\le20$ と $u_1<s_2,\ u_2<s_3,\ u_3<s_4$ が必要になる。後者の応用は既存原稿に依存する。配置を引き継ぎながら複数の関所を結ぶための一様上界は未証明。
 
 [6本杭の共有3枚](replay-triple.md)では $l\ge5$ を扱う。4本杭の下界に最大3手を上乗せし、右の専用杭を経由する場合には[小物3枚の検査](../checks/verify-replay-excursion.py)を使う。第0段と共有2枚以下の原稿を合わせると再生不等式の反例には共有4枚以上が必要となる。Lean 未形式化。
 
 [4本杭の往復と6本杭の共有2枚](replay-detour.md)では、全段で共有2枚を扱う議論を示す。任意の杭数での戻り回数による下界は [Lean で検証済み](../lean/HanoiReplayDetour.lean)。傾きの帰納法と共有2枚への応用は証明原稿である。
 
-[6本杭の第0段](six-price-zero.md)は共有2枚の原稿と外部検査を使う。第1段以降は未解決。[各杭数で同じ段までに絞る帰着](general-replay-finite.md)と[検証例](../checks/CheckReplayBand.lean)も参照。
+[6本杭の第0段](six-price-zero.md)は共有2枚の原稿と外部検査を使う。[正の添字の原稿](six-replay-five.md)では代わりに5本杭の枚数上限を使う。[各杭数で同じ段までに絞る帰着](general-replay-finite.md)と[検証例](../checks/CheckReplayBand.lean)も参照。
 
 [共有円盤を消しても反例に必要な条件](replay-residue.md)では、6本杭の再生不等式で共有が1枚以下の場合を全段で証明し、共有が2枚以上の場合に必要な順位と移動の条件を導いた。
 
-[任意の杭数での再生と各段の有限候補](general-replay-finite.md)に、5本杭の定理から先の Lean 検証済みの帰着、6本杭の未解決条件、円盤の順位を付け直す方法をまとめた。
+[任意の杭数での再生と各段の有限候補](general-replay-finite.md)に、5本杭の定理から先の Lean 検証済みの帰着、6本杭で調べる条件、円盤の順位を付け直す方法をまとめた。
 
 元の移動から杭対を順番どおりに選び、別の合法手順として再生する。左右の両方の手順で動く円盤を共有円盤と呼ぶ。以下の証明案は独立した確認を要する。検算コードは個別の数値や手順を検査する。
 

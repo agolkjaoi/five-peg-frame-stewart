@@ -4,6 +4,10 @@
 
 For the all-size formal proof, start with the [Japanese guide at the same disk count (PDF)](../../output/pdf/five-peg-proof-guide-ja.pdf), the [review guide](five-exact.md) and [final statements](../../lean/HanoiReplayFiveExact.lean). A [second Japanese guide](../../output/pdf/five-peg-final-proof-ja.pdf) uses propagation. The [cutoff proof guide](cutoff.md) and [illustrated Japanese PDF](../../output/pdf/five-peg-large-cutoff-guide-ja.pdf) cover an earlier method. For runnable evidence at small sizes, start with the [finite search guide](finite-search.md). The [project overview](../../README.md) records verification status and reproduction commands.
 
+[**Six-peg proof candidate for all sizes**](six-replay-five.md) gives a proof map, [the scalar and corner tests](../../checks/verify-six-replay-five.py) and [the exact Lean hypotheses](../../lean/HanoiSixReplayConclusion.lean). The path reductions and the capacity exclusion still require external verification.
+
+[A rank-dependent estimate across observations](replay-profile.md) gives a [Lean proof](../../lean/HanoiReplayProfile.lean) of an averaging rule on any number of pegs under local activity and essential-path hypotheses.
+
 [**Nine increments for arbitrary peg counts**](offset-nine.md) gives tower optimality through $J+9$ for $p\ge5$, where $J=\binom{p+1}{3}$. The proof uses finite searches, the [assignment lemma](single-gap.md) and 35 unsatisfiability certificates. The full reduction remains a manuscript argument.
 
 [**Seven pegs through 126 disks**](offset-six.md) gives a computer-assisted proof of $\Gamma_7(n)\ge4n-133$ for every $n$, with $H_7(126)=1{,}471$ and $\Gamma_7(126)=371$. Two exhaustive searches check the five-peg, eleven-disk premise. [Lean](../../lean/HanoiClearPairs.lean) verifies the implication.
@@ -16,19 +20,35 @@ For the all-size formal proof, start with the [Japanese guide at the same disk c
 
 For the [first six-peg failure](six-peg-cutoff.md), the numerical bound is **186,229,582 disks** in the manuscript. See the [scalar checker](../../checks/verify-six-peg-cutoff.py) and [partial Lean verification](../../lean/HanoiSixCutoff.lean).
 
-The [six-peg essential-path estimates](six-grosu.md) bound the shortfall from Grosu’s prediction. The disk cutoff for this question remains open.
+[Successive clearings on six pegs](r6-cutoff.md) have the predicted cost through 65 disks. [Lean verifies](../../lean/HanoiStar.lean) that a tower failure in the range above would force a failure of $R_6$ by **189,125,197 disks**. A cutoff for $R_6$ alone remains open.
+
+The [earlier shortfall estimates](six-grosu.md) and successive cutoffs at [level 7](six-replay-seven.md) and [level 6](six-replay-six.md) precede the final manuscript. The [Lean descent](../../lean/HanoiReplaySlopes.lean) handles a cut with a tail after the first departure.
 
 ## Replay and shared disks
+
+[Changing the replay weight and restarting the tower](replay-frontier.md) moves the concentration of shared disks to the first cut. Counting consecutive intervals that cover all common pegs shows that at level 518 or above a failing pair must keep at least 14 low disks off the private peg throughout the observed prefix. The [Lean lemmas](../../lean/HanoiReplayFrontier.lean) cover the change of weight and the choice of tower given the event bound. The path reduction is a manuscript.
+
+[The shared disks at two cuts](replay-packets.md) shows that $\binom l2-O(l\log l)$ shares in a failing six-peg pair must finish on one side before the second cut, using just the four common pegs. This rules out any fixed overlap at sufficiently high levels. [Lean](../../lean/HanoiReplayPackets.lean) verifies gathering an arbitrary four-peg board in at most $2F_4(n)$ moves and some accounting. The cut argument is a manuscript.
+
+[The four-peg prefix bound](replay-corner.md) uses three-peg corner distances to extend the asymmetric four-peg estimate inside the six-peg argument to all overlap sizes. This step is not formalized.
+
+[A single disk detects the maximum clearance gain](replay-center.md) gives a necessary and sufficient test at weight four on any number of pegs with a spare peg. A shortest nine-letter word on six pegs gains 50 against 11 for ordinary replay. At higher weights there is a sufficient condition forcing an actual tower. [Lean](../../lean/HanoiReplayCenter.lean) checks the tower bound and conditional arithmetic.
+
+[Rank induction on ordered sets of empty pegs](replay-gates.md) gives [Lean proofs](../../lean/HanoiReplayGates.lean) of arbitrary rank splitting and gluing, and the equivalence of supporting lines and one-disk price inequalities. Scalar prices on at most three pegs cannot determine a valid weight-four price.
+
+[Moving a second virtual tower during a first one](replay-interrupt.md) handles alternating L,R,L owners when all shares belong to the first packet and form a single tower of height up to six at the six-peg slope-eight step. The manuscript permits multiple pauses. This construction has not been formalized.
+
+[Replay with nested time windows](replay-boundary.md) gives a [Lean proof](../../lean/HanoiReplayNested.lean) for arbitrary peg counts. At the second six-peg price, the manuscript derives $9\le k\le20$ and $u_1<s_2,\ u_2<s_3,\ u_3<s_4$ for a possible failure with four small shares. It also proposes a fixed-board extremum for joining many intervals. Its uniform marginal bounds are open.
 
 [Three shared disks on six pegs](replay-triple.md) covers $l\ge5$ using a four-peg improvement of up to three moves and [a small finite check](../../checks/verify-replay-excursion.py). Together with the first level and smaller overlaps, the manuscripts require at least four shared disks in any failure. This step has not been formalized in Lean.
 
 [One extra move on four pegs](replay-detour.md) gives a manuscript argument for overlap two on six pegs at every slope. [Lean](../../lean/HanoiReplayDetour.lean) checks the strengthened base case for arbitrary peg counts.
 
-[The first six-peg price](six-price-zero.md) uses the two-disk manuscript and external searches. Higher indices remain open. See the [reduction using the same indices on each peg count](general-replay-finite.md) and its [Lean example](../../checks/CheckReplayBand.lean).
+[The first six-peg price](six-price-zero.md) uses the two-disk manuscript and external searches. The [positive-index argument](six-replay-five.md) uses the five-peg capacity in its place. See the [reduction using the same indices on each peg count](general-replay-finite.md) and its [Lean example](../../checks/CheckReplayBand.lean).
 
 [Necessary conditions after erasing shared disks](replay-residue.md) proves the six-peg replay inequality at every slope when at most one disk moves on both arms. It also gives necessary conditions on disk ranks and peg visits for a failure with two or more shared disks.
 
-[Finite tests at each slope](general-replay-finite.md) gives the Lean reduction beyond five pegs, the open six-peg tests and a criterion for reordering disks.
+[Finite tests at each slope](general-replay-finite.md) gives the Lean reduction beyond five pegs, the six-peg tests and a criterion for reordering disks.
 
 A replay selects unordered peg pairs in their original order and realizes them as a legal path. A shared disk moves on both arms of a cut. The drafts below need independent review. The tests cover the listed calculations and instances.
 
@@ -134,6 +154,8 @@ Using the bounded-shift result, the note derives $H_5(n)=\min_{0\le t<n}(2H_5(t)
 For a board $u$, let $E$ be the disks initially on peg $A$, and let $D(u)$ be the distance to any board with $A$ and a second specified peg empty. The note proves the first three levels of a proposed five-peg weight formula for arbitrary disk counts and initial boards. With $h_s$ counting ranks in $E$ at least $T_s$, it gives $D(u)\ge |E|+(h_1-2)_++2(h_2-5)_+$, where $x_+=\max(x,0)$. The weight-eight level has additional hypotheses in the manuscript. [Japanese manuscript](../psi-five.md)
 
 ### Repeated clearings on five pegs
+
+For a complete initial tower, [alternating clearings](alternating.md) cost exactly $\min_{a+b+c=n}(H_5(a)+H_4(b)+M(2^c-1))$ for all $n$ and $M\ge1$. [Lean](../../lean/HanoiAlternating.lean) proves the five-peg result and the general implication from tower optimality. On six pegs this covers 67 disks using the tower manuscript.
 
 Alternate between clearing peg pair $(0,3)$ and clearing $(0,4)$, starting with pegs 3 and 4 empty. The note transfers single-clearing weight bounds to a sequence of $M$ clearings. It also derives exact distances for gathering a complete tower on two designated destination pegs, including 96 moves for 22 disks. [Japanese manuscript](../psi-five-repeated.md)
 

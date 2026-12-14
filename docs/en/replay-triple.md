@@ -2,6 +2,8 @@
 
 [日本語](../replay-triple.md) · [Single detour](replay-detour.md) · [Cut with a forbidden prefix](general-peg-replay.md) · [Local checks](../../checks/verify-replay-triple.py)
 
+The [uniform prefix argument](replay-corner.md) extends the asymmetric estimate in §4 to every overlap and weight. See also [new necessary conditions for six pegs](replay-packets.md).
+
 **Computer-assisted manuscript.** On six pegs take two legal paths starting at the same board, each avoiding a different peg. Suppose exactly three disks move on both paths. Write $m$ for the size of the union of the moving sets. For every $l\ge5$ the uncapped replay inequality $Q_6(l)$ holds in this case:
 $$
  B_\mu(L)+B_\mu(R)\ge\lambda m-K_5(\lambda)-4 .

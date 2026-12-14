@@ -2,6 +2,8 @@
 
 [English](README.md) · **日本語**
 
+**6本杭の証明候補（査読前）** ・ [日本語原稿](docs/six-replay-five.md) ・ [検証手順](output/review/START-HERE.md) ・ [検証用ZIPをダウンロード](https://raw.githubusercontent.com/agolkjaoi/five-peg-frame-stewart/main/output/review/six-peg-frame-stewart-review.zip)
+
 [**主定理**](lean/HanoiReplayFiveExact.lean)では、異なる2本の杭の間で塔全体を移す最少手数が、**すべての枚数**で $H_5(n)=F_5(n)$ となることを Lean で証明した。始形と終形を自由に選んで全円盤を少なくとも1回動かす最少手数についても、$n\ge4$ で $4\Gamma_5(n)=F_5(n)+9$ を証明した。
 
 | `Hanoi.Replay` の定理 | 内容 |
@@ -38,18 +40,20 @@ $$
 
 ## 6本杭以降の到達点
 
-6本以上の全枚数に対する予想は未解決である。[研究ノート](docs/README.md)では Lean で証明した部分、外部の有限検査、原稿で論証した部分を区別している。
+[6本杭の全枚数の証明候補](docs/six-replay-five.md)をまとめた。経路の帰着を含む原稿は独立の検証を要する。[研究ノート](docs/README.md)では Lean で証明した部分、外部の有限検査、原稿で論証した部分を区別している。
 
 | 問題 | 到達点 | 検証の範囲 |
 | --- | --- | --- |
-| 6本杭の塔移送 | 72枚まで。原稿の結果を合わせると最小反例は、あれば73〜186,229,582枚。 | [70枚まで](docs/free-slots.md)は2通りの探索と Lean での含意。[71・72枚](docs/six-through-72.md)と[上界](docs/six-peg-cutoff.md)には原稿での論証を含む。 |
-| 6本杭の全円盤移動 | 70枚まで。最小反例の枚数上界は未解決。 | [予想値との差の評価と整数検算](docs/six-grosu.md) |
+| 6本杭の塔移送 | 計算機援用で全枚数の証明候補。査読前。 | [証明の全体像](docs/six-replay-five.md)と[条件付きの Lean 証明](lean/HanoiSixReplayConclusion.lean)。[72枚まで](docs/six-through-72.md)は別の議論。 |
+| 6本杭の全円盤移動 | 同じ原稿で $n\ge5$ のとき $4\Gamma_6(n)=F_6(n)+11$。 | [観測時刻の変更](docs/six-replay-six.md)、[共有9枚の検算](checks/verify-six-replay-five.py)、[5本杭の枚数上限](docs/free-slots.md)。 |
 | 7本杭の塔移送と全円盤移動 | 126枚まで | [2通りの探索と Lean での含意](docs/offset-six.md) |
 | 任意の $p\ge5$ | $\binom{p+1}{3}+9$ 枚までの塔移送 | [原稿、有限検査、LRAT 証明書](docs/offset-nine.md) |
 
 ### 部分列再生と関連する結果
 
-[**6本杭の共有3枚**](docs/replay-triple.md)では、共有3枚で $l\ge5$ の再生不等式を扱う。有限検査は小物3枚の高々4手、431通りである。[第0段](docs/six-price-zero.md)と共有2枚以下の原稿を合わせると、再生不等式の反例には共有4枚以上が必要になる。今回の議論は Lean 未検証で、6本杭全体は未解決である。
+[**6本杭の正の添字の全段**](docs/six-replay-five.md)では、[複数区間の評価](docs/six-replay-slopes.md)、[段階7](docs/six-replay-seven.md)、[段階6](docs/six-replay-six.md)と、最後の重み4の再生不等式を合わせた。[Lean の結論](lean/HanoiSixReplayConclusion.lean)は `FiveCap` と正の添字の全段の再生不等式を仮定している。 関連する[任意の杭数での順位ごとの更新](docs/replay-profile.md)では、複数の観測を組み合わせる別の方法を示した。
+
+[**6本杭の共有3枚**](docs/replay-triple.md)では、共有3枚で $l\ge5$ の再生不等式を扱う。有限検査は小物3枚の高々4手、431通りである。[第0段](docs/six-price-zero.md)と共有2枚以下の原稿を合わせると、再生不等式の反例には共有4枚以上が必要になる。この部分は Lean 未検証。
 
 [**6本杭の共有2枚**](docs/replay-detour.md)では、左右の両方で動く円盤が2枚の場合に全段の再生不等式を示す証明原稿をまとめた。[Lean で証明した出発点](lean/HanoiReplayDetour.lean)は、任意の杭数で円盤が既に訪れた杭に戻るたびに $2n-\binom p2$ へ1手加えられるという下界である。
 
@@ -65,8 +69,8 @@ $$
 | --- | --- |
 | 有限範囲の別の問題に帰着できるか | [前案 P](docs/grosu-subwords.md) で扱うのは**片側で動く円盤が212枚以下**の補助問題。P 自体は未証明。 |
 | 杭数を増やしても使えるか | [一般の十分条件 $Q_p$](docs/general-peg-replay.md) を提案した。少ない杭数での評価を仮定すると、[共有円盤の投影](docs/replay-layers.md)で左右の両方で動く円盤が0枚か1枚の場合を扱える。補題 $V_3$ の無条件版には反例がある。 |
-| 6本の最小反例は何枚までか | [上界の証明原稿](docs/six-peg-cutoff.md)と[数値検算](checks/verify-six-peg-cutoff.py)により **186,229,582枚以下**。空き杭対の補題、全円盤移動の初期下界、仮定付きの総枚数への換算は Lean で検証済み。 |
-| 6本の部分列再生で何が残るか | [第0段の証明稿](docs/six-price-zero.md)は共有2枚の帰着と43通りの外部検査を使う。第1段は未解決。[Lean の帰着](lean/HanoiReplayBand.lean)により、第1段と5本の枚数上限から126枚までの最適性が従う。 |
+| 以前の6本杭の塔移送の上界は何枚か | [上界の証明原稿](docs/six-peg-cutoff.md)と[数値検算](checks/verify-six-peg-cutoff.py)により **186,229,582枚以下**。空き杭対の補題、全円盤移動の初期下界、仮定付きの総枚数への換算は Lean で検証済み。 |
+| 6本杭の検証で残るのは何か | [証明候補](docs/six-replay-five.md)の独立の確認、特に[非対称な評価](docs/replay-corner.md)と経路から整数検算への帰着である。[第0段の証明稿](docs/six-price-zero.md)での43通りの除外はこの経路には不要。 |
 
 ## 以前の最小反例の上界と有限探索
 

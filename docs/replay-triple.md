@@ -2,6 +2,8 @@
 
 [English](en/replay-triple.md)・[共有2枚の証明](replay-detour.md)・[一般の切断](general-peg-replay.md)・[局所検算](../checks/verify-replay-triple.py)・[専用杭の検査](../checks/verify-replay-excursion.py)
 
+[全共有枚数への拡張](replay-corner.md)では、第4節の片腕4本杭の評価を全ての重みと重なりについて扱う。[6本杭での新しい必要条件](replay-packets.md)も参照。
+
 **計算機援用の証明原稿。** 6本杭の同じ盤面から二つの合法手順 $L,R$ を始める。左が使わない杭と右が使わない杭を、互いに異なるように選べるとする。両方で動く円盤を共有円盤と呼ぶ。少なくとも一方で動く円盤が計 $m$ 枚、共有がちょうど3枚のとき、各 $l\ge5$ について
 
 $$

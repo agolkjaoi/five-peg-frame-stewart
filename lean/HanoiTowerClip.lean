@@ -14,7 +14,7 @@ def TowerClip (p : Nat) (g : Nat → Nat) (C : Nat) : Prop :=
   ∀ {n} {P : Fin p} {W : Word p}, Tower n P W →
     ∃ V, Plays n V ∧ V.Sublist W ∧ 4*V.length + g n ≤ 4*W.length + C
 
-private theorem avoid_high {c : Board n p} {xs : List (Move n p)} {L : Fin p}
+theorem avoid_high {c : Board n p} {xs : List (Move n p)} {L : Fin p}
     (off : ∀ j, r ≤ j.val → ¬AtPeg c xs j L) : Avoids L (high r c xs) := by
   induction xs generalizing c with
   | nil => simp [high,Avoids]
@@ -32,15 +32,14 @@ private theorem avoid_high {c : Board n p} {xs : List (Move n p)} {L : Fin p}
 
 /-- Every occupied final peg has had a visitor at least as large as d,
 and one of these pegs has never seen any larger visitor. -/
-private theorem visitor_cut (P X : Fin p) (m : Fin n) (xs : List (Move n p))
-    (last : m.val+1 = n) (pos : 0 < m.val)
+theorem visitor_cut (c : Board n p) (P X : Fin p) (m : Fin n) (xs : List (Move n p))
+    (cm : c m = P) (last : m.val+1 = n) (pos : 0 < m.val)
     (idle : ¬Visits xs m)
-    (clear : ∀ j, j < m → run (fun _ => P) xs j ≠ P ∧ run (fun _ => P) xs j ≠ X) :
+    (clear : ∀ j, j < m → run c xs j ≠ P ∧ run c xs j ≠ X) :
     ∃ (d : Fin n) (L : Fin p), d < m ∧ L ≠ P ∧ L ≠ X ∧
-      (∀ j, d < j → ¬AtPeg (fun _ => P) xs j L) ∧
+      (∀ j, d < j → ¬AtPeg c xs j L) ∧
       ∀ j, j < m → ∃ k, d ≤ k ∧ k < m ∧
-        AtPeg (fun _ => P) xs k (run (fun _ => P) xs j) := by
-  let c : Board n p := fun _ => P
+        AtPeg c xs k (run c xs j) := by
   let F (u : Nat) := ∃ j, j < m ∧ ∀ k, AtPeg c xs k (run c xs j) → k.val ≤ u
   have top (j) (lt : j < m) : ∃ k, k < m ∧ AtPeg c xs k (run c xs j) ∧
       ∀ i, AtPeg c xs i (run c xs j) → i ≤ k := by
@@ -50,7 +49,7 @@ private theorem visitor_cut (P X : Fin p) (m : Fin n) (xs : List (Move n p))
     have ne : k ≠ m := by
       intro eq
       subst k
-      exact (clear j lt).1 (v.start_of_idle idle).symm
+      exact (clear j lt).1 ((v.start_of_idle idle).symm.trans cm)
     exact ⟨k,by omega,v,fun i seen => Nat.le_of_not_gt (fun gt => above i gt i.isLt seen)⟩
   obtain ⟨u,⟨j,lt,up⟩,min⟩ := least_witness (A := F)
     ⟨n,⟨0,by omega⟩,pos,fun k _ => Nat.le_of_lt k.isLt⟩
@@ -64,18 +63,21 @@ private theorem visitor_cut (P X : Fin p) (m : Fin n) (xs : List (Move n p))
   have uv := min v.val ⟨i,hi,bound⟩
   exact ⟨v,by omega,vm,hit⟩
 
-private theorem clip_upper {q : Nat} (prev : TowerClip (q+1) g C)
+theorem clip_upper {q : Nat} (prev : TowerClip (q+1) g C)
     (hr : r ≤ n) (P L : Fin (q+2)) (xs : List (Move n (q+2)))
-    (leg : LegalPath (fun _ => P) xs) (live : ∀ i, Visits xs i)
-    (off : Avoids L (high r (fun _ => P) xs)) :
-    (q = 1 → n-r ≤ 1) ∧ ∃ V, Plays (n-r) V ∧ V.Sublist (high r (fun _ => P) xs) ∧
-      4*V.length + g (n-r) ≤ 4*(high r (fun _ => P) xs).length + C := by
+    {c : Board n (q+2)} (base : ∀ j, r ≤ j.val → c j = P)
+    (leg : LegalPath c xs) (live : ∀ i, r ≤ i.val → Visits xs i)
+    (off : Avoids L (high r c xs)) :
+    (q = 1 → n-r ≤ 1) ∧ ∃ V, Plays (n-r) V ∧ V.Sublist (high r c xs) ∧
+      4*V.length + g (n-r) ≤ 4*(high r c xs).length + C := by
   obtain ⟨h,e⟩ := Nat.exists_eq_add_of_le hr
   subst n
   rw [Nat.add_sub_cancel_left]
   obtain ⟨ys,ly,eq,hit⟩ := projectUpper r (m := h) _ _ leg
-  have tower : Tower h P (high r (fun _ => P) xs) :=
-    ⟨ys,ly,fun i => hit i (live _),by rw [← eq]; exact .refl _⟩
+  have same : upper (r := r) c = fun _ => P := funext (fun j => base _ (by simp))
+  rw [same] at ly eq
+  have tower : Tower h P (high r c xs) :=
+    ⟨ys,ly,fun i => hit i (live _ (by simp)),by rw [← eq]; exact .refl _⟩
   obtain ⟨V,tower',sub⟩ := tower.shrink off
   refine ⟨?_,?_⟩
   · intro hq
@@ -106,16 +108,16 @@ private theorem start_low {i : Nat} (P : Fin (i+3)) (d : Fin n)
   refine ⟨as,(d,D)::bs,rfl,by omega,?_,fix,⟨_,List.mem_cons_self,rfl⟩⟩
   exact high_idle _ _ _ (fun i hi => (barrier d i hi _ _ la fix).1 rfl)
 
-private theorem clip_join {a b : Nat} (P : Fin p) (as bs : List (Move n p))
-    (leg : LegalPath (fun _ => P) (as++bs)) (hr : r ≤ n)
+theorem clip_join {a b : Nat} (c : Board n p) (as bs : List (Move n p))
+    (leg : LegalPath c (as++bs)) (hr : r ≤ n)
     (lo : Covers r bs) (saved : b ≤ 2*as.length+1)
-    (empty : high r (fun _ => P) as = [])
+    (empty : high r c as = [])
     {V : Word p} (play : Plays (n-r) V)
-    (sub : V.Sublist (high r (fun _ => P) (as++bs)))
-    (cost : 4*V.length + g (n-r) ≤ 4*(high r (fun _ => P) (as++bs)).length + C)
+    (sub : V.Sublist (high r c (as++bs)))
+    (cost : 4*V.length + g (n-r) ≤ 4*(high r c (as++bs)).length + C)
     (split : a ≤ 2*b + g (n-r)) :
-    ∃ W, Plays n W ∧ W.Sublist (word (fun _ => P) (as++bs)) ∧
-      4*W.length + a ≤ 4*(word (fun _ => P) (as++bs)).length + (C+2) := by
+    ∃ W, Plays n W ∧ W.Sublist (word c (as++bs)) ∧
+      4*W.length + a ≤ 4*(word c (as++bs)).length + (C+2) := by
   rw [high_append,empty,List.nil_append] at sub cost
   obtain ⟨m,e⟩ := Nat.exists_eq_add_of_le hr
   subst n
@@ -148,13 +150,13 @@ private theorem clip_departure {i : Nat} (prev : TowerClip (i+2) g C)
     by_cases eq : j = m
     · exact .inr ⟨_,List.mem_cons_self,eq.symm⟩
     exact .inl (moved j (by omega))
-  obtain ⟨d,L,small,lp,ll,off,hit⟩ := visitor_cut P X m xs last pos idle clear
+  obtain ⟨d,L,small,lp,ll,off,hit⟩ := visitor_cut c P X m xs rfl last pos idle clear
   have safe : Avoids L (high (d.val+1) c (xs++[(m,X)])) := by
     rw [high_append]
     apply Avoids.append (avoid_high off)
     simp only [high,old,if_neg (show ¬m.val < d.val+1 by omega)]
     exact Avoids.single lp.symm ll.symm
-  obtain ⟨tiny,V,play,inc,cost⟩ := clip_upper (q := i+1) prev (show d.val+1 ≤ n from d.isLt) P L _ leg live safe
+  obtain ⟨tiny,V,play,inc,cost⟩ := clip_upper (q := i+1) prev (show d.val+1 ≤ n from d.isLt) P L _ (c := c) (fun _ _ => rfl) leg (fun j _ => live j) safe
   obtain ⟨as,bs,rfl,saved,empty,fixed,active⟩ := start_low P d _ lx (moved d small)
   have hi (k) (ge : d ≤ k) : ¬Visits as k := by
     by_cases e : k=d
@@ -173,7 +175,7 @@ private theorem clip_departure {i : Nat} (prev : TowerClip (i+2) g C)
     apply seen.activation ((legalPath_append ..).mp lx).2 (show i < k by omega) v
     rw [run_append]
   rw [List.append_assoc] at leg inc cost ⊢
-  exact clip_join P _ _ leg (show d.val+1 ≤ n from d.isLt) lo saved empty play inc cost (by
+  exact clip_join c _ _ leg (show d.val+1 ≤ n from d.isLt) lo saved empty play inc cost (by
     have h := split (d.val+1) (n-(d.val+1)) (by omega) (fun e => tiny (by omega))
     rwa [Nat.add_sub_of_le (show d.val+1 ≤ n from d.isLt)] at h)
 
