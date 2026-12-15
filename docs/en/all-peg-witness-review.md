@@ -6,6 +6,8 @@
 
 ## What was checked
 
+The local proofs now live in [HanoiAllPegWitness](../../lean/HanoiAllPegWitness.lean). [Projection of one disk](../../lean/HanoiIntervalWalk.lean) and [updating the cut window](../../lean/HanoiIntervalWindow.lean) give cuts between real moves one unit of slack. A cut sharing a real move gets no slack. Thus deleting a disk moving once can turn its shared move into a gap without accumulating slack.
+
 The file CheckAllPegWitness.lean identifies the constants with this project's supporting lines and constructs active paths supplying the required gains independently of optimality. It proves witness thinning, gluing with all witness moves retained, preservation of starting restrictions and activity, the discard bound, and the numerical balance at a cut and a leaf. The Prepared namespace verifies the local replay updates below.
 
 The Lean results tower and gamma take **Upgrade** as an explicit hypothesis. This is the implication from the supporting lines at one weight on all boards to those at twice that weight. The geometry of the timed records, finding and implementing the split, and preserving the ordered interval assumptions have yet to be assembled into a proof of Upgrade. The declarations use only standard Lean axioms. A premise to a theorem does not appear in its axiom list.

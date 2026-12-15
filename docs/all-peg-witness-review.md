@@ -6,6 +6,8 @@
 
 ## 1. 検討結果
 
+Lean の定義と局所補題は [HanoiAllPegWitness](../lean/HanoiAllPegWitness.lean) に移した。[1枚の投影](../lean/HanoiIntervalWalk.lean) と [切断位置の更新](../lean/HanoiIntervalWindow.lean) では、実手の間で切る場合に限り1手の余裕を持たせる。実手そのものを両側で共有する切断には余裕を付けない。これで、移動が1回だけの最小円盤を消しても余裕が積み重ならない。
+
 日本語稿は、任意の $p\ge3$ と $n\ge0$ について、塔間距離 $H_p(n)=F_p(n)$ と、始終点自由で全員が動く最短手数
 $$
  \Gamma_p(n)=
