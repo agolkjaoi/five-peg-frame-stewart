@@ -1,14 +1,43 @@
-# Five-peg Frame–Stewart optimality in Lean
+# Frame–Stewart optimality for every peg count in Lean
 
 **English** · [日本語](README.ja.md)
 
-**All peg counts** · [Weight doubling proved in Lean](lean/HanoiIntervalUpgrade.lean) · [Interval induction and review](docs/en/all-peg-witness-review.md) · [Lean checks](checks/CheckAllPegWitness.lean) · [Original draft and tests](output/review/frame_stewart_all_proofs.zip).
+[**Theorems**](lean/HanoiAllExact.lean) · [Proof guide](docs/en/all-peg-lean.md) · [Source-only verification ZIP](output/review/frame_stewart_all_lean.zip) · [Statement check](checks/CheckAllExact.lean) · [Kernel replay](checks/ReplayAllKernel.lean)
+
+For **every $p\ge3$ and $n\ge0$**, the minimum number of moves between towers on any two distinct pegs equals the Frame–Stewart recurrence. The minimum $\Gamma_p(n)$ for moving every disk at least once, with both endpoints free, is also determined.
+
+$$
+H_p(n)=F_p(n),\qquad
+\Gamma_p(n)=
+\begin{cases}
+n & n<p-1,\\
+(F_p(n)+2p-1)/4 & n\ge p-1.
+\end{cases}
+$$
+
+[`Hanoi.frame_stewart_exact` and `Hanoi.grosu_exact`](lean/HanoiAllExact.lean) give attaining legal paths and universal lower bounds. The same file proves the recurrence and its uniqueness independently of the puzzle distance.
+
+## Verify the all-peg results
+
+With [Lean 4.19.0](lean-toolchain), run from the repository root or the extracted verification ZIP.
+
+~~~sh
+lake build HanoiAllExact
+lake env lean checks/CheckAllExact.lean
+lake env lean --run checks/ReplayAllKernel.lean
+~~~
+
+Both final theorems use only `propext`, `Classical.choice` and `Quot.sound`. The kernel replay checks 879 declarations beyond `Init` and `Std`. The [interval induction](lean/HanoiIntervalUpgrade.lean) doubles the weight in a family of lower bounds for essential paths. It requires no finite search or external mathematical assumption. Independent review of the statement and proof is welcome.
+
+[Original manuscript and tests](output/review/frame_stewart_all_proofs.zip) · [Manuscript review and changes in the Lean argument](docs/en/all-peg-witness-review.md) · [Intermediate checks](checks/CheckAllPegWitness.lean) · [Rebuild the verification archive](checks/pack-all-lean.py)
+
+## Earlier proofs for individual peg counts
 
 **Six pegs in Lean** · [All sizes](lean/HanoiSixExact.lean) · [Proof and checks](docs/en/replay-switch.md) · [Earlier manuscript](docs/en/six-replay-five.md) · [Archive of the manuscript review materials](output/review/START-HERE.md)
 
-**Seven-peg proof candidate for all sizes** · [Manuscript and appendices](docs/seven/README.md) · [Review and sharp example for shared disks](docs/en/seven-proof-review.md) · [Conditional Lean proofs](checks/CheckSevenManuscript.lean) · [Original ZIP with checks](output/review/frame_stewart_seven_proofs.zip)
+**Earlier seven-peg manuscript** · [Manuscript and appendices](docs/seven/README.md) · [Review and sharp example for shared disks](docs/en/seven-proof-review.md) · [Conditional Lean proofs](checks/CheckSevenManuscript.lean) · [Original ZIP with checks](output/review/frame_stewart_seven_proofs.zip)
 
-[**The main theorem**](lean/HanoiReplayFiveExact.lean) proves that the minimum number of legal moves between two distinct tower pegs is $H_5(n)=F_5(n)$ for **every** $n\ge0$. It also gives $4\Gamma_5(n)=F_5(n)+9$ for $n\ge4$. Here $\Gamma_5$ minimizes the length of a path that moves every disk at least once, with both endpoints free.
+[**The five-peg proof**](lean/HanoiReplayFiveExact.lean) proves that the minimum number of legal moves between two distinct tower pegs is $H_5(n)=F_5(n)$ for **every** $n\ge0$. It also gives $4\Gamma_5(n)=F_5(n)+9$ for $n\ge4$. Here $\Gamma_5$ minimizes the length of a path that moves every disk at least once, with both endpoints free.
 
 | Lean theorem in `Hanoi.Replay` | What it proves |
 | --- | --- |
@@ -16,7 +45,7 @@
 | `five_essential_exact` | An essential path attains the stated cost. Every essential path satisfies the matching lower bound. |
 | `five_distance` | The minimum tower distance in the project's general notation is `Propagation.distance 2 n = frameFive n`. The index is the peg count minus three. |
 
-## Verify the result
+### Verify the earlier five-peg proof
 
 From a fresh checkout with [Lean 4.19.0](lean-toolchain), run
 
@@ -42,7 +71,9 @@ $$
 
 For example, $\Gamma_5(27)\ge58$ gives $H_5(27)\ge223$. To verify this route, run `lake build HanoiTowerClip` and `lake env lean checks/CheckFiveDirect.lean`. The [two-peg parking theorem](docs/en/five-exact.md#parking-on-two-prescribed-pegs) also holds for every five-peg tower size.
 
-## Beyond five pegs
+## Earlier results beyond five pegs
+
+The bounds and computational assumptions below refer to the earlier approaches. The all-peg proof covers these peg counts and disk counts directly.
 
 The [six-peg Lean theorems](lean/HanoiFreeConclusion.lean) cover every disk count. The [path decomposition, copying and all positive replay prices](docs/en/replay-switch.md) use only standard axioms. The initial bound uses `native_decide` to check the [five-peg certificate on 21 disks](docs/en/free-slots.md). The [kernel replay](checks/ReplaySixKernel.lean) checks both the positive prices and the implication from acceptance of any certificate to the two results. Independent review is pending.
 
@@ -53,7 +84,7 @@ lake env lean checks/CheckReplaySwitchComplete.lean
 lake env lean --run checks/ReplaySixKernel.lean
 ~~~
 
-| Problem | Current result | Evidence |
+| Problem | Earlier result | Evidence |
 | --- | --- | --- |
 | Six-peg tower transfers | $H_6(n)=F_6(n)$ for all $n\ge0$. | [`Replay.six_exact`](lean/HanoiSixExact.lean) gives a matching path for each pair and the lower bound for every legal transfer. |
 | Six-peg essential paths | $\Gamma_6(n)=n$ for $n<5$ and $4\Gamma_6(n)=F_6(n)+11$ for $n\ge5$. | [`Replay.six_essential_exact`](lean/HanoiSixExact.lean) gives a lower bound and a matching legal path with free endpoints. |
@@ -111,7 +142,7 @@ For arbitrary sizes, it would suffice to show that some shortest evacuation has 
 
 For fixed $p\ge5$, a manuscript argument excludes a first failure at all sufficiently large disk counts, assuming optimality on $p-1$ pegs. It does not compute the general cutoff. The gathering, tracking and blocked-peg constructions have Lean proofs. [Fixed-peg finite reduction](docs/en/general-peg-essential.md)
 
-A separate argument reduces the conjecture for **all peg counts** to a relative lower bound along one sequence of transfers with $m+3$ pegs. A single counterexample saves a positive fraction of the FS cost on every sufficiently large member of the sequence. Lean verifies the finite propagation inequality and the implication $\Gamma_5(42)\ge146\Rightarrow H_5(27)=223$. The limiting argument is in the manuscript. The general relative bound remains open. [The new proof](checks/CheckFivePeg.lean) gives the exact value $\Gamma_5(42)=146$. [Proof and the 27-disk example](docs/en/general-peg-propagation.md)
+A separate argument reduces the conjecture for **all peg counts** to a relative lower bound along one sequence of transfers with $m+3$ pegs. A single counterexample saves a positive fraction of the FS cost on every sufficiently large member of the sequence. Lean verifies the finite propagation inequality and the implication $\Gamma_5(42)\ge146\Rightarrow H_5(27)=223$. The limiting argument is in the manuscript. The all-peg theorem above now gives equality along this sequence. [The new proof](checks/CheckFivePeg.lean) gives the exact value $\Gamma_5(42)=146$. [Proof and the 27-disk example](docs/en/general-peg-propagation.md)
 
 [**Nine increments beyond the cubic boundary**](docs/en/offset-nine.md) gives $\Gamma_p(J+t)\ge2J-\binom p2+3t+\min(t,9)$ for $J=\binom{p+1}3$ and $p\ge4$. For $p\ge5$ equality holds through $t=9$, giving tower optimality through $J+9$ and $H_8(93)=689$. The computer-assisted proof uses an [assignment for one unmarked pair per support](docs/en/single-gap.md), searches on up to five pegs, enumeration of vacant triples and 35 Boolean certificates in total. [Eighth increment](docs/en/offset-eight.md) · [Seventh increment](docs/en/offset-seven.md) · [First six increments](docs/en/offset-six.md) · [Separate proof of five increments](docs/en/offset-five.md) · [Three increments and disjoint defects](docs/en/general-peg-short-trips.md)
 
@@ -169,7 +200,7 @@ node checks/verify-five-peg-cutoff.cjs 52 52
 
 The build checks all Lean modules listed in [lakefile.toml](lakefile.toml). The second command replays the 103-move witness. The third checks level 52 and repeats the size calculation using levels 50 and 51. Omit the two arguments to check all 4,044 levels from 52 through 4095. For the 26-disk lower bound, you can replay the final search from the supplied data or regenerate the intermediate sets. [Finite search instructions](docs/en/finite-search.md#reproduce-the-26-disk-result)
 
-## Read the proofs
+## Read the earlier proofs
 
 The [illustrated Japanese guide](output/pdf/five-peg-large-cutoff-guide-ja.pdf) explains the original 11,478,429,700-disk theorem in 17 pages, with links to the Lean sources at the cited revision. The [English cutoff guide](docs/en/cutoff.md) also describes the later numerical refinements.
 

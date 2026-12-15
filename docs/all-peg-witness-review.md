@@ -1,6 +1,6 @@
 # 任意の杭数に対する証明案の検討と、共通杭での準備を許す再生
 
-[English](en/all-peg-witness-review.md) ・ [受領した原稿と検算一式](../output/review/frame_stewart_all_proofs.zip) ・ [Lean で検証した部分](../checks/CheckAllPegWitness.lean) ・ [以前の7本杭の検討](seven-proof-review.md)
+[English](en/all-peg-witness-review.md) ・ [受領した原稿と検算一式](../output/review/frame_stewart_all_proofs.zip) ・ [一般定理の解説](all-peg-lean.md) ・ [局所補題の検査](../checks/CheckAllPegWitness.lean) ・ [以前の7本杭の検討](seven-proof-review.md)
 
 2026年12月16日。日本語稿の式番号を使う。**重みを倍にする命題は [upgrade](../lean/HanoiIntervalUpgrade.lean) で証明した。** 以下は受領時の検討と別証明案。Lean では時刻付きの記録を、許される全切断での利得上界に置き換えた。
 
@@ -151,10 +151,13 @@ $$
 
 Python 3.10.10 で同梱の4本を実行し、出力を改行形式を除き行ごとに照合した。全て一致した。塔間手順952件、複数塔からの活動手順90件、切断例1件、等号例33件と乱択3,000件、固定条件での異なる手順列113,442件。固定条件の内訳は $(p,n,長さ,w)=(3,3,7,4),(4,3,4,8),(4,4,4,16)$。これは全ての初期記録や補助手順を網羅するテストではない。
 
-Lean 4.19.0 ではリポジトリのルートで次を実行する。検証ファイルは既存のビルド成果物を使う。
+Lean 4.19.0 ではリポジトリのルートで次を実行する。[最終定理](../lean/HanoiAllExact.lean) までビルドし、局所補題、定理の型と公理、カーネルでの再検査の順に確認する。
 
 ~~~text
+lake build HanoiAllExact
 lake env lean checks/CheckAllPegWitness.lean
+lake env lean checks/CheckAllExact.lean
+lake env lean --run checks/ReplayAllKernel.lean
 ~~~
 
-標準の公理以外への依存は表示されなかった。定理の引数として渡す仮定は公理一覧に現れないため、特に tower、gamma の宣言と Upgrade の定義を合わせて確認すること。
+標準の公理以外への依存は表示されなかった。定理の引数として渡す仮定は公理一覧に現れないため、tower、gamma の引数 Upgrade を証明済みの upgrade で埋めた最終定理の型も確認する。

@@ -1,14 +1,43 @@
-# 5本杭ハノイの塔と Frame–Stewart 予想の Lean 証明
+# 任意の杭数に対する Frame–Stewart 予想の Lean 証明
 
 [English](README.md) · **日本語**
 
-**任意の杭数** ・ [重みを倍にする Lean 証明](lean/HanoiIntervalUpgrade.lean) ・ [区間帰納法と検討結果](docs/all-peg-witness-review.md) ・ [Lean での検査](checks/CheckAllPegWitness.lean) ・ [原稿と検算一式](output/review/frame_stewart_all_proofs.zip)。
+[**最終定理**](lean/HanoiAllExact.lean) ・ [証明の読み方](docs/all-peg-lean.md) ・ [検証用ソース ZIP](output/review/frame_stewart_all_lean.zip) ・ [定理の型と公理](checks/CheckAllExact.lean) ・ [カーネルでの再検査](checks/ReplayAllKernel.lean)
+
+**任意の $p\ge3$ 本、$n\ge0$ 枚**で、指定した異なる2杭の間で塔全体を移す最少手数 $H_p(n)$ が Frame–Stewart の漸化式で与えられることを Lean で証明した。始形と終形を自由に選んで全円盤を少なくとも1回動かす最少手数 $\Gamma_p(n)$ も求まる。
+
+$$
+H_p(n)=F_p(n),\qquad
+\Gamma_p(n)=
+\begin{cases}
+n & n<p-1,\\
+(F_p(n)+2p-1)/4 & n\ge p-1.
+\end{cases}
+$$
+
+[`Hanoi.frame_stewart_exact` と `Hanoi.grosu_exact`](lean/HanoiAllExact.lean) は、等号を達成する合法手順の存在と全ての合法手順に対する下界を与える。実際の塔間距離とは独立に、分割費用の漸化式と一意性も同じファイルで証明した。
+
+## 一般定理の検証
+
+[Lean 4.19.0](lean-toolchain) を使い、リポジトリまたは検証用 ZIP を展開したディレクトリのルートで実行する。
+
+~~~sh
+lake build HanoiAllExact
+lake env lean checks/CheckAllExact.lean
+lake env lean --run checks/ReplayAllKernel.lean
+~~~
+
+両最終定理の公理は `propext`、`Classical.choice`、`Quot.sound` のみ。カーネルによる再検査では `Init` と `Std` に加わる879宣言を確認する。[区間帰納法](lean/HanoiIntervalUpgrade.lean) によって全円盤移動の下界の傾きを倍にする。有限探索も外部の数学的仮定も不要。定式化と証明に対する第三者の確認を歓迎する。
+
+[原稿と検算一式](output/review/frame_stewart_all_proofs.zip) ・ [原稿の検討と Lean での変更点](docs/all-peg-witness-review.md) ・ [中間補題の検査](checks/CheckAllPegWitness.lean) ・ [検証用 ZIP の作成](checks/pack-all-lean.py)
+
+## 杭数を固定した以前の証明
 
 **6本杭の Lean 証明** ・ [全枚数の定理](lean/HanoiSixExact.lean) ・ [証明と検証手順](docs/replay-switch.md) ・ [先行する原稿](docs/six-replay-five.md) ・ [原稿の検証用資料](output/review/START-HERE.md)
 
-**7本杭の全枚数の証明案** ・ [主稿と別紙](docs/seven/README.md) ・ [検証範囲と共有円盤の等号例](docs/seven-proof-review.md) ・ [条件付きの Lean 証明](checks/CheckSevenManuscript.lean) ・ [検算一式付きの原本 ZIP](output/review/frame_stewart_seven_proofs.zip)
+**以前の7本杭の証明案** ・ [主稿と別紙](docs/seven/README.md) ・ [検証範囲と共有円盤の等号例](docs/seven-proof-review.md) ・ [条件付きの Lean 証明](checks/CheckSevenManuscript.lean) ・ [検算一式付きの原本 ZIP](output/review/frame_stewart_seven_proofs.zip)
 
-[**主定理**](lean/HanoiReplayFiveExact.lean)では、異なる2本の杭の間で塔全体を移す最少手数が、**すべての枚数**で $H_5(n)=F_5(n)$ となることを Lean で証明した。始形と終形を自由に選んで全円盤を少なくとも1回動かす最少手数についても、$n\ge4$ で $4\Gamma_5(n)=F_5(n)+9$ を証明した。
+[**5本杭の証明**](lean/HanoiReplayFiveExact.lean)では、異なる2本の杭の間で塔全体を移す最少手数が、**すべての枚数**で $H_5(n)=F_5(n)$ となることを Lean で証明した。始形と終形を自由に選んで全円盤を少なくとも1回動かす最少手数についても、$n\ge4$ で $4\Gamma_5(n)=F_5(n)+9$ を証明した。
 
 | `Hanoi.Replay` の定理 | 内容 |
 | --- | --- |
@@ -16,7 +45,7 @@
 | `five_essential_exact` | 全円盤を動かす任意の手順の下界と、等号を達成する手順の存在を示す。 |
 | `five_distance` | プロジェクトの一般の記法で `Propagation.distance 2 n = frameFive n` が成り立つ。添字は杭数から3を引いた値。 |
 
-## 主定理の検証
+### 以前の5本杭の証明の検証
 
 新しく取得したリポジトリのルートで [Lean 4.19.0](lean-toolchain) を使って実行する。
 
@@ -42,7 +71,9 @@ $$
 
 例えば $\Gamma_5(27)\ge58$ から $H_5(27)\ge223$ が出る。この経路は `lake build HanoiTowerClip` と `lake env lean checks/CheckFiveDirect.lean` で検証できる。5本杭で[指定した2本に退避する最少手数](docs/five-exact.md)も全枚数で証明した。
 
-## 6本杭以降の到達点
+## 6本杭以降の以前の結果
+
+以下の枚数制限や計算機による検査は以前の証明方法に関するもの。冒頭の一般定理はこれらの杭数でも全枚数を扱う。
 
 [6本杭の Lean 証明](lean/HanoiFreeConclusion.lean)は全枚数を扱う。[経路の分解、コピー操作、正の添字の全段の再生不等式](docs/replay-switch.md)には標準公理だけを使う。起点の下界には[5本杭21枚の証明書](docs/free-slots.md)を `native_decide` で検査した結果を使う。[カーネルによる再検査](checks/ReplaySixKernel.lean)の対象は、正の全段の再生不等式と、任意の証明書の検査成功から両結論を導く証明である。独立の査読はまだ受けていない。
 
@@ -96,7 +127,7 @@ $(0,4),(0,3),(0,2),(0,1)$ を順に空ける距離 $R_5(L)$ の予想 $4R_5(L)\g
 
 $p\ge5$ を固定し、$p-1$ 本での最適性を仮定すると、$p$ 本での最小反例の枚数に上限があることを原稿で示した。一般の $p$ に対する上限の数値化は未完。準備・追跡・固定杭を除く射影は Lean で検証した。[固定した杭数での有限還元（英語）](docs/en/general-peg-essential.md)
 
-すべての杭数での予想を、杭数を $m+3$ として増やす一列の盤面での相対下界に還元した。反例が一つあれば、この列では十分大きなすべての盤面で FS より一定割合だけ短くできる。有限の盤面間での節約手数の伝播と、$\Gamma_5(42)\ge146$ ならば $H_5(27)=223$ という含意を Lean で検証した。極限への移行は原稿に記載した。一般の相対下界は未証明である。42枚は[今回の証明](checks/CheckFivePeg.lean)で $\Gamma_5(42)=146$ と確定した。[一般の杭数への還元と27枚の例（英語）](docs/en/general-peg-propagation.md)
+すべての杭数での予想を、杭数を $m+3$ として増やす一列の盤面での相対下界に還元した。反例が一つあれば、この列では十分大きなすべての盤面で FS より一定割合だけ短くできる。有限の盤面間での節約手数の伝播と、$\Gamma_5(42)\ge146$ ならば $H_5(27)=223$ という含意を Lean で検証した。極限への移行は原稿に記載した。現在は冒頭の一般定理からこの列でも等号が従う。42枚は[今回の証明](checks/CheckFivePeg.lean)で $\Gamma_5(42)=146$ と確定した。[一般の杭数への還元と27枚の例（英語）](docs/en/general-peg-propagation.md)
 
 [**任意の杭数で境界から9枚先まで**](docs/offset-nine.md)　$J=\binom{p+1}3$ と置くと、$p\ge4$ で $\Gamma_p(J+t)\ge2J-\binom p2+3t+\min(t,9)$ が成り立つ。$p\ge5,\ 0\le t\le9$ では等号となり、塔の移送も $J+9$ 枚まで最適となる。例えば8本杭93枚は689手。[印のない対が一つのときの割り当て](docs/single-gap.md)と、5本以下の全探索、空き三つ組の列挙、計35件の不充足証明書を使う計算機援用の証明である。[8枚先までの証明](docs/offset-eight.md)・[7枚先までの証明](docs/offset-seven.md)・[6枚先までの証明](docs/offset-six.md)・[5枚先までの別証明](docs/offset-five.md)・[3枚先と欠けが互いに交わらない場合（英語）](docs/en/general-peg-short-trips.md)
 
@@ -133,7 +164,7 @@ $p\ge5$ を固定し、$p-1$ 本での最適性を仮定すると、$p$ 本で�
 
 以前の上限定理では **Bousch の定理2.9** を外部から使った。現在は[部分列再生による別証明](lean/HanoiReplayFourExact.lean)で必要な4本杭の結果を直接導いている。定理2.9は次の内容である。終点で2本の杭が空く経路について、始点でその一方に積まれていた円盤の番号から手数の下界を与える。この定理を前提に、4本杭の塔移送下界、Grosu の4本杭の全円盤移動下界（全ての $y\ge3$）、上限に使う5本杭の下界を Lean で導いた。定理2.9自体の証明は、リポジトリでまだ形式化していない。[仮定の定義](lean/HanoiBousch.lean)・[Grosu の下界の証明](lean/HanoiGrosuFour.lean)・[解説](docs/five-peg-explicit-cutoff.md#bousch-distance-lean)
 
-## 再現方法
+## 以前の計算の再現方法
 
 [Grosu 予想の上界1,140枚](docs/grosu-gaps.md)の検算には、リポジトリのルートで次のコマンドを実行する。最初の2本は前稿の切断と重みの評価、最後の1本は[旧上界1,771枚](docs/grosu-levels.md)の検算を先に行ってから新しい上界を検査する。経路に関する議論と無限範囲の評価は証明稿に記載した。
 

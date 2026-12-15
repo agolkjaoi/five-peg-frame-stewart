@@ -2,7 +2,11 @@
 
 [English home](../../README.md) · [日本語の計算研究ノート](../README.md)
 
-For the all-size formal proof, start with the [Japanese guide at the same disk count (PDF)](../../output/pdf/five-peg-proof-guide-ja.pdf), the [review guide](five-exact.md) and [final statements](../../lean/HanoiReplayFiveExact.lean). A [second Japanese guide](../../output/pdf/five-peg-final-proof-ja.pdf) uses propagation. The [cutoff proof guide](cutoff.md) and [illustrated Japanese PDF](../../output/pdf/five-peg-large-cutoff-guide-ja.pdf) cover an earlier method. For runnable evidence at small sizes, start with the [finite search guide](finite-search.md). The [project overview](../../README.md) records verification status and reproduction commands.
+[**Lean proof for every peg and disk count**](all-peg-lean.md) · [Theorems](../../lean/HanoiAllExact.lean) · [Manuscript review](all-peg-witness-review.md) · [Verification archive](../../output/review/frame_stewart_all_lean.zip)
+
+The notes below document earlier approaches. The general theorem is independent of the finite searches described here.
+
+For the earlier five-peg formal proof, start with the [Japanese guide at the same disk count (PDF)](../../output/pdf/five-peg-proof-guide-ja.pdf), the [review guide](five-exact.md) and [final statements](../../lean/HanoiReplayFiveExact.lean). A [second Japanese guide](../../output/pdf/five-peg-final-proof-ja.pdf) uses propagation. The [cutoff proof guide](cutoff.md) and [illustrated Japanese PDF](../../output/pdf/five-peg-large-cutoff-guide-ja.pdf) cover an earlier method. For runnable evidence at small sizes, start with the [finite search guide](finite-search.md). The [project overview](../../README.md) records verification status and reproduction commands.
 
 [**Six pegs at all sizes in Lean**](../../lean/HanoiFreeConclusion.lean) gives exact tower and essential distances. The [positive replay prices](replay-switch.md) use only standard axioms. The starting line uses the [five-peg capacity certificate](free-slots.md).
 

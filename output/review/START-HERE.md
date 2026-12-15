@@ -1,10 +1,26 @@
-# Six-peg Frame–Stewart proof candidate • 6本杭の証明候補
+# All peg counts • 任意の杭数
+
+[Lean 4.19.0 source ZIP](frame_stewart_all_lean.zip) · [English proof guide](../../docs/en/all-peg-lean.md) · [日本語の解説](../../docs/all-peg-lean.md) · [Theorems](../../lean/HanoiAllExact.lean)
+
+The verification ZIP contains 53 Lean modules, three checks, build files and bilingual guides. Extract it and run the following commands at its root. The [original manuscript ZIP](frame_stewart_all_proofs.zip) is a separate record of the drafts and numerical tests.
+
+検証用 ZIP を展開し、ルートで次の3コマンドを実行する。原稿と数値検算の ZIP は別に保存した。以下の6本杭の旧稿で用いた有限探索は一般定理の検証には不要。
+
+~~~sh
+lake build HanoiAllExact
+lake env lean checks/CheckAllExact.lean
+lake env lean --run checks/ReplayAllKernel.lean
+~~~
+
+Verification archive SHA-256 `3f95d396b925587a7a3be2960e97004ad2a240f91d5c86ba90cdf9f1c84873fb`. In the full repository, `python checks/pack-all-lean.py --check` compares its contents against the sources after normalizing newlines.
+
+# Earlier six-peg manuscript • 以前の6本杭の証明候補
 
 **Start with [the proof map](../../docs/en/six-replay-five.md)** or [日本語の証明原稿](../../docs/six-replay-five.md). The links in §1 give the earlier parts in dependency order. Later sections of older notes on remaining numerical cutoffs record intermediate results.
 
-**Review status.** This is an unreviewed computer-assisted argument. The Lean conclusions assume the positive-index replay inequalities and the five-peg capacity test. Running the programs below does not check the mathematical reductions from arbitrary paths to the finite tests. There is no claim of an end-to-end formalization of the six-peg result.
+**Status of this earlier archive.** This section describes the computer-assisted argument as it was archived. The Lean conclusions assume the positive-index replay inequalities and the five-peg capacity test. Running the programs below does not check the mathematical reductions from arbitrary paths to the finite tests. The later general Lean theorem linked above includes six pegs.
 
-**検証範囲。** 6本杭については査読前の計算機援用の証明原稿。Lean の結論は正の添字の再生不等式と5本杭の枚数上限を仮定する。各経路から有限検査への帰着には原稿の確認が必要である。
+**当時の検証範囲。** ここから下は6本杭の旧稿に関する説明。Lean の結論は正の添字の再生不等式と5本杭の枚数上限を仮定する。各経路から有限検査への帰着には原稿の確認が必要である。
 
 ## Reading order
 

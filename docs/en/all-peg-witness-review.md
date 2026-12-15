@@ -1,6 +1,6 @@
 # Reviewing the all-peg draft via replays with an initial path on shared pegs
 
-[日本語](../all-peg-witness-review.md) · [Original archive](../../output/review/frame_stewart_all_proofs.zip) · [Partial Lean audit](../../checks/CheckAllPegWitness.lean) · [Earlier seven-peg review](seven-proof-review.md)
+[日本語](../all-peg-witness-review.md) · [Original archive](../../output/review/frame_stewart_all_proofs.zip) · [All-peg proof guide](all-peg-lean.md) · [Local lemma checks](../../checks/CheckAllPegWitness.lean) · [Earlier seven-peg review](seven-proof-review.md)
 
 16 December 2026. The Japanese draft claims the Frame–Stewart tower formula for all $p\ge3$ and all disk counts, together with $\Gamma_p(n)=n$ for $n<p-1$ and $4\Gamma_p(n)=F_p(n)+2p-1$ otherwise. The English draft concludes with the tower formula. **[Weight doubling is proved in Lean](../../lean/HanoiIntervalUpgrade.lean).** The formal proof replaces the timed records below by simultaneous bounds over all admissible cuts.
 
@@ -8,9 +8,9 @@
 
 The local proofs now live in [HanoiAllPegWitness](../../lean/HanoiAllPegWitness.lean). [Projection of one disk](../../lean/HanoiIntervalWalk.lean) and [updating the cut window](../../lean/HanoiIntervalWindow.lean) give cuts between real moves one unit of slack. A cut sharing a real move gets no slack. Thus deleting a disk moving once can turn its shared move into a gap without accumulating slack.
 
-The file CheckAllPegWitness.lean identifies the constants with this project's supporting lines and constructs active paths supplying the required gains independently of optimality. It proves witness thinning, gluing with all witness moves retained, preservation of starting restrictions and activity, the discard bound, and the numerical balance at a cut and a leaf. The Prepared namespace verifies the local replay updates below.
+The file HanoiAllPegWitness.lean identifies the constants with this project's supporting lines and constructs active paths supplying the required gains independently of optimality. It proves witness thinning, gluing with all witness moves retained, preservation of starting restrictions and activity, the discard bound, and the numerical balance at a cut and a leaf. The Prepared namespace verifies the local replay updates below.
 
-The Lean results tower and gamma take **Upgrade** as an explicit hypothesis. This is the implication from the supporting lines at one weight on all boards to those at twice that weight. The theorem upgrade supplies that argument using the [single interval step](../../lean/HanoiIntervalBag.lean) and [chain reduction](../../lean/HanoiIntervalChain.lean).
+The Lean results tower and gamma take **Upgrade** as an explicit hypothesis. This is the implication from the supporting lines at one weight on all boards to those at twice that weight. The [final theorems](../../lean/HanoiAllExact.lean) apply the proved upgrade to discharge the hypothesis. Its proof uses the [single interval step](../../lean/HanoiIntervalBag.lean) and [chain reduction](../../lean/HanoiIntervalChain.lean).
 
 ## A variant without the auxiliary boards
 
@@ -83,5 +83,8 @@ For $p=7,v=4$ this is $2\cdot365-190-2\cdot85=370$. It is distinct from the cost
 Archive SHA-256 04E78A31B91A6E2679E99F407173EE3AD2AAC18A5D9B0A27223C527C88904739. Baseline commit 976fdc2b0627d9d5a5e79c86095b049166539564. Python 3.10.10 reproduced all four supplied logs line by line after newline normalization. These cover 952 transfers, 90 grouped paths, the worked example, 33 equality cases, 3,000 random cases and 113,442 distinct lists for the specified short path tests. They do not exhaust arbitrary initial records and witnesses. Run the Lean checks after building the imports with Lean 4.19.0:
 
 ~~~text
+lake build HanoiAllExact
 lake env lean checks/CheckAllPegWitness.lean
+lake env lean checks/CheckAllExact.lean
+lake env lean --run checks/ReplayAllKernel.lean
 ~~~

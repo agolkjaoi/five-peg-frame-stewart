@@ -2,9 +2,13 @@
 
 [English research guide](en/README.md) · [Finite search instructions in English](en/finite-search.md)
 
-2026年11月18日作成、12月15日追記　計算研究ノート
+2026年11月18日作成、12月16日追記　計算研究ノート
 
-初めて読む方には[同じ枚数で全枚数証明を追う図解PDF](../output/pdf/five-peg-proof-guide-ja.pdf)と[全枚数証明の読み方](five-exact.md)を用意した。[伝播を使う証明の解説PDF](../output/pdf/five-peg-final-proof-ja.pdf)、[当初の上限を解説する図解PDF](../output/pdf/five-peg-large-cutoff-guide-ja.pdf)、[現在の結果一覧](../README.ja.md)も参照。各検算の実行場所は原稿のコマンド表記に従う。新しい検算はリポジトリのルートから実行する。
+[**任意の杭数、全枚数の Lean 証明**](all-peg-lean.md) ・ [最終定理](../lean/HanoiAllExact.lean) ・ [原稿の検討](all-peg-witness-review.md) ・ [検証用ソース ZIP](../output/review/frame_stewart_all_lean.zip)
+
+以下は一般定理に至るまでの研究記録である。以前の証明で使った有限探索は一般定理の検証には不要。
+
+5本杭を初めて読む方には[同じ枚数で全枚数証明を追う図解PDF](../output/pdf/five-peg-proof-guide-ja.pdf)と[全枚数証明の読み方](five-exact.md)を用意した。[伝播を使う証明の解説PDF](../output/pdf/five-peg-final-proof-ja.pdf)、[当初の上限を解説する図解PDF](../output/pdf/five-peg-large-cutoff-guide-ja.pdf)、[現在の結果一覧](../README.ja.md)も参照。各検算の実行場所は原稿のコマンド表記に従う。新しい検算はリポジトリのルートから実行する。
 
 [**6本杭の全枚数の Lean 証明**](../lean/HanoiFreeConclusion.lean) は、塔移送と始形・終形自由の全円盤移動の最少手数を与える。[正の全段の再生不等式](replay-switch.md)は標準公理だけで証明し、起点の下界に[5本杭の証明書](free-slots.md)を使う。
 
