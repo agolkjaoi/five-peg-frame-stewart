@@ -2,6 +2,8 @@
 
 **English** · [日本語](README.ja.md)
 
+**All peg counts, proof candidate** · [Interval induction and review](docs/en/all-peg-witness-review.md) · [Partial Lean audit](checks/CheckAllPegWitness.lean) · [Original draft and tests](output/review/frame_stewart_all_proofs.zip). The general Lean conclusions currently require the weight-doubling step `Upgrade`.
+
 **Six pegs in Lean** · [All sizes](lean/HanoiSixExact.lean) · [Proof and checks](docs/en/replay-switch.md) · [Earlier manuscript](docs/en/six-replay-five.md) · [Archive of the manuscript review materials](output/review/START-HERE.md)
 
 **Seven-peg proof candidate for all sizes** · [Manuscript and appendices](docs/seven/README.md) · [Review and sharp example for shared disks](docs/en/seven-proof-review.md) · [Conditional Lean proofs](checks/CheckSevenManuscript.lean) · [Original ZIP with checks](output/review/frame_stewart_seven_proofs.zip)
