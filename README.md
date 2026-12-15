@@ -4,6 +4,8 @@
 
 **Six pegs in Lean** · [All sizes](lean/HanoiSixExact.lean) · [Proof and checks](docs/en/replay-switch.md) · [Earlier manuscript](docs/en/six-replay-five.md) · [Archive of the manuscript review materials](output/review/START-HERE.md)
 
+**Seven-peg proof candidate for all sizes** · [Manuscript and appendices](docs/seven/README.md) · [Review and sharp example for shared disks](docs/en/seven-proof-review.md) · [Conditional Lean proofs](checks/CheckSevenManuscript.lean) · [Original ZIP with checks](output/review/frame_stewart_seven_proofs.zip)
+
 [**The main theorem**](lean/HanoiReplayFiveExact.lean) proves that the minimum number of legal moves between two distinct tower pegs is $H_5(n)=F_5(n)$ for **every** $n\ge0$. It also gives $4\Gamma_5(n)=F_5(n)+9$ for $n\ge4$. Here $\Gamma_5$ minimizes the length of a path that moves every disk at least once, with both endpoints free.
 
 | Lean theorem in `Hanoi.Replay` | What it proves |
@@ -54,6 +56,7 @@ lake env lean --run checks/ReplaySixKernel.lean
 | Six-peg tower transfers | $H_6(n)=F_6(n)$ for all $n\ge0$. | [`Replay.six_exact`](lean/HanoiSixExact.lean) gives a matching path for each pair and the lower bound for every legal transfer. |
 | Six-peg essential paths | $\Gamma_6(n)=n$ for $n<5$ and $4\Gamma_6(n)=F_6(n)+11$ for $n\ge5$. | [`Replay.six_essential_exact`](lean/HanoiSixExact.lean) gives a lower bound and a matching legal path with free endpoints. |
 | Seven-peg towers and essential paths | Through 126 disks | [Two finite searches and a Lean implication](docs/en/offset-six.md) |
+| Seven-peg proof candidate | $H_7=F_7$ at every size and $4\Gamma_7=F_7+13$ for $n\ge6$ | [Lean checks the implications](docs/en/seven-proof-review.md) through 252 disks assuming the existing finite test and $Q_7(4)$, and at all sizes assuming higher replay inequalities as well. The proofs of those inequalities await review. |
 | Arbitrary $p\ge5$ | Tower optimality through $\binom{p+1}{3}+9$ disks | [Manuscript with finite checks and LRAT certificates](docs/en/offset-nine.md) |
 
 ### Replay inequalities and related results

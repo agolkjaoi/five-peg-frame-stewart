@@ -4,6 +4,8 @@
 
 **6本杭の Lean 証明** ・ [全枚数の定理](lean/HanoiSixExact.lean) ・ [証明と検証手順](docs/replay-switch.md) ・ [先行する原稿](docs/six-replay-five.md) ・ [原稿の検証用資料](output/review/START-HERE.md)
 
+**7本杭の全枚数の証明案** ・ [主稿と別紙](docs/seven/README.md) ・ [検証範囲と共有円盤の等号例](docs/seven-proof-review.md) ・ [条件付きの Lean 証明](checks/CheckSevenManuscript.lean) ・ [検算一式付きの原本 ZIP](output/review/frame_stewart_seven_proofs.zip)
+
 [**主定理**](lean/HanoiReplayFiveExact.lean)では、異なる2本の杭の間で塔全体を移す最少手数が、**すべての枚数**で $H_5(n)=F_5(n)$ となることを Lean で証明した。始形と終形を自由に選んで全円盤を少なくとも1回動かす最少手数についても、$n\ge4$ で $4\Gamma_5(n)=F_5(n)+9$ を証明した。
 
 | `Hanoi.Replay` の定理 | 内容 |
@@ -54,6 +56,7 @@ lake env lean --run checks/ReplaySixKernel.lean
 | 6本杭の塔移送 | 全ての $n\ge0$ で $H_6(n)=F_6(n)$。 | [`Replay.six_exact`](lean/HanoiSixExact.lean) が指定した2杭間の達成経路と全ての合法な塔移送の下界を与える。 |
 | 6本杭の全円盤移動 | $n<5$ で $\Gamma_6(n)=n$、$n\ge5$ で $4\Gamma_6(n)=F_6(n)+11$。 | [`Replay.six_essential_exact`](lean/HanoiSixExact.lean) が始形・終形自由の下界と同じ手数の合法経路を与える。 |
 | 7本杭の塔移送と全円盤移動 | 126枚まで | [2通りの探索と Lean での含意](docs/offset-six.md) |
+| 7本杭の証明案 | 全枚数で $H_7=F_7$、$n\ge6$ で $4\Gamma_7=F_7+13$ | [検証メモ](docs/seven-proof-review.md)では、既存の有限検査と $Q_7(4)$ を仮定して252枚まで、さらに高い重みの再生不等式を仮定して全枚数への含意を Lean で確認した。再生不等式の証明は査読前。 |
 | 任意の $p\ge5$ | $\binom{p+1}{3}+9$ 枚までの塔移送 | [原稿、有限検査、LRAT 証明書](docs/offset-nine.md) |
 
 ### 部分列再生と関連する結果
