@@ -41,7 +41,7 @@ private theorem first_rank (c : Board n p) (S : List (Fin p)) :
 
 /-- The insertion only increases ranks at and above the cut. All
 earlier high-word projections are literally preserved. -/
-private theorem embed (lo : Board r p) (hi : Board m p)
+theorem embed (lo : Board r p) (hi : Board m p)
     (xs : List (Move (r+m) p)) (leg : LegalPath (stack lo hi) xs)
     (off : Avoids A (high r (stack lo hi) xs)) (k : Nat) :
     ∃ ys : List (Move (r+(k+m)) p),

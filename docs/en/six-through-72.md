@@ -2,7 +2,7 @@
 
 [日本語](../six-through-72.md) · [Integer and marker checks](../../checks/verify-six-through-72.py) · [Parking lemma in Lean](../../lean/HanoiParkingExtension.lean)
 
-We obtain **$H_6(71)=801$ and $H_6(72)=833$**. The proof uses the [computer-assisted result through 70](free-slots.md), including the external five-peg cap, and the [all-size five-peg theorem](five-exact.md). The additional path argument is a manuscript proof. Lean verifies the parking lemma and Python checks the finite inequalities and marker estimates. The exact value of $\Gamma_6(71)$ remains open here.
+We obtain **$H_6(71)=801$ and $H_6(72)=833$**. The proof uses the [computer-assisted result through 70](free-slots.md), including the five-peg certificate checked by Lean, and the [all-size five-peg theorem](five-exact.md). The additional path argument is a manuscript proof. Lean verifies the parking lemma and Python checks the finite inequalities and marker estimates. The [later Lean proof](replay-switch.md) gives both tower values and $\Gamma_6(71)=203$.
 
 ## 1. Parking a tower on a prescribed set of pegs
 
@@ -32,7 +32,7 @@ For six pegs the [cap argument](free-slots.md) gives $\Gamma_6(n)\ge4n-85$ at ev
 $$
  2L+49\ge16(m+10)-351,\qquad L\ge8m-120.
 $$
-This is sharp for $25\le m\le55$. Use $a_6=\min(35,m-10)$ and $a_5=m-a_6$. The Lean statement `six_two` assumes `FiveCap`.
+This is sharp for $25\le m\le55$. Use $a_6=\min(35,m-10)$ and $a_5=m-a_6$. The Lean statement `six_two` takes `FiveCap`, now supplied by [`FreeSlots.five`](../../lean/HanoiFreeConclusion.lean).
 
 ## 2. Ordering the first landing
 

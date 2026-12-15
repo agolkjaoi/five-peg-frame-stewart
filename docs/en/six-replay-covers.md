@@ -1,6 +1,6 @@
 # Six pegs from level 12 by counting intervals at several costs
 
-**Update.** The [later proof candidate](six-replay-five.md) combines the positive-index prices and the five-peg capacity check for all sizes. The cutoffs below describe this stage of the argument.
+**Historical note.** The bounds and open steps below describe this stage of the [manuscript](six-replay-five.md). The [Lean proof](replay-switch.md) now covers all sizes.
 
 [日本語](../six-replay-covers.md) · [Earlier reduction](six-replay-tail.md) · [Lean](../../lean/HanoiReplayCovers.lean) · [Levels 14–60](../../checks/verify-six-replay-covers.py) · [Level 13](../../checks/verify-six-replay-restart.py) · [Level 12](../../checks/verify-six-replay-order.py)
 

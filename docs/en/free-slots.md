@@ -6,9 +6,17 @@
 $$
  \Gamma_6(35+e)=55+4e,\qquad H_6(35+e)=209+16e.
 $$
-Here $\Gamma$ minimizes the number of moves needed to move every disk at least once, with both endpoints free. $H$ minimizes the cost of transferring a tower. At 70 disks these costs are **195 and 769**. With the [extension through 72](six-through-72.md), a first failure requires at least 73 disks for towers and at least 71 for essential paths.
+Here $\Gamma$ minimizes the number of moves needed to move every disk at least once, with both endpoints free. $H$ minimizes the cost of transferring a tower. At 70 disks these costs are **195 and 769**. The [Lean argument using all positive replay prices](replay-switch.md) extends both results to every size, including the earlier [tower extension through 72](six-through-72.md).
 
-**Verification.** Two exhaustive C implementations establish the finite premise `FiveCap` below. Lean verifies the implication from that premise. The searches and the justification of their algorithms are outside Lean. The [all-size five-peg proof](five-exact.md) is independent of these searches.
+**Verification.** [`FreeSlots.five`, `six_cell` and `six_through_70`](../../lean/HanoiFreeConclusion.lean) give the exclusion and its six-peg consequences in Lean. The five-peg certificate check uses `native_decide`. The two exhaustive C searches remain independent checks. The [all-size five-peg theorem](five-exact.md) is independent of this computation.
+
+### How the certificate works
+
+1. From a legal path, [trace the smallest disk](../../lean/HanoiFreeTrace.lean). Splitting the time intervals at its moves produces [a shorter problem](../../lean/HanoiFreeSlots.lean) with that disk's current peg unavailable. [Lean enumerates](../../lean/HanoiFreeChildren.lean) all starting pegs, moves and timings with one to three moves. This direction of the reduction suffices for an upper bound on the number of disks.
+2. For each child Lean tries a [bound by consecutive blocks](../../lean/HanoiFreeBlocks.lean). Otherwise it checks that its slots fit, in order, in a representative one layer lower. A hint proposes the representative, a renaming of pegs and a possible time reversal. [The checker](../../lean/HanoiFreeTransport.lean) verifies the renaming and every inclusion. It also checks the root and the last layer. It never assumes that the generator found all children.
+3. [`four`](../../lean/HanoiFreeFour.lean) proves the four-peg bound of 10 by kernel reduction. [`five_of_certificate`](../../lean/HanoiFreeCertificate.lean) proves the implication from that bound and a successful check of **any** input string. The [stored data](../../data/free-slots-cover.txt) give 17,777 five-peg representatives. Only [`checked_five`](../../lean/HanoiFreeFiveCheck.lean) uses native evaluation, which adds trust in Lean's compiler via `Lean.ofReduceBool`. No C executable is called by the proof.
+
+To use the stored data, run `lake build HanoiFreeConclusion` followed by `lake env lean checks/CheckFreeSlots.lean`. The latter prints the dependencies of the logical implication and the evaluated result separately. To reproduce the certificate independently, compile [the optional generator](../../checks/free-slots-cover.c) with `cc -O3 checks/free-slots-cover.c -o cover` and run `./cover > cover.txt`.
 
 ## 1. Why test 21 disks on five pegs?
 
@@ -87,9 +95,9 @@ The implementations share this argument. A builds the new word incrementally, re
 
 For the witnesses, start with $E_p$ disks in a tower. Peel off groups of $p-1,p-2,\ldots,2$ disks to distinct destinations. With $q$ pegs move $q-1$ disks by parking the top $q-2$ on separate pegs, moving the bottom and stacking in reverse order. Move the last disk to the remaining empty peg. Reverse the whole path to gather the $E_p$ disks. Freeze that tower and repeat with larger disks on the other $p-1$ pegs. This moves each of $J_p=E_p+J_{p-1}$ disks once or twice, giving 20 disks in 30 moves on five pegs.
 
-## 4. What remains at 71 disks?
+## 4. The earlier reduction at 71 disks
 
-The prediction is $\Gamma_6=203$. The tower value $H_6=801$ follows independently. A path of length $d\le202$ would have the following restrictions.
+[Level 5](replay-switch.md) yields $\Gamma_6(71)=203$. The tower value $H_6(71)=801$ also follows independently. The following restrictions show how far the original counting argument went for a hypothetical path of length $d\le202$.
 
 * Every disk moves one to seven times. Deleting one with at least eight moves would leave a path on 70 disks of length at most 194.
 * Write $X=\sum_{j>4}(j-4)w_j$. Keeping every term of the count in Section 1 gives
@@ -115,11 +123,11 @@ $$
 |---|---:|---:|---:|---:|
 | Candidate profiles | 1 | 6 | 20 | 50 |
 
-All 77 profiles satisfy $33\le w_4\le37$. Any shorter path can be extended to exactly 202 moves by moving the smallest disk at the end. The terminal board is free. If the extended path had a disk with eight or more moves, deletion would again contradict the 70-disk bound. Thus **only the 50 profiles at length 202 need to be excluded**. See `six_profiles`, `tight_count` and `six_first` for the implications and list lengths. Python also compares the lists against direct enumeration. Whether legal paths realize any of these profiles remains open.
+All 77 profiles satisfy $33\le w_4\le37$. Any shorter path can be extended to exactly 202 moves by moving the smallest disk at the end. The terminal board is free. If the extended path had a disk with eight or more moves, deletion would again contradict the 70-disk bound. Thus **only the 50 profiles at length 202 need to be excluded**. See `six_profiles`, `tight_count` and `six_first` for the implications and list lengths. Python also compares the lists against direct enumeration. The later lower bound of 203 rules out all 77 profiles at once.
 
 ### Further levels
 
-In general let $T_{p,L}=\binom{L+p-3}{p-2}$ and $\lambda=2^{L-2}$. For $L\ge4$ and $T_{p,L}<n\le T_{p,L+1}$ test that paths with every frequency between one and $\lambda-1$ cost at least $(F_p(n)+2p-1)/4$. If a disk moves at least $\lambda$ times, deletion and induction pay the required increment. `optimal_of_tests` derives FS optimality from all such tests. Each level is finite and there are infinitely many levels. For $n=70+e$, `six_next` assumes the budget $195+8j$ on $70+j$ disks moving one to seven times for each $1\le j\le e\le56$. The first offset remains open.
+In general let $T_{p,L}=\binom{L+p-3}{p-2}$ and $\lambda=2^{L-2}$. For $L\ge4$ and $T_{p,L}<n\le T_{p,L+1}$ test that paths with every frequency between one and $\lambda-1$ cost at least $(F_p(n)+2p-1)/4$. If a disk moves at least $\lambda$ times, deletion and induction pay the required increment. `optimal_of_tests` derives FS optimality from all such tests. Each level is finite and there are infinitely many levels. For $n=70+e$, `six_next` assumes the budget $195+8j$ on $70+j$ disks moving one to seven times for each $1\le j\le e\le56$. The level 5 replay price proves this lower bound on the entire interval.
 
 ## 5. Reproduction
 
@@ -133,7 +141,8 @@ cc -O3 -o checks/free-slots-alt checks/free-slots-alt.c
 python checks/verify-free-slots.py
 lake build
 lake env lean checks/CheckSlotCapacity.lean
+lake env lean checks/CheckFreeSlots.lean
 lake env lean --run checks/ReplayFiveKernel.lean general
 ~~~
 
-The Python checks include the witnesses and 756 comparisons of unpruned slot recursion against labelled-board search on three pegs. The C programs check the 21-disk exclusion. Lean reports logical dependencies via `#print axioms`. Premises such as `FiveCap` are displayed explicitly in the theorem types.
+The Python checks include the witnesses and 756 comparisons of unpruned slot recursion against labelled-board search on three pegs. `CheckSlotCapacity.lean` shows the reduction assuming `FiveCap`. `CheckFreeSlots.lean` shows the theorems after the certificate discharges that premise.

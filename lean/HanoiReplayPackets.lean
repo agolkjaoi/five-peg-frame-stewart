@@ -176,4 +176,67 @@ theorem size_filter {a r μ H : Nat} {c : Board a 4} {T : Fin 4}
   rw [Nat.one_mul,Nat.mul_sub,Nat.mul_one] at prod
   omega
 
+/-- The larger ranks avoid U initially. Gather the smaller ones there,
+use the other three pegs twice and restore the small tower last.
+The intermediate board uses only U and Z. -/
+theorem park_pair {a : Nat} (c : Board (u+k) 4) (U Z T : Fin 4)
+    (zu : Z ≠ U) (tu : T ≠ U) (clear : ∀ i, u ≤ i.val → c i ≠ U)
+    (gatherSmall : ∀ d : Board u 4, Reach d (fun _ => U) a)
+    (moveSmall : Reach (n := u) (fun _ => U) (fun _ => T) a) :
+    ∃ d, Reach c d (a+(2^k-1)) ∧ (∀ i, d i = U ∨ d i = Z) ∧
+      Reach d (fun _ => T) ((2^k-1)+a) := by
+  obtain ⟨lo,hi,rfl⟩ := cut (u:=u) (k:=k) c
+  have free (i : Fin k) : hi i ≠ U := by
+    have h := clear ⟨u+i.val,by omega⟩ (by simp)
+    have e : (⟨u+i.val-u,by omega⟩ : Fin k) = i := Fin.ext (by simp; omega)
+    simpa [joinRanks,show ¬u+i.val < u by omega,e] using h
+  let top : Board u 4 := fun _ => U
+  have step (b : Board k 4) (no : ∀ i, b i ≠ U) (A : Fin 4) (h : A ≠ U) :
+      Reach (joinRanks top b) (joinRanks top (fun _ : Fin k => A)) (2^k-1) := by
+    have p := pass (u:=u) k U A h (joinRanks top b)
+      (by intro i lt; simp [joinRanks,lt,top])
+    have e : collect (joinRanks top b) U A = joinRanks top (fun _ : Fin k => A) := by
+      funext i
+      unfold collect joinRanks
+      split <;> simp [top,no]
+    rwa [e] at p
+  have first := ((gatherSmall lo).above_fixed hi).trans (step hi free Z zu)
+  have last := (step (fun _ => Z) (fun _ => zu) T tu).trans
+    (moveSmall.above_fixed (k:=k) (fun _ => T))
+  have e : joinRanks (j:=u) (k:=k) (fun _ => T) (fun _ => T) = fun _ => T := by
+    funext i; simp [joinRanks]
+  rw [e] at last
+  refine ⟨_,first,?_,last⟩
+  intro i
+  unfold joinRanks
+  split <;> simp [top]
+
+/-- With a vacant peg among the larger ranks a single pass suffices. -/
+theorem gather_clear {a : Nat} (c : Board (u+k) 4) (U T : Fin 4)
+    (tu : T ≠ U) (clear : ∀ i, u ≤ i.val → c i ≠ U)
+    (gatherSmall : ∀ d : Board u 4, Reach d (fun _ => U) a)
+    (moveSmall : Reach (n := u) (fun _ => U) (fun _ => T) a) :
+    Reach c (fun _ => T) (2*a+(2^k-1)) := by
+  obtain ⟨lo,hi,rfl⟩ := cut (u:=u) (k:=k) c
+  have free (i : Fin k) : hi i ≠ U := by
+    have h := clear ⟨u+i.val,by omega⟩ (by simp)
+    have e : (⟨u+i.val-u,by omega⟩ : Fin k) = i := Fin.ext (by simp; omega)
+    simpa [joinRanks,show ¬u+i.val < u by omega,e] using h
+  let top : Board u 4 := fun _ => U
+  have step (b : Board k 4) (no : ∀ i, b i ≠ U) (A : Fin 4) (h : A ≠ U) :
+      Reach (joinRanks top b) (joinRanks top (fun _ : Fin k => A)) (2^k-1) := by
+    have p := pass (u:=u) k U A h (joinRanks top b)
+      (by intro i lt; simp [joinRanks,lt,top])
+    have e : collect (joinRanks top b) U A = joinRanks top (fun _ : Fin k => A) := by
+      funext i
+      unfold collect joinRanks
+      split <;> simp [top,no]
+    rwa [e] at p
+  have first := ((gatherSmall lo).above_fixed hi).trans (step hi free T tu)
+  have last := moveSmall.above_fixed (k:=k) (fun _ => T)
+  have e : joinRanks (j:=u) (k:=k) (fun _ => T) (fun _ => T) = fun _ => T := by
+    funext i; simp [joinRanks]
+  rw [e] at last
+  exact (first.trans last).weaken (by omega)
+
 end Hanoi.Replay.Packets

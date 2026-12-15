@@ -29,7 +29,7 @@ def GatheringCost (c : Board n 5) (xs ys : List (Move n 5)) (P Q I : Fin 5) (H :
   (∃ us, Gather (Shared xs ys) c P Q I us ∧ us.length = H) ∧
     ∀ vs, Gather (Shared xs ys) c P Q I vs → H ≤ vs.length
 
-theorem OrderedArms.shortest (h : OrderedArms t c xs ys P Q f g)
+theorem RightData.shortest (h : RightData t c xs ys P Q f g)
     (small : ∀ i, Shared xs ys i → i < f) :
     ∃ H, GatheringCost c xs ys P Q (c f) H ∧ H < 2^(count (Shared xs ys)) := by
   obtain ⟨us,gath,bound⟩ := gather_bound (h.sharedFree small) h.leftOut
@@ -37,6 +37,11 @@ theorem OrderedArms.shortest (h : OrderedArms t c xs ys P Q f g)
     ⟨_,us,gath,rfl⟩
   obtain ⟨H,best,least⟩ := least_witness ex
   exact ⟨H,⟨best,fun vs p => least _ ⟨vs,p,rfl⟩⟩,Nat.lt_of_le_of_lt (least _ ⟨us,gath,rfl⟩) bound⟩
+
+theorem OrderedArms.shortest (h : OrderedArms t c xs ys P Q f g)
+    (small : ∀ i, Shared xs ys i → i < f) :
+    ∃ H, GatheringCost c xs ys P Q (c f) H ∧ H < 2^(count (Shared xs ys)) :=
+  h.data.shortest small
 
 theorem OrderedArms.close (h : OrderedArms t c xs ys P Q f g)
     (small : ∀ i, Shared xs ys i → i < f)

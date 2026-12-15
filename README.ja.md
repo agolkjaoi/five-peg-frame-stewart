@@ -2,7 +2,7 @@
 
 [English](README.md) · **日本語**
 
-**6本杭の証明候補（査読前）** ・ [日本語原稿](docs/six-replay-five.md) ・ [検証手順](output/review/START-HERE.md) ・ [検証用ZIPをダウンロード](https://raw.githubusercontent.com/agolkjaoi/five-peg-frame-stewart/main/output/review/six-peg-frame-stewart-review.zip)
+**6本杭の Lean 証明** ・ [全枚数の定理](lean/HanoiSixExact.lean) ・ [証明と検証手順](docs/replay-switch.md) ・ [先行する原稿](docs/six-replay-five.md) ・ [原稿の検証用資料](output/review/START-HERE.md)
 
 [**主定理**](lean/HanoiReplayFiveExact.lean)では、異なる2本の杭の間で塔全体を移す最少手数が、**すべての枚数**で $H_5(n)=F_5(n)$ となることを Lean で証明した。始形と終形を自由に選んで全円盤を少なくとも1回動かす最少手数についても、$n\ge4$ で $4\Gamma_5(n)=F_5(n)+9$ を証明した。
 
@@ -40,18 +40,25 @@ $$
 
 ## 6本杭以降の到達点
 
-[6本杭の全枚数の証明候補](docs/six-replay-five.md)をまとめた。経路の帰着を含む原稿は独立の検証を要する。[研究ノート](docs/README.md)では Lean で証明した部分、外部の有限検査、原稿で論証した部分を区別している。
+[6本杭の Lean 証明](lean/HanoiFreeConclusion.lean)は全枚数を扱う。[経路の分解、コピー操作、正の添字の全段の再生不等式](docs/replay-switch.md)には標準公理だけを使う。起点の下界には[5本杭21枚の証明書](docs/free-slots.md)を `native_decide` で検査した結果を使う。[カーネルによる再検査](checks/ReplaySixKernel.lean)の対象は、正の全段の再生不等式と、任意の証明書の検査成功から両結論を導く証明である。独立の査読はまだ受けていない。
+
+~~~sh
+lake build HanoiSixExact
+lake env lean checks/CheckSixPeg.lean
+lake env lean checks/CheckReplaySwitchComplete.lean
+lake env lean --run checks/ReplaySixKernel.lean
+~~~
 
 | 問題 | 到達点 | 検証の範囲 |
 | --- | --- | --- |
-| 6本杭の塔移送 | 計算機援用で全枚数の証明候補。査読前。 | [証明の全体像](docs/six-replay-five.md)と[条件付きの Lean 証明](lean/HanoiSixReplayConclusion.lean)。[72枚まで](docs/six-through-72.md)は別の議論。 |
-| 6本杭の全円盤移動 | 同じ原稿で $n\ge5$ のとき $4\Gamma_6(n)=F_6(n)+11$。 | [観測時刻の変更](docs/six-replay-six.md)、[共有9枚の検算](checks/verify-six-replay-five.py)、[5本杭の枚数上限](docs/free-slots.md)。 |
+| 6本杭の塔移送 | 全ての $n\ge0$ で $H_6(n)=F_6(n)$。 | [`Replay.six_exact`](lean/HanoiSixExact.lean) が指定した2杭間の達成経路と全ての合法な塔移送の下界を与える。 |
+| 6本杭の全円盤移動 | $n<5$ で $\Gamma_6(n)=n$、$n\ge5$ で $4\Gamma_6(n)=F_6(n)+11$。 | [`Replay.six_essential_exact`](lean/HanoiSixExact.lean) が始形・終形自由の下界と同じ手数の合法経路を与える。 |
 | 7本杭の塔移送と全円盤移動 | 126枚まで | [2通りの探索と Lean での含意](docs/offset-six.md) |
 | 任意の $p\ge5$ | $\binom{p+1}{3}+9$ 枚までの塔移送 | [原稿、有限検査、LRAT 証明書](docs/offset-nine.md) |
 
 ### 部分列再生と関連する結果
 
-[**6本杭の正の添字の全段**](docs/six-replay-five.md)では、[複数区間の評価](docs/six-replay-slopes.md)、[段階7](docs/six-replay-seven.md)、[段階6](docs/six-replay-six.md)と、最後の重み4の再生不等式を合わせた。[Lean の結論](lean/HanoiSixReplayConclusion.lean)は `FiveCap` と正の添字の全段の再生不等式を仮定している。 関連する[任意の杭数での順位ごとの更新](docs/replay-profile.md)では、複数の観測を組み合わせる別の方法を示した。
+[**6本杭の正の添字の全段**](lean/HanoiReplaySwitchComplete.lean)は、[コピーを終える時刻を順にさかのぼる方法](docs/replay-switch.md)と大きな傾きでの一様な評価から従う。[先行する原稿](docs/six-replay-five.md)とは高い段階の証明が異なる。[任意の杭数での順位ごとの更新](docs/replay-profile.md)では、複数の観測を組み合わせる別の方法を示した。
 
 [**6本杭の共有3枚**](docs/replay-triple.md)では、共有3枚で $l\ge5$ の再生不等式を扱う。有限検査は小物3枚の高々4手、431通りである。[第0段](docs/six-price-zero.md)と共有2枚以下の原稿を合わせると、再生不等式の反例には共有4枚以上が必要になる。この部分は Lean 未検証。
 
@@ -63,14 +70,16 @@ $$
 
 [**6本杭で72枚までの塔移送**](docs/six-through-72.md)では、退避先を2本に制限した下界と小物の追跡により $H_6(71)=801,\ H_6(72)=833$ を得た。追加分は証明原稿と有限検査による。5本杭の指定2本への退避の最少手数 $\min_{a+b=m}(F_5(a)+F_4(b))$ は全枚数で Lean 検証済み。
 
-[**6本杭70枚までの計算機援用証明**](docs/free-slots.md)では、5本杭21枚の有限命題を2通りの全探索で検証した。この命題から $H_6(70)=769,\ \Gamma_6(70)=195$ を含む結果までの含意と、任意の杭数での $H_p(n)\ge4\Gamma_p(n)-2p+1$ を Lean で証明した。
+[**6本杭の検算例**](checks/CheckReplaySwitchComplete.lean)には $H_6(3060)=18{,}808{,}833$、$\Gamma_6(3060)=4{,}702{,}211$ がある。[段階8の議論](docs/replay-switch.md#段階8)からは $H_6(495)=65{,}537$、$\Gamma_6(495)=16{,}387$ が従う。
+
+[**6本杭70枚までの計算機援用証明**](docs/free-slots.md)では、5本杭21枚の除外を証明書と `native_decide` で検証した。$H_6(70)=769,\ \Gamma_6(70)=195$ を含む結論と、任意の杭数での $H_p(n)\ge4\Gamma_p(n)-2p+1$ を Lean で証明した。
 
 | 問い | 現状 |
 | --- | --- |
 | 有限範囲の別の問題に帰着できるか | [前案 P](docs/grosu-subwords.md) で扱うのは**片側で動く円盤が212枚以下**の補助問題。P 自体は未証明。 |
 | 杭数を増やしても使えるか | [一般の十分条件 $Q_p$](docs/general-peg-replay.md) を提案した。少ない杭数での評価を仮定すると、[共有円盤の投影](docs/replay-layers.md)で左右の両方で動く円盤が0枚か1枚の場合を扱える。補題 $V_3$ の無条件版には反例がある。 |
 | 以前の6本杭の塔移送の上界は何枚か | [上界の証明原稿](docs/six-peg-cutoff.md)と[数値検算](checks/verify-six-peg-cutoff.py)により **186,229,582枚以下**。空き杭対の補題、全円盤移動の初期下界、仮定付きの総枚数への換算は Lean で検証済み。 |
-| 6本杭の検証で残るのは何か | [証明候補](docs/six-replay-five.md)の独立の確認、特に[非対称な評価](docs/replay-corner.md)と経路から整数検算への帰着である。[第0段の証明稿](docs/six-price-zero.md)での43通りの除外はこの経路には不要。 |
+| 6本杭で独立に確認したい点は何か | [定理の型](checks/CheckReplaySwitchComplete.lean)とパズルの規則が一致するか、[証明書の検査](docs/free-slots.md)が再現できるかを確認したい。[第0段の証明稿](docs/six-price-zero.md)での43通りの除外はこの経路には不要。 |
 
 ## 以前の最小反例の上界と有限探索
 

@@ -107,6 +107,7 @@ int gen(const Word *w,int need,Word *pre,int pos,int x,int r){
     }
     return 0;
 }
+#ifndef FREE_SLOTS_COVER
 int feasible(Word *w,int need){
     calls++;
     if(need==0)return 1;
@@ -143,3 +144,4 @@ int main(void) {
     }
     return 0;
 }
+#endif

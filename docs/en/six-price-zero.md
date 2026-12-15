@@ -8,7 +8,7 @@ $$
 $$
 It uses [the earlier two-shared-disk reduction](two-shared.md) as a manuscript lemma, the external capacity test `FiveCap` and the 43 exclusions below. The case of three or more shared disks is independent of that earlier two-disk lemma. This is **not** an end-to-end Lean proof. The [five-peg theorem](five-exact.md) uses none of these searches.
 
-The next price, with weight 4 and charge 194, remains open. [`six_second_only`](../../lean/HanoiReplayBand.lean) proves that `FiveCap` and `SixSecond` would yield both exact costs through 126 disks, independently of (1). The current [tower result through 72](six-through-72.md) does not require (1) either.
+The [subsequent Lean proof](replay-switch.md) establishes the next price, with weight 4 and charge 194, as well as all later prices. [`six_second_only`](../../lean/HanoiReplayBand.lean) derives both exact costs through 126 disks from `FiveCap` and `SixSecond`, independently of (1). The all-size proof also bypasses (1).
 
 ## 1. Two bounds on each arm
 

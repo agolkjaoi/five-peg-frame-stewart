@@ -2,6 +2,8 @@
 
 [日本語の概要](../six-peg-cutoff.md) · [Integer checker](../../checks/verify-six-peg-cutoff.py) · [Fixed-peg argument](general-peg-essential.md)
 
+**Historical note.** This was an earlier conditional reduction. The [Lean proof for all sizes](replay-switch.md) supersedes the cutoff.
+
 **Manuscript claim.** If the six-peg Frame–Stewart conjecture fails, its least counterexample has at most **186,229,582 disks**. Together with the [computer-assisted proof through 72 disks](six-through-72.md), this leaves the interval $73\le n\le186\,229\,582$. This reduction does not settle that interval. The argument below does not use this lower endpoint.
 
 The input from five pegs is unconditional within the project. [Five-peg Lean theorems](../../lean/HanoiReplayFiveExact.lean) give the tower distance $H_5=F_5$ and the minimum cost $\Gamma_5$ of moving every disk with free endpoints. We use

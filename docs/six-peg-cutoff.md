@@ -2,6 +2,8 @@
 
 [証明全文と定数の導出（英語）](en/six-peg-cutoff.md) · [数値検算](../checks/verify-six-peg-cutoff.py) · [Lean の定理](../lean/HanoiSixCutoff.lean)
 
+**追記。** 以下は当時の条件付きの帰着である。その後の[全枚数の Lean 証明](replay-switch.md)によりこの上界を使わずに結論が得られた。
+
 **研究原稿の結論**　6本杭で Frame–Stewart 予想が破れるとすれば、初めて破れる枚数 $n$ は **186,229,582 枚以下** である。[72枚までの計算機援用証明](six-through-72.md)と合わせると、残る範囲は
 
 $$

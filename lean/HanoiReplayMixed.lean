@@ -39,13 +39,17 @@ theorem first_empty (big : r < n) (all : ∀ i, Visits ys i) :
   exact ⟨us,a,vs,eq,ge,high_idle _ _ _ off,fun _ _ => trivial,
     by rw [count_none]; omega,fun _ bad => False.elim bad⟩
 
-theorem OrderedArms.onP (h : OrderedArms t c xs ys P Q f g) (i : Fin n)
+theorem RightData.onP (h : RightData t c xs ys P Q f g) (i : Fin n)
     (lo : i.val < f.val) (right : ¬ Visits xs i) : c i = P := by
   apply Classical.byContradiction
   intro ne
   have := h.firstR i ⟨right,ne⟩
   have := h.order
   omega
+
+theorem OrderedArms.onP (h : OrderedArms t c xs ys P Q f g) (i : Fin n)
+    (lo : i.val < f.val) (right : ¬ Visits xs i) : c i = P :=
+  h.data.onP i lo right
 
 theorem Focus.eligible {zs : List (Move (ranks S).length 5)} {X : Fin n → Prop}
     (u : Focus S (ranks S).get c us zs) (inside : ∀ i, B i → S i)
@@ -70,7 +74,7 @@ theorem Focus.eligible {zs : List (Move (ranks S).length 5)} {X : Fin n → Prop
     · omega
 
 /-- Add one shared disk above f and omit every other shared disk. -/
-theorem MixedPrice.large (proof : MixedPrice) (h : OrderedArms t c xs ys P Q f g)
+theorem MixedPrice.large_right (proof : MixedPrice) (h : RightData t c xs ys P Q f g)
     (big : ∃ i, Shared xs ys i ∧ f < i) :
     Strong t (count (fun i => ¬Visits xs i)) (word c ys) := by
   obtain ⟨i,si,fi⟩ := big
@@ -100,7 +104,12 @@ theorem MixedPrice.large (proof : MixedPrice) (h : OrderedArms t c xs ys P Q f g
   rw [sz,Nat.mul_add _ _ 1,Nat.mul_one] at result
   exact result.weaken (by omega)
 
-theorem MixedPrice.small (proof : MixedPrice) (h : OrderedArms t c xs ys P Q f g)
+theorem MixedPrice.large (proof : MixedPrice) (h : OrderedArms t c xs ys P Q f g)
+    (big : ∃ i, Shared xs ys i ∧ f < i) :
+    Strong t (count (fun i => ¬Visits xs i)) (word c ys) :=
+  proof.large_right h.data big
+
+theorem MixedPrice.small_right (proof : MixedPrice) (h : RightData t c xs ys P Q f g)
     (small : ∀ i, Shared xs ys i → i < f)
     (H : Nat) (cost : GatheringCost c xs ys P Q (c f) H)
     (short : H < 2^(count (Shared xs ys))) :
@@ -108,7 +117,7 @@ theorem MixedPrice.small (proof : MixedPrice) (h : OrderedArms t c xs ys P Q f g
   have fg := h.order
   obtain ⟨us,a,vs,eq,highA,prior⟩ := firstHigh f.val ys
     ⟨g,by omega,(h.cover g).resolve_left h.outerR.1⟩
-  obtain ⟨B,eligible,budget⟩ := recover h small eq cost short
+  obtain ⟨B,eligible,budget⟩ := h.recover small eq cost short
   let S := fun i => ¬Visits xs i ∨ B i
   let F := (ranks S).get
   have inside (i) (hi : B i) : S i := .inr hi
@@ -131,7 +140,7 @@ theorem MixedPrice.small (proof : MixedPrice) (h : OrderedArms t c xs ys P Q f g
     have off := locked f (Nat.le_refl _) _ _ h.right h.outerL.1
     refine ⟨h.ne,h.leftOut,full.legal,?_,h.offR.sub full.letters,
       off.sub (full.upper _ _ (fun j ge => (cut j).mp ge)),?_,?_,
-      fun j bj => h.offL.start (eligible.sub (F j) bj).1,?_⟩
+      fun j bj => h.startL (eligible.sub (F j) bj).1,?_⟩
     · intro j
       have mem : S (F j) := (members S _).mpr ⟨j,rfl⟩
       exact full.hit j (mem.elim (h.cover _).resolve_left (fun bi => (eligible.sub _ bi).2))
@@ -162,10 +171,17 @@ theorem MixedPrice.small (proof : MixedPrice) (h : OrderedArms t c xs ys P Q f g
       · exact .inr ⟨⟨v,vi⟩,b⟩
       · exact .inl (.inl v)
   have cap : H < 2^(t+2) :=
-    Nat.lt_of_lt_of_le short (Nat.pow_le_pow_right (by decide) h.sizes.few)
+    Nat.lt_of_lt_of_le short (Nat.pow_le_pow_right (by decide) h.few)
   apply Score.sub pay full.letters
   rw [length_word,length_word,full.len,credit]
   omega
+
+theorem MixedPrice.small (proof : MixedPrice) (h : OrderedArms t c xs ys P Q f g)
+    (small : ∀ i, Shared xs ys i → i < f)
+    (H : Nat) (cost : GatheringCost c xs ys P Q (c f) H)
+    (short : H < 2^(count (Shared xs ys))) :
+    Repay t (count (fun i => ¬Visits xs i)) H (word c ys) :=
+  proof.small_right h.data small H cost short
 
 theorem MixedPrice.rightPrice (proof : MixedPrice) : RightPrice := by
   intro t n c xs ys P Q f g h

@@ -4,7 +4,9 @@
 
 For the all-size formal proof, start with the [Japanese guide at the same disk count (PDF)](../../output/pdf/five-peg-proof-guide-ja.pdf), the [review guide](five-exact.md) and [final statements](../../lean/HanoiReplayFiveExact.lean). A [second Japanese guide](../../output/pdf/five-peg-final-proof-ja.pdf) uses propagation. The [cutoff proof guide](cutoff.md) and [illustrated Japanese PDF](../../output/pdf/five-peg-large-cutoff-guide-ja.pdf) cover an earlier method. For runnable evidence at small sizes, start with the [finite search guide](finite-search.md). The [project overview](../../README.md) records verification status and reproduction commands.
 
-[**Six-peg proof candidate for all sizes**](six-replay-five.md) gives a proof map, [the scalar and corner tests](../../checks/verify-six-replay-five.py) and [the exact Lean hypotheses](../../lean/HanoiSixReplayConclusion.lean). The path reductions and the capacity exclusion still require external verification.
+[**Six pegs at all sizes in Lean**](../../lean/HanoiFreeConclusion.lean) gives exact tower and essential distances. The [positive replay prices](replay-switch.md) use only standard axioms. The starting line uses the [five-peg capacity certificate](free-slots.md).
+
+The [earlier manuscript](six-replay-five.md) gives a proof map and [scalar and corner tests](../../checks/verify-six-replay-five.py). For the uniform treatment of higher slopes in Lean, see [the argument from copying horizons](replay-switch.md#all-remaining-levels) and [the theorem combining the levels](../../lean/HanoiReplaySwitchComplete.lean).
 
 [A rank-dependent estimate across observations](replay-profile.md) gives a [Lean proof](../../lean/HanoiReplayProfile.lean) of an averaging rule on any number of pegs under local activity and essential-path hypotheses.
 
@@ -16,7 +18,7 @@ For the all-size formal proof, start with the [Japanese guide at the same disk c
 
 [**Six-peg tower transfers through 72 disks**](six-through-72.md) gives $H_6(71)=801$ and $H_6(72)=833$ by a manuscript argument and finite checks. Lean verifies the exact five-peg cost $\min_{a+b=m}(F_5(a)+F_4(b))$ for parking on two prescribed pegs at every size.
 
-[**Six pegs through 70 disks**](free-slots.md) gives a computer-assisted proof including $H_6(70)=769$ and $\Gamma_6(70)=195$. Lean verifies the implication from a five-peg premise checked by two exhaustive searches. The general inequality $H_p(n)\ge4\Gamma_p(n)-2p+1$ is unconditional in Lean.
+[**Six pegs through 70 disks**](free-slots.md) gives a computer-assisted proof including $H_6(70)=769$ and $\Gamma_6(70)=195$. Lean checks the five-peg exclusion using a certificate and `native_decide`. Two C programs independently test the exclusion. The general inequality $H_p(n)\ge4\Gamma_p(n)-2p+1$ is unconditional in Lean.
 
 For the [first six-peg failure](six-peg-cutoff.md), the numerical bound is **186,229,582 disks** in the manuscript. See the [scalar checker](../../checks/verify-six-peg-cutoff.py) and [partial Lean verification](../../lean/HanoiSixCutoff.lean).
 
@@ -30,7 +32,7 @@ The [earlier shortfall estimates](six-grosu.md) and successive cutoffs at [level
 
 [The shared disks at two cuts](replay-packets.md) shows that $\binom l2-O(l\log l)$ shares in a failing six-peg pair must finish on one side before the second cut, using just the four common pegs. This rules out any fixed overlap at sufficiently high levels. [Lean](../../lean/HanoiReplayPackets.lean) verifies gathering an arbitrary four-peg board in at most $2F_4(n)$ moves and some accounting. The cut argument is a manuscript.
 
-[The four-peg prefix bound](replay-corner.md) uses three-peg corner distances to extend the asymmetric four-peg estimate inside the six-peg argument to all overlap sizes. This step is not formalized.
+[The four-peg prefix bound](replay-corner.md) uses three-peg corner distances to extend the asymmetric four-peg estimate inside the six-peg argument to all overlap sizes. Lean proves [the asymmetric price used on six pegs](replay-switch.md) at every slope.
 
 [A single disk detects the maximum clearance gain](replay-center.md) gives a necessary and sufficient test at weight four on any number of pegs with a spare peg. A shortest nine-letter word on six pegs gains 50 against 11 for ordinary replay. At higher weights there is a sufficient condition forcing an actual tower. [Lean](../../lean/HanoiReplayCenter.lean) checks the tower bound and conditional arithmetic.
 

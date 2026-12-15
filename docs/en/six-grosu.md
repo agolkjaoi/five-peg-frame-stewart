@@ -2,7 +2,7 @@
 
 [日本語](../six-grosu.md) · [Lean](../../lean/HanoiSixEssential.lean) · [Integer calculations and cut tests](../../checks/verify-six-grosu.py)
 
-**Update.** See [the later proof candidate](six-replay-five.md) for a six-peg argument at all sizes. The [six-peg tower cutoff](six-peg-cutoff.md) bounds a different first failure. This note bounds the **number of moves by which the essential price can fall short**. The sharper loss bounds are manuscript results. They require no six-peg tower optimality hypothesis.
+**Update.** See [the later Lean proof](replay-switch.md) for a six-peg argument at all sizes. The [six-peg tower cutoff](six-peg-cutoff.md) bounds a different first failure. This note bounds the **number of moves by which the essential price can fall short**. The sharper loss bounds are manuscript results. They require no six-peg tower optimality hypothesis.
 
 Let $S_L=\binom{L+3}4$, $S_L<n\le S_{L+1}$, $L\ge4$, and $\lambda=2^{L-2}$, $\mu=\lambda/2$. Put $G_p(n)=(F_p(n)+2p-1)/4$ for $n\ge p-1$ and $n$ below that. The [group construction](general-peg-propagation.md) gives $\Gamma_6(n)\le G_6(n)$, with equality through $S_4=35$ by the pair count. Write $\Delta(n)=G_6(n)-\Gamma_6(n)$.
 

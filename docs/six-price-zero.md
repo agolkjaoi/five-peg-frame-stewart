@@ -8,7 +8,7 @@ $$
 $$
 [共有2枚の旧稿](en/two-shared.md)の帰着を補題として使い、5本杭の枚数上限 `FiveCap` と今回の43通りの検査を組み合わせる。共有3枚以上の議論は共有2枚の旧稿を使わない。帰着と検査を含む全体の Lean 検証は残っている。[5本杭の全枚数証明](five-exact.md)はこれらの計算を一切使わない。
 
-重み4、定数194の第1段は未解決。[`six_second_only`](../lean/HanoiReplayBand.lean) は `FiveCap` と `SixSecond` から70〜126枚の全円盤移動と塔移送の最適性を導く。この含意と[72枚までの塔移送](six-through-72.md)に (1) は不要である。
+重み4、定数194の第1段とそれ以降の全段は[その後の Lean の証明](replay-switch.md)で得られた。[`six_second_only`](../lean/HanoiReplayBand.lean) は `FiveCap` と `SixSecond` から70〜126枚の全円盤移動と塔移送の最適性を導く。この含意にも全枚数の証明にも (1) は不要である。
 
 ## 1. 左右それぞれを二つの方法で評価する
 

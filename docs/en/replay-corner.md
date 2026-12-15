@@ -2,7 +2,43 @@
 
 [日本語](../replay-corner.md) · [Checker](../../checks/verify-replay-corner.py) · [Earlier three-disk bound](replay-triple.md) · [Four-peg descent](replay-detour.md)
 
-**Manuscript result.** This removes the restriction $z\le3$ in the strict prefix estimate and in the right-owned case of [the asymmetric four-peg estimate](replay-triple.md#4-a-four-peg-right-arm-with-three-common-pegs). In particular the latter estimate holds for every overlap and every level $l\ge4$ when erasure on the opposite arm is permitted. The derivation on this page is not formalized. The [later treatment of the five-peg arm](six-replay-covers.md) uses this estimate for all levels from 12.
+**Manuscript result.** This removes the restriction $z\le3$ in the strict prefix estimate and in the right-owned case of [the asymmetric four-peg estimate](replay-triple.md#4-a-four-peg-right-arm-with-three-common-pegs). In particular the latter estimate holds for every overlap and every level $l\ge4$ when erasure on the opposite arm is permitted. The [later treatment of the five-peg arm](six-replay-covers.md) uses this estimate for all levels from 12.
+
+## Lean verification
+
+**Lean proves the four-peg estimate used on six pegs.** [`corrected_all` and `short_all`](../../lean/HanoiReplayCornerComplete.lean) cover every slope index $t\ge0$. The [five-peg capacity bound](free-slots.md) is also verified. The [remaining hypothesis for six pegs](replay-switch.md#remaining-assumptions-and-checks) asks for affordable schedules.
+
+* [Corner distances](../../lean/HanoiReplayCornerMetric.lean) include optimal paths, the lower bound for every legal path on the triangle and the scaling inequality (3).
+* [The return count](../../lean/HanoiReplayCornerReturns.lean) gives the base at slope two for arbitrary packet size. The proof constructs the preparation with a bound on the number of different disk and destination pairs. After removing matching bottom disks, if the two largest start together in the gathering direction, the nearer landing is cheap. Otherwise the second largest avoids the bottom's original peg throughout the chosen gathering. This saves one pair. The proof needs no enumeration of small boards.
+* [The opening and induction](../../lean/HanoiReplayCornerOpening.lean) use the guard move and the chosen shortest packet path as the forbidden prefix. Every subsequent letter is eligible. The [six-peg application](../../lean/HanoiReplayCornerBridge.lean) needs exactly this form. The stronger version with further forbidden moves in §1 is outside the Lean statement.
+* [The cut](../../lean/HanoiReplayCornerCut.lean) preserves the actual prefix, including its disk labels and its final board. [Arm charges](../../lean/HanoiReplayCornerArms.lean) and [compression of inactive ranks](../../lean/HanoiReplayCornerSparse.lean) reduce the induction to an inequality on the original left arm.
+
+Let $r$ be the number of low ranks in the cut, $k$ the number of distinct higher ranks active on the left and $L$ the length of the left arm. Put $l=t+4$ and $\mu=2^{t+1}$. Lean asks for
+
+$$
+ \mu r+2\mu k+\delta(C)\le L+K_4(\mu)+D.
+$$
+
+For the free charge $D=\mu l$ this follows directly from the preceding line when $k\le l$. For the tower charge $D=\mu(l-2)+1$ the same argument works for $k\le l-2$. The ordinary line suffices if $\delta(C)=0$. These counts concern a cut inside the four-peg proof.
+
+The whole low-packet case is verified at **every** $k$. If the guard is also low, [reinsertion](../../lean/HanoiReplayCornerKeep.lean) preserves the opening. If only its edge is high, a replay may use another disk or the reverse orientation. [Keeping this edge](../../lean/HanoiReplayCornerGuard.lean) gives a new opening with the same cost and join board. When the edge disappears, [free activation](../../lean/HanoiReplayCornerActivate.lean) saves at least $\delta(C)$ moves while reaching that board and preserving all necessary activations.
+
+**Cutting inside the packet.** [Projection of a shortest path](../../lean/HanoiReplayCornerProject.lean) is also verified. Remove the $q$ low packet disks and write $C'$ for the remaining packet board. Every retained move changes the corner distance by exactly the same amount before and after projection. The number of high preparation moves, including the guard, is therefore $1+H_0(C')$. For the original low cost $L_{\rm low}$ and replacement cost $b$, `Opening.replacement_budget` gives
+$$
+ b\le (2^q-1)P(C')\quad\Longrightarrow\quad b+\delta(C)\le L_{\rm low}+\delta(C').
+$$
+### How Lean completes the step
+
+The [left-arm inequality](../../lean/HanoiReplayCornerSubstitute.lean) uses only a length bound on the reconstructed left path. Its upper prefix may therefore be chosen freely. Only the upper letters after the join must occur in order in the original suffix. No such freedom is used on the right, where the replay must be an actual subsequence.
+
+* [Reinsertion](../../lean/HanoiReplayCornerInterleave.lean) works backwards from the prescribed join board. Gather the low packet onto the unused peg before each high move. Any sequence of at most $P(C')$ high moves touching all three pegs activates every low packet disk, since a stationary disk would forbid its peg throughout. This costs at most $(2^q-1)P(C')$ low moves. An empty choice is covered by free activation.
+* [A freely chosen prefix](../../lean/HanoiReplayCornerReplace.lean) activates $n+2$ disks in $2^n+1$ moves with any given last pair. For $n\ge1$, the first $2^n$ moves already use all three pegs. Thus when the budget is exactly $2^n$, any single later letter suffices. This replaces the cyclic matching argument in §4.
+* For [the tower charge](../../lean/HanoiReplayCornerTerminal.lean), suppose some high rank first moves after the opening. [Keep through the last such first move](../../lean/HanoiReplayCornerRetain.lean). While that disk was stationary at most one larger disk could move, so at least $k-2$ smaller high disks remain. At its last move these smaller disks form a tower away from the final tower peg and must get back there. This saves at least $2^{k-2}-1$ high letters. If every high rank has already moved, the packet must reach a different corner, and the freely chosen prefix suffices.
+* For [the free charge](../../lean/HanoiReplayCornerFree.lean), if the two largest active high ranks both move after the opening, the [third largest must move between them](../../lean/HanoiReplayCornerFront.lean). Starting with its departure gives a replay on at least $k-1$ ranks. If only one of the two moves afterwards, the other is the guard. [Extending the corner calculation](../../lean/HanoiReplayCornerExtend.lean) by the larger disks still on the starting peg recovers the excess when the third largest first moves later. Otherwise use the freely chosen prefix. If the opening already visited every high rank, the same construction fits entirely before the join.
+
+The [conclusion check](../../checks/CheckReplayCornerComplete.lean) prints the exact statements and their axioms. It also checks a tight replacement using just one later letter and a noncyclic sequence with a repeated pair.
+
+[The Lean test](../../checks/CheckReplayCornerMetric.lean) checks the axioms and the packet $C=(0,1)$ in increasing rank order. Here $H_0=3$, the nearer alternate distance is $1$, $P=2$ and $\delta=1$. Even with an empty allowed suffix the cut retains all four preparation moves and their final board.
 
 ## 1. The correction term
 

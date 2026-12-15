@@ -6,7 +6,9 @@
 
 初めて読む方には[同じ枚数で全枚数証明を追う図解PDF](../output/pdf/five-peg-proof-guide-ja.pdf)と[全枚数証明の読み方](five-exact.md)を用意した。[伝播を使う証明の解説PDF](../output/pdf/five-peg-final-proof-ja.pdf)、[当初の上限を解説する図解PDF](../output/pdf/five-peg-large-cutoff-guide-ja.pdf)、[現在の結果一覧](../README.ja.md)も参照。各検算の実行場所は原稿のコマンド表記に従う。新しい検算はリポジトリのルートから実行する。
 
-[**6本杭の全枚数の証明候補**](six-replay-five.md)に証明の全体像、[整数と配置の検算](../checks/verify-six-replay-five.py)、[Lean の仮定の一覧](../lean/HanoiSixReplayConclusion.lean)をまとめた。経路の帰着や枚数上限の外部検査には独立の確認が必要である。
+[**6本杭の全枚数の Lean 証明**](../lean/HanoiFreeConclusion.lean) は、塔移送と始形・終形自由の全円盤移動の最少手数を与える。[正の全段の再生不等式](replay-switch.md)は標準公理だけで証明し、起点の下界に[5本杭の証明書](free-slots.md)を使う。
+
+[先行する証明原稿](six-replay-five.md)に証明の全体像と[整数と配置の検算](../checks/verify-six-replay-five.py)をまとめた。Lean で高い段階を一括して処理する方法は、[経路の分解とコピー](replay-switch.md#残る全段階)と[全段を統合する定理](../lean/HanoiReplaySwitchComplete.lean)を参照。
 
 [複数時刻で順位ごとの下界を更新する方法](replay-profile.md)では、局所的な全円盤移動の仮定の下で、任意の杭数での平均の公式を [Lean で検証した](../lean/HanoiReplayProfile.lean)。
 
@@ -18,7 +20,7 @@
 
 [**6本杭で72枚までの塔移送**](six-through-72.md)では、退避先を2本に制限した下界と小物の追跡により $H_6(71)=801,\ H_6(72)=833$ を得た。追加分は証明原稿と有限検査による。5本杭の指定2本への退避の最少手数 $\min_{a+b=m}(F_5(a)+F_4(b))$ は全枚数で Lean 検証済み。
 
-[**6本杭70枚までの計算機援用証明**](free-slots.md)では、5本杭21枚の有限命題を2通りの全探索で検証した。この命題から $H_6(70)=769,\ \Gamma_6(70)=195$ を含む結果までの含意と、任意の杭数での $H_p(n)\ge4\Gamma_p(n)-2p+1$ を Lean で証明した。
+[**6本杭70枚までの計算機援用証明**](free-slots.md)では、5本杭21枚の除外を証明書と `native_decide` で検証した。$H_6(70)=769,\ \Gamma_6(70)=195$ を含む結論と、任意の杭数での $H_p(n)\ge4\Gamma_p(n)-2p+1$ を Lean で証明した。
 
 [6本杭の最小反例の上界](six-peg-cutoff.md)では、証明原稿と数値検算で **186,229,582枚以下** まで絞った。[一部の Lean 検証](../lean/HanoiSixCutoff.lean)も含む。
 
@@ -34,7 +36,7 @@
 
 [6本杭の共有円盤と二つの切断](replay-packets.md)では、補助不等式の反例候補で共有円盤のうち $\binom l2-O(l\log l)$ 枚が切断前に共通4本で片側の移動を終えていることを示す。全ての固定共有枚数で高い段階を除外する。任意の4本杭の配置を $2F_4(n)$ 手以内で集める構成と一部の費用計算は [Lean で検証](../lean/HanoiReplayPackets.lean)。切断の適用は原稿段階。
 
-[4本杭の冒頭の余分な費用](replay-corner.md)では、3本杭の塔までの距離で補正項を表し、6本杭の途中に現れる4本杭の非対称な評価を全ての共有枚数に拡張する。Lean 未形式化。
+[4本杭の冒頭の余分な費用](replay-corner.md)では、3本杭の塔までの距離で補正項を表し、6本杭の途中に現れる4本杭の非対称な評価を全ての共有枚数に拡張する。Lean では[6本杭に必要な非対称評価](replay-switch.md)を全ての傾きで証明した。
 
 [1枚の検査で関所コストを判定する](replay-center.md)では、予備杭があるとき、重み4で最大の改善を得るための必要十分条件を任意の杭数で証明する。6本杭では最短9文字で50点を得る例があり、同じ列の通常の再生は11点。一般の重みでも実際の塔を強制する十分条件を与える。塔の下界と条件付きの計算は [Lean 検証済み](../lean/HanoiReplayCenter.lean)。
 

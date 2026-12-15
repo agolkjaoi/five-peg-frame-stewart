@@ -1,6 +1,6 @@
 # A finite reduction for six-peg essential paths
 
-**Update.** The [later proof candidate](six-replay-five.md) combines the positive-index prices and the five-peg capacity check for all sizes. The cutoffs below describe this stage of the argument. The proof here is used for $l\ge61$.
+**Historical note.** The bounds and open steps below describe this stage of the [manuscript](six-replay-five.md). The [Lean proof](replay-switch.md) now covers all sizes.
 
 [日本語](../six-replay-tail.md) · [Setup and two cuts](replay-packets.md) · [Outside disks](replay-frontier.md) · [Lean descent](../../lean/HanoiSixReplayTail.lean) · [Integer checker](../../checks/verify-six-replay-tail.py)
 
@@ -10,7 +10,7 @@ $$
 $$
 Verifying the essential formula through that size would prove both the essential formula and six-peg Frame–Stewart optimality at every size. The intervening essential cases beginning at 71 disks are open. This is a cutoff for the first **essential** failure. A first tower failure at the very same size does not follow from an essential failure.
 
-This argument uses the [five-peg theorems](five-exact.md), the [four-peg asymmetric manuscript](replay-corner.md#6-consequence-for-the-six-peg-reduction) and the [first-cut construction](replay-frontier.md#3-choosing-the-low-group). It assumes no six-peg price at any level. Lean verifies the descent at arbitrary peg count and its five-peg input. The extraction of the two arms, the asymmetric estimate, the marker count and their application here are manuscript arguments. The finite part of the numerical proof checks breakpoints of scalar functions, with no path search.
+This argument uses the [five-peg theorems](five-exact.md), the [four-peg asymmetric manuscript](replay-corner.md#6-consequence-for-the-six-peg-reduction) and the [first-cut construction](replay-frontier.md#3-choosing-the-low-group). It assumes no six-peg price at any level. Lean verifies the descent at arbitrary peg count and its five-peg input. The [cuts, transfer of preparations and corrected four-peg estimate](replay-switch.md) are formalized. Constructing affordable schedules from marker counts still relies on the manuscript. The finite part of the numerical proof checks breakpoints of scalar functions, with no path search.
 
 ## 1. Why a different cut helps
 

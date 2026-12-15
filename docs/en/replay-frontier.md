@@ -2,7 +2,7 @@
 
 [日本語](../replay-frontier.md) · [Two cuts](replay-packets.md) · [Lean](../../lean/HanoiReplayFrontier.lean) · [Audit](../../checks/CheckReplayFrontier.lean) · [Checker](../../checks/verify-replay-frontier.py)
 
-**Scope.** This is a manuscript reduction of the auxiliary six-peg price $Q_6(l)$. Lean proves the change of weight on actual words and two accounting lemmas. The geometric steps use the [four-peg asymmetric estimate](replay-corner.md#6-consequence-for-the-six-peg-reduction) on paper. [A later manuscript](six-replay-covers.md) treats arbitrary outside sets at every level from 12.
+**Scope.** This is a manuscript reduction of the auxiliary six-peg price $Q_6(l)$. Lean proves the change of weight on actual words and two accounting lemmas. The [cuts and transfers](replay-switch.md) have since been formalized. The argument still uses the [four-peg asymmetric estimate](replay-corner.md#6-consequence-for-the-six-peg-reduction) on paper. [A later manuscript](six-replay-covers.md) treats arbitrary outside sets at every level from 12.
 
 Two restrictions on a possible failure follow.
 

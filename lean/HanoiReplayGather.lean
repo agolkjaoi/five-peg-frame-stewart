@@ -205,15 +205,21 @@ def Shared (xs ys : List (Move n 5)) (i : Fin n) := Visits xs i ∧ Visits ys i
 
 variable {ys : List (Move n 5)} {t : Nat} {f g : Fin n}
 
-theorem OrderedArms.leftOut (h : OrderedArms t c xs ys P Q f g) : Outside P Q (c f) :=
-  ⟨h.offL.start ((h.cover _).resolve_right h.outerL.1),h.outerL.2⟩
+theorem RightData.leftOut (h : RightData t c xs ys P Q f g) : Outside P Q (c f) :=
+  ⟨h.startL ((h.cover _).resolve_right h.outerL.1),h.outerL.2⟩
 
-theorem OrderedArms.rightOut (h : OrderedArms t c xs ys P Q f g) : Outside P Q (c g) :=
+theorem OrderedArms.leftOut (h : OrderedArms t c xs ys P Q f g) : Outside P Q (c f) :=
+  h.data.leftOut
+
+theorem RightData.rightOut (h : RightData t c xs ys P Q f g) : Outside P Q (c g) :=
   ⟨h.outerR.2,h.offR.start ((h.cover _).resolve_left h.outerR.1)⟩
 
-theorem OrderedArms.sharedFree (h : OrderedArms t c xs ys P Q f g)
+theorem OrderedArms.rightOut (h : OrderedArms t c xs ys P Q f g) : Outside P Q (c g) :=
+  h.data.rightOut
+
+theorem RightData.sharedFree (h : RightData t c xs ys P Q f g)
     (small : ∀ i, Shared xs ys i → i < f) : FreeGroup (Shared xs ys) c P Q := by
-  refine ⟨fun i s => ⟨h.offL.start s.1,h.offR.start s.2⟩,?_⟩
+  refine ⟨fun i s => ⟨h.startL s.1,h.offR.start s.2⟩,?_⟩
   intro i si j lt no
   have top := small i si
   have fg := h.order
@@ -225,7 +231,11 @@ theorem OrderedArms.sharedFree (h : OrderedArms t c xs ys P Q f g)
       have := h.firstR j ⟨vx,ne⟩
       omega))
 
-theorem OrderedArms.prepare (h : OrderedArms t c xs ys P Q f g)
+theorem OrderedArms.sharedFree (h : OrderedArms t c xs ys P Q f g)
+    (small : ∀ i, Shared xs ys i → i < f) : FreeGroup (Shared xs ys) c P Q :=
+  h.data.sharedFree small
+
+theorem RightData.prepare (h : RightData t c xs ys P Q f g)
     (us : List (Move n 5)) (gath : Gather (Shared xs ys) c P Q (c f) us)
     {J : Fin 5} (out : Outside P Q J) (ji : J ≠ c f) (jt : J ≠ c g) :
     Legal (run c us) (g,J) := by
@@ -233,7 +243,7 @@ theorem OrderedArms.prepare (h : OrderedArms t c xs ys P Q f g)
   simp only [Legal,held]
   refine ⟨jt.symm,?_⟩
   intro i lt
-  have dis := h.separate h.outerL.1 h.outerR.1
+  have dis := h.separate
   by_cases si : Shared xs ys i
   · rw [gath.finish _ si]; exact ⟨dis,ji.symm⟩
   rw [gath.fixed si]
@@ -246,6 +256,12 @@ theorem OrderedArms.prepare (h : OrderedArms t c xs ys P Q f g)
       have := h.firstR i ⟨vx,ne⟩
       omega)
     rw [eq]; exact ⟨h.rightOut.1.symm,out.1.symm⟩
+
+theorem OrderedArms.prepare (h : OrderedArms t c xs ys P Q f g)
+    (us : List (Move n 5)) (gath : Gather (Shared xs ys) c P Q (c f) us)
+    {J : Fin 5} (out : Outside P Q J) (ji : J ≠ c f) (jt : J ≠ c g) :
+    Legal (run c us) (g,J) :=
+  h.data.prepare us gath out ji jt
 
 theorem Avoids.reverse {w : Word p} {A : Fin p} (off : Avoids A w) : Avoids A w.reverse :=
   fun e he => off e (List.mem_reverse.mp he)

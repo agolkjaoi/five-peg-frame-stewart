@@ -1,0 +1,45 @@
+import Lean.Replay
+
+/-! Recheck all positive-index six-peg prices and the implication
+from acceptance of arbitrary certificate data. No native evaluation
+is needed for these targets. See CheckFreeSlots for the stored data. -/
+open Lean
+
+def main : IO Unit := do
+  initSearchPath (← findSysroot)
+  let base ← importModules #[{ module := `Init }, { module := `Std }] {}
+  let proof ← importModules #[{ module := `HanoiFreeConclusion }] {}
+  let targets := [`Hanoi.Replay.Switch.six_positive_prices,
+    `Hanoi.FreeSlots.six_from_checked_data]
+  let mut decls : Std.HashMap Name ConstantInfo := {}
+  let mut todo := targets
+  while !todo.isEmpty do
+    let name := todo.head!
+    todo := todo.tail!
+    if name == `sorryAx || name == `Lean.ofReduceBool then
+      throw <| IO.userError s!"Unexpected dependency {name}"
+    unless base.contains name || decls.contains name do
+      let some info := proof.find? name | throw <| IO.userError s!"Missing dependency {name}"
+      if info.isUnsafe || info.isPartial then
+        throw <| IO.userError s!"Unsafe or partial dependency {name}"
+      if let .axiomInfo _ := info then
+        throw <| IO.userError s!"Unexpected axiom {name}"
+      decls := decls.insert name info
+      todo := info.getUsedConstantsAsSet.toList ++ todo
+      if let .inductInfo ind := info then
+        todo := ind.all ++ ind.ctors ++ todo
+  IO.println s!"Checking {decls.size} declarations beyond Init + Std"
+  -- Lean's asynchronous declaration table indexes by the name with
+  -- private prefixes removed. Reject clashes before starting replay.
+  let mut names : Std.HashMap Name Name := {}
+  for (name, _) in decls do
+    let key := privateToUserName name
+    if let some other := names[key]? then
+      throw <| IO.userError s!"Declaration name clash {name} and {other}"
+    names := names.insert key name
+  let checked ← Environment.replay decls base
+  for name in targets do
+    unless decls.contains name && checked.contains name do
+      throw <| IO.userError s!"Missing theorem {name}"
+    IO.println s!"Rechecked {name}"
+  IO.println s!"Kernel replay succeeded for {decls.size} safe, total declarations beyond Init + Std."

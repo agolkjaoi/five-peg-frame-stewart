@@ -1,6 +1,6 @@
 # Halve the slope at the preceding observation
 
-**Update.** The [later proof candidate](six-replay-five.md) combines the positive-index prices and the five-peg capacity check for all sizes. The cutoffs below describe this stage of the argument.
+**Historical note.** The bounds and open steps below describe this stage of the [manuscript](six-replay-five.md). The [Lean proof](replay-switch.md) now covers all sizes.
 
 [日本語](../six-replay-slopes.md) · [Levels 9 and above](six-replay-credit.md) · [Lean](../../lean/HanoiReplaySlopes.lean) · [Scalar checks](../../checks/verify-six-replay-slopes.py)
 

@@ -1,6 +1,6 @@
 # 一つ前の区間から降下を始める
 
-**追記。** [全枚数の証明候補](six-replay-five.md)では正の添字の再生不等式と5本杭の枚数上限を組み合わせる。以下の上界は本稿の時点のものである。
+**追記。** 以下の上界と未解決部分は[証明原稿](six-replay-five.md)の途中段階の記録である。現在は[Lean の証明](replay-switch.md)が全枚数を扱う。
 
 [English](en/six-replay-credit.md) ／ [前稿](six-replay-covers.md) ／ [Lean](../lean/HanoiReplayCoverCredit.lean) ／ [整数検算](../checks/verify-six-replay-credit.py)
 

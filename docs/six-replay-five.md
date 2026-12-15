@@ -16,7 +16,7 @@ $$
 
 となる。$H$ は塔移送の真の最短手数、$F$ は Frame–Stewart の分割手順の最小費用、$\Gamma$ は両端の配置を自由にして全ての円盤を少なくとも1回動かす最短手数である。15枚以下では各円盤を1回ずつ動かせるので $\Gamma_6(n)=n$ であり、上の第2式は5〜14枚でも成立する。
 
-**検証範囲。** Lean で検証した結論には第5節の二つの仮定がある。6本杭の再生不等式には、二腕の間で準備を移す議論や経路から観測点を取り出す議論、整数計算が含まれる。5本杭の枚数上限も外部検査である。6本杭の証明全体を Lean で検証した段階ではなく、独立の査読もまだ受けていない。
+**検証範囲。** [Lean の証明](replay-switch.md)は高い段階に本稿と異なる議論を使い、両問題を全枚数で証明した。[5本杭21枚の除外](free-slots.md)に `native_decide` を使う。定理の型と原稿の独立の査読はまだ受けていない。
 
 ## 1. 証明の全体像
 
@@ -120,16 +120,23 @@ $$
 
 結論に使う仮定は次の二つである。
 
-* **FiveCap** は、5本杭で21枚全てがそれぞれ1〜3回動く経路は存在しないという命題である。[二つの外部検査](free-slots.md)があり、これから全域で $\Gamma_6(n)\ge4n-85$ を得る。この経路では第0段のために以前行った43件の追加の除外を使わない。
+* **FiveCap** は、5本杭で21枚全てがそれぞれ1〜3回動く経路は存在しないという命題である。[Lean での証明書の検証と二つの C による探索](free-slots.md)があり、これから全域で $\Gamma_6(n)\ge4n-85$ を得る。この経路では第0段のために以前行った43件の追加の除外を使わない。
 * **正の添字の再生不等式** は各 $t\ge1$ での $Q_6(t+4)$ である。第1節から第4節までの原稿による。任意の二腕についての不等式で、再生に使う円盤の枚数制限は置いていない。
 
 [Lean のファイル](../lean/HanoiSixReplayConclusion.lean)はこの二つを仮定する。傾き2は杭対の個数から得る。傾き4を起点に、経路を二腕に分ける不等式で下界の傾きを倍にする。15枚からの全区間で全円盤移動の下界が予想値に一致し、塔移送の最適性は**全枚数**で従う。定理名は **six_lines_of_positive**、**six_essential_of_positive**、**six_fs_of_positive** である。
 
+[証明を統合した Lean ファイル](../lean/HanoiFreeConclusion.lean)では、二つの仮定をともに証明した。[段階5](../lean/HanoiReplaySwitchLast.lean)では最後の初入場以降の二つの観測を使う。[正の全段の再生不等式](../lean/HanoiReplaySwitchComplete.lean)には退避手順の仮定が残らない。カーネルの再検査と証明書の検証は[結論と検証](replay-switch.md#結論と検証)を参照。
+
 ~~~sh
 python -S checks/verify-six-replay-five.py
 python -S checks/verify-replay-profile.py
-lake build HanoiSixReplayConclusion
+lake build HanoiFreeConclusion
+lake env lean checks/CheckFreeSlots.lean
+lake env lean checks/CheckReplaySwitchRange.lean
+lake env lean checks/CheckReplaySwitchFinal.lean
+lake env lean checks/CheckReplaySwitchLast.lean
 lake env lean checks/CheckSixReplayConclusion.lean
+lake env lean checks/CheckReplaySwitchComplete.lean
 ~~~
 
 以前の段階については第1節からたどれる各原稿の検算と、[枚数上限の確認手順](free-slots.md)を参照。観測点の抽出、左右非対称な評価への接続は個別の整数検算では確認できず、独立に読み直してほしいところである。

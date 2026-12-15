@@ -77,31 +77,42 @@ theorem Arms.firstExterior (h : Arms c xs ys P Q)
 
 /-- A second exterior blocker earlier than g leaves only P and c g
 available to the largest exclusive disks on the right. -/
+theorem twoBlocked_tower (ne : P ≠ Q) (right : LegalPath c ys)
+    (offR : Avoids Q (word c ys)) (startL : ∀ {i}, Visits xs i → c i ≠ P)
+    (cover : ∀ i, Visits xs i ∨ Visits ys i) {f j g : Fin m}
+    (ef : Exterior c ys Q f) (ej : Exterior c ys Q j)
+    (eg : Exterior c xs P g) (first : ∀ i, Exterior c xs P i → g ≤ i)
+    (fg : f < g) (jg : j < g) (apart : c j ≠ c f) :
+    Tower (count (fun i => ¬Visits xs i)) P (word c ys) := by
+  have fp := startL ((cover f).resolve_right ef.1)
+  have jp := startL ((cover j).resolve_right ej.1)
+  have gq := offR.start ((cover g).resolve_left eg.1)
+  have diff {i} (lt : i < g) (fixed : ¬Visits ys i) : c i ≠ c g :=
+    fun e => (barrier i g lt c ys right fixed).1 e.symm ((cover g).resolve_left eg.1)
+  have only {x} (xq : x ≠ Q) (xf : x ≠ c f) (xj : x ≠ c j) : x = P ∨ x = c g :=
+    fiveCover ne fp.symm eg.2.symm jp.symm ef.2.symm gq.symm ej.2.symm
+      (diff fg ef.1) apart.symm (diff jg ej.1).symm xq xf xj
+  apply towerGroup _ _ _ right (fun i hi => (cover i).resolve_left hi)
+  intro i ni ne
+  have ge := first i ⟨ni,ne⟩
+  have hi := high_sub i.val c ys
+  have offF := locked f (show f.val ≤ i.val by omega) c ys right ef.1
+  have offJ := locked j (show j.val ≤ i.val by omega) c ys right ej.1
+  have offQ := offR.sub hi
+  refine ⟨c g,?_⟩
+  rintro ⟨a,b⟩ v
+  have ab : a < b := proper _ _ right _ (hi.subset v)
+  have ha : a = P ∨ a = c g := only (offQ _ v).1 (offF _ v).1 (offJ _ v).1
+  have hb : b = P ∨ b = c g := only (offQ _ v).2 (offF _ v).2 (offJ _ v).2
+  unfold edge; split <;> congr 1 <;> omega
+
 theorem Arms.twoBlocked (h : Arms c xs ys P Q) (t : Nat) {f j g : Fin m}
     (ef : Exterior c ys Q f) (ej : Exterior c ys Q j)
     (eg : Exterior c xs P g) (first : ∀ i, Exterior c xs P i → g ≤ i)
     (fg : f < g) (jg : j < g) (apart : c j ≠ c f) :
-    Paid t m (word c xs) (word c ys) := by
-  have fp := h.offL.start ((h.cover f).resolve_right ef.1)
-  have jp := h.offL.start ((h.cover j).resolve_right ej.1)
-  have gq := h.offR.start ((h.cover g).resolve_left eg.1)
-  have only {x} (xq : x ≠ Q) (xf : x ≠ c f) (xj : x ≠ c j) : x = P ∨ x = c g :=
-    fiveCover h.ne fp.symm eg.2.symm jp.symm ef.2.symm gq.symm ej.2.symm
-      (h.separate ef.1 eg.1) apart.symm (h.separate ej.1 eg.1).symm xq xf xj
-  apply h.rightTower t (A := P)
-  apply towerGroup _ _ _ h.right (fun i hi => (h.cover i).resolve_left hi)
-  intro i ni ne
-  have ge := first i ⟨ni,ne⟩
-  have hi := high_sub i.val c ys
-  have offF := locked f (show f.val ≤ i.val by omega) c ys h.right ef.1
-  have offJ := locked j (show j.val ≤ i.val by omega) c ys h.right ej.1
-  have offQ := h.offR.sub hi
-  refine ⟨c g,?_⟩
-  rintro ⟨a,b⟩ v
-  have ab : a < b := proper _ _ h.right _ (hi.subset v)
-  have ha : a = P ∨ a = c g := only (offQ _ v).1 (offF _ v).1 (offJ _ v).1
-  have hb : b = P ∨ b = c g := only (offQ _ v).2 (offF _ v).2 (offJ _ v).2
-  unfold edge; split <;> congr 1 <;> omega
+    Paid t m (word c xs) (word c ys) :=
+  h.rightTower t (twoBlocked_tower h.ne h.right h.offR (fun v => h.offL.start v)
+    h.cover ef ej eg first fg jg apart)
 
 /-- The unresolved geometry after choosing the earlier of the two
 smallest exterior exclusive disks. -/
@@ -155,5 +166,32 @@ theorem OrderedFive.sufficesForQ (proof : OrderedFive) : QFive := by
   by_cases lt : f < g
   · exact fail (proof (h.orderIf fail ef eg lf lg lt))
   · exact rev (proof (h.swap.orderIf rev eg ef lg lf (by omega)))
+
+/-- Geometry seen by a four-peg arm. Only the active set of xs is
+used. Its original trajectory can live on more pegs. -/
+structure RightData (t : Nat) (c : Board m 5) (xs ys : List (Move m 5))
+    (P Q : Fin 5) (f g : Fin m) : Prop where
+  ne : P ≠ Q
+  right : LegalPath c ys
+  offR : Avoids Q (word c ys)
+  startL : ∀ {i}, Visits xs i → c i ≠ P
+  cover : ∀ i, Visits xs i ∨ Visits ys i
+  few : count (fun i => Visits xs i ∧ Visits ys i) ≤ t+2
+  outerL : Exterior c ys Q f
+  outerR : Exterior c xs P g
+  firstL : ∀ i, Exterior c ys Q i → f ≤ i
+  firstR : ∀ i, Exterior c xs P i → g ≤ i
+  order : f < g
+  early : ∀ j, j < g → Exterior c ys Q j → c j = c f
+
+theorem OrderedArms.data {f g : Fin m} (h : OrderedArms t c xs ys P Q f g) :
+    RightData t c xs ys P Q f g :=
+  ⟨h.ne,h.right,h.offR,fun v => h.offL.start v,h.cover,h.sizes.few,
+    h.outerL,h.outerR,h.firstL,h.firstR,h.order,h.early⟩
+
+theorem RightData.separate {f g : Fin m} (h : RightData t c xs ys P Q f g) :
+    c f ≠ c g := fun e =>
+  (barrier _ _ h.order c ys h.right h.outerL.1).1 e.symm
+    ((h.cover g).resolve_left h.outerR.1)
 
 end Hanoi.Replay

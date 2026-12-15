@@ -12,7 +12,7 @@ $$
 $$
 Here $H$ is the actual tower distance, $F$ the least cost of a Frame–Stewart plan, and $\Gamma$ the minimum length of a path moving each disk at least once with both endpoints free. Below 15 the essential minimum is $n$ by the single-move construction. The essential formula also extends back to $n=5$ where the expressions agree.
 
-**Verification boundary.** Lean proves the implications from two hypotheses, stated explicitly in §5. The six-peg price proofs include arguments on paper, the displacement of preparations between arms, and integer computations. The capacity check is external. The complete six-peg assertion has not been checked end to end in Lean or independently reviewed.
+**Verification status.** The [Lean proof](replay-switch.md) establishes both results for all sizes, using a different argument at high levels. It uses `native_decide` for the [five-peg exclusion on 21 disks](free-slots.md). Independent review of the statements and the manuscript is pending.
 
 ## 1. Proof map
 
@@ -94,16 +94,23 @@ Otherwise at least eight shares made exactly one move on the left and none befor
 
 The proof route uses the following two inputs.
 
-* **FiveCap.** A five-peg path on 21 disks with each disk moving one to three times is impossible. See the [two independent finite tests](free-slots.md). This gives $\Gamma_6(n)\ge4n-85$ at every size and avoids using the 43 additional exclusions for the initial six-peg price.
+* **FiveCap.** A five-peg path on 21 disks with each disk moving one to three times is impossible. See the [Lean certificate and two C searches](free-slots.md). This gives $\Gamma_6(n)\ge4n-85$ at every size and avoids using the 43 additional exclusions for the initial six-peg price.
 * **Positive prices.** For each index $t\ge1$ use $Q_6(t+4)$ from the manuscript chain in §1. These are inequalities on arbitrary arms, without restricting the replay size.
 
 The [Lean file](../../lean/HanoiSixReplayConclusion.lean) takes precisely those hypotheses. From slope four onwards it doubles the supporting lines by the fork inequality. The initial slope two uses the pair bound. The sharp essential values follow on the full cells starting at 15 disks. The tower result holds for **all** sizes by the same-cell or propagation argument. The statements are **six_lines_of_positive**, **six_essential_of_positive**, **six_fs_of_positive**.
 
+[The combined proof](../../lean/HanoiFreeConclusion.lean) supplies both hypotheses. [Level 5](../../lean/HanoiReplaySwitchLast.lean) uses two observations after the final first entry. [All positive prices](../../lean/HanoiReplaySwitchComplete.lean) follow with no schedule assumptions. See [the checks](replay-switch.md#results-and-checks) for the distinction between kernel replay and native certificate verification.
+
 ~~~sh
 python -S checks/verify-six-replay-five.py
 python -S checks/verify-replay-profile.py
-lake build HanoiSixReplayConclusion
+lake build HanoiFreeConclusion
+lake env lean checks/CheckFreeSlots.lean
+lake env lean checks/CheckReplaySwitchRange.lean
+lake env lean checks/CheckReplaySwitchFinal.lean
+lake env lean checks/CheckReplaySwitchLast.lean
 lake env lean checks/CheckSixReplayConclusion.lean
+lake env lean checks/CheckReplaySwitchComplete.lean
 ~~~
 
 For verification of the preceding levels also run the scripts in the notes linked from §1 and the capacity programs in [the reproduction instructions](free-slots.md#5-reproduction). The local tests do not verify the extraction of observations or the use of the asymmetric lemma. Those are important places for independent scrutiny.

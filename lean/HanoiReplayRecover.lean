@@ -126,7 +126,7 @@ structure Eligible (B S : Fin n → Prop) (c : Board n 5) (us : List (Move n 5))
   good : ∀ i, B i → Qualifies c us P I i ∨
     ∃ j, B j ∧ i < j ∧ Qualifies c us P I j
 
-theorem GatherCost_bound (h : OrderedArms t c xs ys P Q f g)
+theorem RightData.gatherCost_bound (h : RightData t c xs ys P Q f g)
     (small : ∀ i, Shared xs ys i → i < f) (cut : ys = us++vs)
     (cost : GatheringCost c xs ys P Q (c f) H)
     (first : InitialPart B (Shared xs ys))
@@ -153,6 +153,14 @@ theorem GatherCost_bound (h : OrderedArms t c xs ys P Q f g)
     rw [cut,work_append]; omega
   omega
 
+theorem GatherCost_bound (h : OrderedArms t c xs ys P Q f g)
+    (small : ∀ i, Shared xs ys i → i < f) (cut : ys = us++vs)
+    (cost : GatheringCost c xs ys P Q (c f) H)
+    (first : InitialPart B (Shared xs ys))
+    (rest : ∀ i, Remainder (Shared xs ys) B i → ¬ Qualifies c us P (c f) i) :
+    H+1 ≤ 2^(count B)*(work (Remainder (Shared xs ys) B) ys+1) :=
+  h.data.gatherCost_bound small cut cost first rest
+
 theorem count_none (n : Nat) : count (fun _ : Fin n => False) = 0 := by
   have e : ranks (fun _ : Fin n => False) = [] := by
     apply List.eq_nil_iff_forall_not_mem.mpr
@@ -166,7 +174,7 @@ theorem count_two {i j : Fin n} (ne : i ≠ j) :
 
 /-- At any observation the gathering bill is covered by at most two
 additional disks and the moves of the remaining shared disks. -/
-theorem recover (h : OrderedArms t c xs ys P Q f g)
+theorem RightData.recover (h : RightData t c xs ys P Q f g)
     (small : ∀ i, Shared xs ys i → i < f) (cut : ys = us++vs)
     (cost : GatheringCost c xs ys P Q (c f) H) (short : H < 2^(count (Shared xs ys))) :
     ∃ B, Eligible B (Shared xs ys) c us P (c f) ∧
@@ -175,7 +183,7 @@ theorem recover (h : OrderedArms t c xs ys P Q f g)
   let C := Qualifies c us P (c f)
   have cap : H < 2^(t+1)*2 := by
     rw [← Nat.pow_succ]
-    exact Nat.lt_of_lt_of_le short (Nat.pow_le_pow_right (by decide) h.sizes.few)
+    exact Nat.lt_of_lt_of_le short (Nat.pow_le_pow_right (by decide) h.few)
   by_cases ex : ∃ i, S i ∧ C i
   · obtain ⟨i,si,ci⟩ := ex
     by_cases second : ∃ j, S j ∧ i ≠ j ∧ (C j ∨ j < i)
@@ -197,7 +205,7 @@ theorem recover (h : OrderedArms t c xs ys P Q f g)
         exact Nat.lt_of_not_ge (fun ge => second ⟨j,sj,nj.symm,.inr (by omega)⟩)
       have rest (j) (hj : Remainder S B j) : ¬ C j :=
         fun q => second ⟨j,hj.1,Ne.symm hj.2,.inl q⟩
-      have bound := GatherCost_bound h small cut cost first rest
+      have bound := h.gatherCost_bound small cut cost first rest
       have one : count B = 1 := count_one i
       refine ⟨B,⟨first.sub,by omega,?_⟩,?_⟩
       · intro d eq; change d=i at eq; subst d; exact .inl ci
@@ -208,11 +216,18 @@ theorem recover (h : OrderedArms t c xs ys P Q f g)
       ⟨fun _ e => False.elim e,fun _ e => False.elim e⟩
     have rest (j) (hj : Remainder S B j) : ¬ C j :=
       fun q => ex ⟨j,hj.1,q⟩
-    have bound := GatherCost_bound h small cut cost first rest
+    have bound := h.gatherCost_bound small cut cost first rest
     have zero : count B = 0 := count_none n
     refine ⟨B,⟨first.sub,by omega,fun _ e => False.elim e⟩,?_⟩
     rw [zero,Nat.pow_zero,Nat.one_mul] at bound
     omega
+
+theorem recover (h : OrderedArms t c xs ys P Q f g)
+    (small : ∀ i, Shared xs ys i → i < f) (cut : ys = us++vs)
+    (cost : GatheringCost c xs ys P Q (c f) H) (short : H < 2^(count (Shared xs ys))) :
+    ∃ B, Eligible B (Shared xs ys) c us P (c f) ∧
+      H ≤ 2^(t+1)*count B + work (Remainder (Shared xs ys) B) ys :=
+  h.data.recover small cut cost short
 
 /-- An estimate with the additional disks and omitted moves is enough
 for every gathering cost. -/

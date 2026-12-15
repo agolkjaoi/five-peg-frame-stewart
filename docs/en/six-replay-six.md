@@ -1,6 +1,6 @@
 # Six-peg replay at level 6
 
-**Update.** The [later proof candidate](six-replay-five.md) combines the positive-index prices and the five-peg capacity check for all sizes. The cutoffs below describe this stage of the argument.
+**Update.** The [later manuscript](six-replay-five.md) adds the remaining level. The [Lean proof](replay-switch.md) now establishes both results at all sizes. The interval below records the earlier reduction.
 
 [日本語](../six-replay-six.md) · [Level 7](six-replay-seven.md) · [Scalar certificate](../../checks/verify-six-replay-six.py) · [Lean implication](../../lean/HanoiReplaySix.lean)
 
@@ -8,7 +8,7 @@
 $$
  \boxed{71\le n\le126}.
 $$
-The remaining line $8n\le\Gamma_6(n)+365$ on this interval suffices for all tower distances. It is open. A bound on the first essential failure does not give the same bound on the first tower failure.
+The remaining line $8n\le\Gamma_6(n)+365$ on this interval suffices for all tower distances. The subsequent level 5 argument proves this line. A bound on the first essential failure does not give the same bound on the first tower failure.
 
 ## 1. Erased letters and the final part of the path
 

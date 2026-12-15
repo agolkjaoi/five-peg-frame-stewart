@@ -2,7 +2,7 @@
 
 [English](en/six-replay-six.md) ／ [段階7](six-replay-seven.md) ／ [整数検算](../checks/verify-six-replay-six.py) ／ [Lean での含意](../lean/HanoiReplaySix.lean)
 
-**追記。** [段階5の続稿](six-replay-five.md)まで合わせると全枚数の証明候補になる。本稿では段階6の証明だけを扱う。
+**追記。** [段階5の続稿](six-replay-five.md)で残る段階を扱った。[Lean の証明](replay-switch.md)は塔移送と全円盤移動を全枚数で証明した。以下の範囲は本稿の時点での帰着である。
 
 **本稿の結論。** $l\ge6$ で $Q_6(l)$ が成り立つ。[第0段](six-price-zero.md)と合わせて残るのは $Q_6(5)$ である。全円盤移動の最小反例があれば
 

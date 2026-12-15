@@ -2,7 +2,7 @@
 
 [日本語](../replay-packets.md) · [Uniform four-peg estimate](replay-corner.md) · [Lean](../../lean/HanoiReplayPackets.lean) · [Statement audit](../../checks/CheckReplayPackets.lean) · [Checker](../../checks/verify-replay-packets.py)
 
-**Scope.** These are necessary conditions for a failure of the uncapped six-peg price $Q_6(l)$ at any $l\ge4$. The derivation uses the [four-peg prefix manuscript](replay-corner.md) and the existing asymmetric reductions. Lean proves the gathering construction and the conditional accounting. The extraction of the subpaths remains a paper argument. None of the conditions asserts that a failing pair exists.
+**Scope.** These are necessary conditions for a failure of the uncapped six-peg price $Q_6(l)$ at any $l\ge4$. The derivation uses the [four-peg prefix manuscript](replay-corner.md) and the existing asymmetric reductions. Lean proves the gathering construction and the conditional accounting. A [subsequent formalization](replay-switch.md) extracts the cuts and transfers preparations. None of the conditions asserts that a failing pair exists.
 
 [A later argument](replay-frontier.md) bounds the number still live at the first cut by $7l-6$ and counts intervals covering all four common pegs.
 

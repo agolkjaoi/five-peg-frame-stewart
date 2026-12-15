@@ -1,6 +1,6 @@
 # Start the descent one interval earlier
 
-**Update.** The [later proof candidate](six-replay-five.md) combines the positive-index prices and the five-peg capacity check for all sizes. The cutoffs below describe this stage of the argument.
+**Historical note.** The bounds and open steps below describe this stage of the [manuscript](six-replay-five.md). The [Lean proof](replay-switch.md) now covers all sizes.
 
 [日本語](../six-replay-credit.md) · [Previous proof](six-replay-covers.md) · [Lean](../../lean/HanoiReplayCoverCredit.lean) · [Numerical certificate](../../checks/verify-six-replay-credit.py)
 
