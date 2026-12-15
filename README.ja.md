@@ -2,7 +2,7 @@
 
 [English](README.md) · **日本語**
 
-**任意の杭数の証明案** ・ [区間帰納法と検討結果](docs/all-peg-witness-review.md) ・ [Lean での部分検証](checks/CheckAllPegWitness.lean) ・ [原稿と検算一式](output/review/frame_stewart_all_proofs.zip)。一般の Lean 定理には、重みを倍にする命題 `Upgrade` が仮定として残っている。
+**任意の杭数** ・ [重みを倍にする Lean 証明](lean/HanoiIntervalUpgrade.lean) ・ [区間帰納法と検討結果](docs/all-peg-witness-review.md) ・ [Lean での検査](checks/CheckAllPegWitness.lean) ・ [原稿と検算一式](output/review/frame_stewart_all_proofs.zip)。
 
 **6本杭の Lean 証明** ・ [全枚数の定理](lean/HanoiSixExact.lean) ・ [証明と検証手順](docs/replay-switch.md) ・ [先行する原稿](docs/six-replay-five.md) ・ [原稿の検証用資料](output/review/START-HERE.md)
 

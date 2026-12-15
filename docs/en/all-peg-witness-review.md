@@ -2,7 +2,7 @@
 
 [日本語](../all-peg-witness-review.md) · [Original archive](../../output/review/frame_stewart_all_proofs.zip) · [Partial Lean audit](../../checks/CheckAllPegWitness.lean) · [Earlier seven-peg review](seven-proof-review.md)
 
-16 December 2026. The Japanese draft claims the Frame–Stewart tower formula for all $p\ge3$ and all disk counts, together with $\Gamma_p(n)=n$ for $n<p-1$ and $4\Gamma_p(n)=F_p(n)+2p-1$ otherwise. The English draft concludes with the tower formula. I did not find a gap in the argument on review. **The general interval induction still needs formal verification.** The alternative argument below shares its geometric cut with the draft.
+16 December 2026. The Japanese draft claims the Frame–Stewart tower formula for all $p\ge3$ and all disk counts, together with $\Gamma_p(n)=n$ for $n<p-1$ and $4\Gamma_p(n)=F_p(n)+2p-1$ otherwise. The English draft concludes with the tower formula. **[Weight doubling is proved in Lean](../../lean/HanoiIntervalUpgrade.lean).** The formal proof replaces the timed records below by simultaneous bounds over all admissible cuts.
 
 ## What was checked
 
@@ -10,7 +10,7 @@ The local proofs now live in [HanoiAllPegWitness](../../lean/HanoiAllPegWitness.
 
 The file CheckAllPegWitness.lean identifies the constants with this project's supporting lines and constructs active paths supplying the required gains independently of optimality. It proves witness thinning, gluing with all witness moves retained, preservation of starting restrictions and activity, the discard bound, and the numerical balance at a cut and a leaf. The Prepared namespace verifies the local replay updates below.
 
-The Lean results tower and gamma take **Upgrade** as an explicit hypothesis. This is the implication from the supporting lines at one weight on all boards to those at twice that weight. The geometry of the timed records, finding and implementing the split, and preserving the ordered interval assumptions have yet to be assembled into a proof of Upgrade. The declarations use only standard Lean axioms. A premise to a theorem does not appear in its axiom list.
+The Lean results tower and gamma take **Upgrade** as an explicit hypothesis. This is the implication from the supporting lines at one weight on all boards to those at twice that weight. The theorem upgrade supplies that argument using the [single interval step](../../lean/HanoiIntervalBag.lean) and [chain reduction](../../lean/HanoiIntervalChain.lean).
 
 ## A variant without the auxiliary boards
 

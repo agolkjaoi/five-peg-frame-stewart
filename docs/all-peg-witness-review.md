@@ -2,7 +2,7 @@
 
 [English](en/all-peg-witness-review.md) ・ [受領した原稿と検算一式](../output/review/frame_stewart_all_proofs.zip) ・ [Lean で検証した部分](../checks/CheckAllPegWitness.lean) ・ [以前の7本杭の検討](seven-proof-review.md)
 
-2026年12月16日。日本語稿の式番号を使う。以下は自然言語による検討と別証明案である。**一般の区間帰納全体はまだ Lean で検証していない。** 公開リポジトリの既存の結果と区別する。
+2026年12月16日。日本語稿の式番号を使う。**重みを倍にする命題は [upgrade](../lean/HanoiIntervalUpgrade.lean) で証明した。** 以下は受領時の検討と別証明案。Lean では時刻付きの記録を、許される全切断での利得上界に置き換えた。
 
 ## 1. 検討結果
 
@@ -29,7 +29,7 @@ $$
 | 以下の変形で必要な再生上界の更新 | Prepared 名前空間の各補題 |
 | 全杭数での塔間距離と $\Gamma_p$ への接続 | tower、gamma。いずれも重みを倍にする命題 Upgrade が明示的な仮定 |
 
-残る形式化は、時刻を持つ左右の記録、移行失敗時の切断、隣への取り込み、区間列の条件の保存を一つの帰納法につなぎ、Upgrade 自体を証明する部分である。局所補題を検証しただけで仮定が消えるわけではない。
+[1区間の分岐](../lean/HanoiIntervalBag.lean) と [区間列への吸収](../lean/HanoiIntervalChain.lean) をつなぎ、円盤数と区間の幅について帰納した。表の最後の行で必要な引数を upgrade が供給する。
 
 ## 2. 補助手順を持たずに同じ切断を行う方法
 

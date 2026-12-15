@@ -1,4 +1,4 @@
-import HanoiIntervalWindow
+import HanoiIntervalUpgrade
 
 open Hanoi.Replay.AllPegWitness Hanoi.Replay.AllPegWitness.Prepared
 
@@ -20,3 +20,8 @@ open Hanoi.Replay.AllPegWitness Hanoi.Replay.AllPegWitness.Prepared
 #print axioms pair_constant
 #print axioms Walk.of_reads
 #print axioms Window.delete
+#print axioms Bag.project
+#print axioms Divide.reduce
+#print axioms Chain.step
+#print axioms chain_bound
+#print axioms upgrade
