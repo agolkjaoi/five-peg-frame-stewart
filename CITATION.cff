@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Please cite the archived Lean proofs using the DOI for version 1.0.0."
+type: software
+title: "Frame–Stewart Optimality and Essential Paths for All Peg Counts in Lean 4"
+authors:
+  - name: "agolkjaoi"
+version: "1.0.0"
+date-released: "2026-12-16"
+doi: "10.5281/zenodo.25256920"
+url: "https://zenodo.org/records/25256920"
+repository-code: "https://github.com/agolkjaoi/five-peg-frame-stewart"
+commit: "f7a274631644bd69f673f87920fef191da7fb75a"

@@ -2,7 +2,7 @@
 
 [English home](../../README.md) · [日本語の計算研究ノート](../README.md)
 
-[**Lean proof for every peg and disk count**](all-peg-lean.md) · [Theorems](../../lean/HanoiAllExact.lean) · [Manuscript review](all-peg-witness-review.md) · [Verification archive](../../output/review/frame_stewart_all_lean.zip)
+[**Lean proof for every peg and disk count**](all-peg-lean.md) · [Theorems](../../lean/HanoiAllExact.lean) · [Manuscript review](all-peg-witness-review.md) · [Verification archive](../../output/review/frame_stewart_all_lean.zip) · [Zenodo v1.0.0](https://doi.org/10.5281/zenodo.25256920)
 
 The notes below document earlier approaches. The general theorem is independent of the finite searches described here.
 

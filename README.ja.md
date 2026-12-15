@@ -2,6 +2,8 @@
 
 [English](README.md) · **日本語**
 
+**検証済みの版を引用する** ・ [Zenodo v1.0.0 · DOI 10.5281/zenodo.25256920](https://doi.org/10.5281/zenodo.25256920) ・ [全バージョン共通の DOI](https://doi.org/10.5281/zenodo.25256919) ・ [引用情報](CITATION.cff)
+
 [**最終定理**](lean/HanoiAllExact.lean) ・ [証明の読み方](docs/all-peg-lean.md) ・ [検証用ソース ZIP](output/review/frame_stewart_all_lean.zip) ・ [定理の型と公理](checks/CheckAllExact.lean) ・ [カーネルでの再検査](checks/ReplayAllKernel.lean)
 
 **任意の $p\ge3$ 本、$n\ge0$ 枚**で、指定した異なる2杭の間で塔全体を移す最少手数 $H_p(n)$ が Frame–Stewart の漸化式で与えられることを Lean で証明した。始形と終形を自由に選んで全円盤を少なくとも1回動かす最少手数 $\Gamma_p(n)$ も求まる。

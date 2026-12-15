@@ -4,7 +4,7 @@
 
 2026年11月18日作成、12月16日追記　計算研究ノート
 
-[**任意の杭数、全枚数の Lean 証明**](all-peg-lean.md) ・ [最終定理](../lean/HanoiAllExact.lean) ・ [原稿の検討](all-peg-witness-review.md) ・ [検証用ソース ZIP](../output/review/frame_stewart_all_lean.zip)
+[**任意の杭数、全枚数の Lean 証明**](all-peg-lean.md) ・ [最終定理](../lean/HanoiAllExact.lean) ・ [原稿の検討](all-peg-witness-review.md) ・ [検証用ソース ZIP](../output/review/frame_stewart_all_lean.zip) ・ [Zenodo v1.0.0](https://doi.org/10.5281/zenodo.25256920)
 
 以下は一般定理に至るまでの研究記録である。以前の証明で使った有限探索は一般定理の検証には不要。
 

@@ -2,6 +2,12 @@
 
 [Lean 4.19.0 source ZIP](frame_stewart_all_lean.zip) · [English proof guide](../../docs/en/all-peg-lean.md) · [日本語の解説](../../docs/all-peg-lean.md) · [Theorems](../../lean/HanoiAllExact.lean)
 
+**Citation · 引用情報** ([CITATION.cff](../../CITATION.cff))
+
+agolkjaoi. (2026). *Frame–Stewart Optimality and Essential Paths for All Peg Counts in Lean 4* (Version 1.0.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25256920](https://doi.org/10.5281/zenodo.25256920)
+
+[Source snapshot · 公開時のソース](https://github.com/agolkjaoi/five-peg-frame-stewart/tree/f7a274631644bd69f673f87920fef191da7fb75a) · [All versions · 全バージョン共通の DOI](https://doi.org/10.5281/zenodo.25256919)
+
 The verification ZIP contains 53 Lean modules, three checks, build files and bilingual guides. Extract it and run the following commands at its root. The [original manuscript ZIP](frame_stewart_all_proofs.zip) is a separate record of the drafts and numerical tests.
 
 検証用 ZIP を展開し、ルートで次の3コマンドを実行する。原稿と数値検算の ZIP は別に保存した。以下の6本杭の旧稿で用いた有限探索は一般定理の検証には不要。

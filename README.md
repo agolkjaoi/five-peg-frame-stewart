@@ -2,6 +2,8 @@
 
 **English** · [日本語](README.ja.md)
 
+**Cite the verified archive** · [Zenodo v1.0.0 · DOI 10.5281/zenodo.25256920](https://doi.org/10.5281/zenodo.25256920) · [All versions](https://doi.org/10.5281/zenodo.25256919) · [Citation metadata](CITATION.cff)
+
 [**Theorems**](lean/HanoiAllExact.lean) · [Proof guide](docs/en/all-peg-lean.md) · [Source-only verification ZIP](output/review/frame_stewart_all_lean.zip) · [Statement check](checks/CheckAllExact.lean) · [Kernel replay](checks/ReplayAllKernel.lean)
 
 For **every $p\ge3$ and $n\ge0$**, the minimum number of moves between towers on any two distinct pegs equals the Frame–Stewart recurrence. The minimum $\Gamma_p(n)$ for moving every disk at least once, with both endpoints free, is also determined.
