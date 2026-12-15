@@ -2,10 +2,9 @@ import HanoiReplayGates
 import HanoiReplayGeneral
 import HanoiTowerClip
 
-/-! Partial audit of the all-peg finite-witness draft (2026-12-16).
-The exponent is the first argument of cap. The combinatorial interval
-induction is NOT assumed by the local results. The final corollaries
-take an explicit hypothesis for the remaining upgrade. -/
+/-! Supporting lines, local replay lemmas, and consequences of weight doubling.
+The exponent is the first argument of cap. HanoiIntervalUpgrade proves
+the doubling step. HanoiAllExact applies it to both minima. -/
 namespace Hanoi.Replay.AllPegWitness
 open Essential Propagation General Gates
 
@@ -203,8 +202,7 @@ theorem leaf (t a : Nat) (L R l r c B D : Int)
     rw [cap]
   omega
 
-/-- Remaining hypothesis: promote all supports at a fixed exponent to the next exponent.
-The draft's interval induction is intended to prove this implication. -/
+/-- The induction step on the exponent, proved in HanoiIntervalUpgrade. -/
 def Upgrade : Prop :=
   ∀ t, (∀ a, Support a (2^t) (cap t a)) → ∀ a, Support a (2^(t+1)) (cap (t+1) a)
 
