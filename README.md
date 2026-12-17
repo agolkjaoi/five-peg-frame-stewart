@@ -2,9 +2,7 @@
 
 **English** · [日本語](README.ja.md)
 
-**Cite the verified archive** · [Zenodo v1.0.0 · DOI 10.5281/zenodo.25256920](https://doi.org/10.5281/zenodo.25256920) · [All versions](https://doi.org/10.5281/zenodo.25256919) · [Citation metadata](CITATION.cff)
-
-[**Theorems**](lean/HanoiAllExact.lean) · [Proof guide](docs/en/all-peg-lean.md) · [Source-only verification ZIP](output/review/frame_stewart_all_lean.zip) · [Statement check](checks/CheckAllExact.lean) · [Kernel replay](checks/ReplayAllKernel.lean)
+[**Main proof guide**](docs/en/potential-lean.md) · [Theorems](lean/HanoiPotentialExact.lean) · [Source-only verification ZIP](output/review/frame_stewart_potential_lean.zip) · [Statement check](checks/CheckPotential.lean) · [Kernel replay](checks/ReplayPotentialKernel.lean)
 
 For **every $p\ge3$ and $n\ge0$**, the minimum number of moves between towers on any two distinct pegs equals the Frame–Stewart recurrence. The minimum $\Gamma_p(n)$ for moving every disk at least once, with both endpoints free, is also determined.
 
@@ -17,19 +15,39 @@ n & n<p-1,\\
 \end{cases}
 $$
 
-[`Hanoi.frame_stewart_exact` and `Hanoi.grosu_exact`](lean/HanoiAllExact.lean) give attaining legal paths and universal lower bounds. The same file proves the recurrence and its uniqueness independently of the puzzle distance.
+## Main proof using the first and last moves of the smallest disk
 
-## Verify the all-peg results
+Let $W$ record the unordered pair of pegs used at each move. For a fixed weight $v=2^t$, minimize the word length plus a correction over partitions of $W$ to obtain $\Phi(W)$. When the smallest disk moves at least once, deleting all of its moves gives a word $W'$. The [key lemma `phi_drop`](lean/HanoiPotential.lean) proves
 
-With [Lean 4.19.0](lean-toolchain), run from the repository root or the extracted verification ZIP.
+$$
+\Phi(W')+2v\le\Phi(W).
+$$
+
+Choose an optimal partition before deletion. The first and last intervals in which the smallest disk moves contribute $v$ each, even when both payments come from the same interval. After deletion the induced partition gives an upper bound on the new minimum. The [proof guide](docs/en/potential-lean.md) explains how this doubles the weight in the essential-path lower bound.
+
+In [`Hanoi.Replay.AllPegWitness.Potential`](lean/HanoiPotentialExact.lean), `frame_stewart_exact` and `grosu_exact` give attaining legal paths and universal lower bounds. Both proofs share the [definition of $F_p$ and the uniqueness proof for the recurrence](lean/HanoiAllExact.lean).
+
+## Verify the main proof
+
+With [Lean 4.19.0](lean-toolchain), run these commands from the repository root or the extracted [main proof ZIP](output/review/frame_stewart_potential_lean.zip).
 
 ~~~sh
-lake build HanoiAllExact
-lake env lean checks/CheckAllExact.lean
-lake env lean --run checks/ReplayAllKernel.lean
+lake build HanoiPotentialExact HanoiPotentialFormula
+lake env lean checks/CheckPotential.lean
+lake env lean --run checks/ReplayPotentialKernel.lean
 ~~~
 
-Both final theorems use only `propext`, `Classical.choice` and `Quot.sound`. The kernel replay checks 879 declarations beyond `Init` and `Std`. The [interval induction](lean/HanoiIntervalUpgrade.lean) doubles the weight in a family of lower bounds for essential paths. It requires no finite search or external mathematical assumption. Independent review of the statement and proof is welcome.
+Both final theorems use only `propext`, `Classical.choice` and `Quot.sound`. [Kernel replay](checks/ReplayPotentialKernel.lean) verifies 925 declarations over `Init` and `Std`, including the recurrence, its uniqueness, the potential formula and the final theorems. It rejects dependencies on the earlier doubling theorem, boundary payments or final results. No finite search is required.
+
+From the repository, run `python checks/pack-all-lean.py --potential --check` to compare every archived file with its source. Omit `--check` to rebuild the ZIP.
+
+## Earlier interval induction and citation
+
+The DOI below identifies the archived interval proof. The potential proof has its own [verification ZIP](output/review/frame_stewart_potential_lean.zip).
+
+**Cite the verified archive** · [Zenodo v1.0.0 · DOI 10.5281/zenodo.25256920](https://doi.org/10.5281/zenodo.25256920) · [All versions](https://doi.org/10.5281/zenodo.25256919) · [Citation metadata](CITATION.cff)
+
+[**Theorems**](lean/HanoiAllExact.lean) · [Proof guide](docs/en/all-peg-lean.md) · [Source-only verification ZIP](output/review/frame_stewart_all_lean.zip) · [Statement check](checks/CheckAllExact.lean) · [Kernel replay](checks/ReplayAllKernel.lean)
 
 [Original manuscript and tests](output/review/frame_stewart_all_proofs.zip) · [Manuscript review and changes in the Lean argument](docs/en/all-peg-witness-review.md) · [Intermediate checks](checks/CheckAllPegWitness.lean) · [Rebuild the verification archive](checks/pack-all-lean.py)
 

@@ -2,9 +2,7 @@
 
 [English](README.md) · **日本語**
 
-**検証済みの版を引用する** ・ [Zenodo v1.0.0 · DOI 10.5281/zenodo.25256920](https://doi.org/10.5281/zenodo.25256920) ・ [全バージョン共通の DOI](https://doi.org/10.5281/zenodo.25256919) ・ [引用情報](CITATION.cff)
-
-[**最終定理**](lean/HanoiAllExact.lean) ・ [証明の読み方](docs/all-peg-lean.md) ・ [検証用ソース ZIP](output/review/frame_stewart_all_lean.zip) ・ [定理の型と公理](checks/CheckAllExact.lean) ・ [カーネルでの再検査](checks/ReplayAllKernel.lean)
+[**主証明の読み方**](docs/potential-lean.md) ・ [最終定理](lean/HanoiPotentialExact.lean) ・ [検証用ソース ZIP](output/review/frame_stewart_potential_lean.zip) ・ [定理の型と公理](checks/CheckPotential.lean) ・ [カーネルでの再検査](checks/ReplayPotentialKernel.lean)
 
 **任意の $p\ge3$ 本、$n\ge0$ 枚**で、指定した異なる2杭の間で塔全体を移す最少手数 $H_p(n)$ が Frame–Stewart の漸化式で与えられることを Lean で証明した。始形と終形を自由に選んで全円盤を少なくとも1回動かす最少手数 $\Gamma_p(n)$ も求まる。
 
@@ -17,19 +15,39 @@ n & n<p-1,\\
 \end{cases}
 $$
 
-[`Hanoi.frame_stewart_exact` と `Hanoi.grosu_exact`](lean/HanoiAllExact.lean) は、等号を達成する合法手順の存在と全ての合法手順に対する下界を与える。実際の塔間距離とは独立に、分割費用の漸化式と一意性も同じファイルで証明した。
+## 主証明の鍵は最小円盤の最初と最後の移動
 
-## 一般定理の検証
+各手が使う杭の対を順に並べた列を $W$ とする。重み $v=2^t$ を固定し、列の分割ごとに手数と補正量を足して、最小の値を $\Phi(W)$ とする。最小円盤が一度以上動いたとき、その円盤の手をすべて消した列 $W'$ について、[中心の補題 `phi_drop`](lean/HanoiPotential.lean) は次を示す。
 
-[Lean 4.19.0](lean-toolchain) を使い、リポジトリまたは検証用 ZIP を展開したディレクトリのルートで実行する。
+$$
+\Phi(W')+2v\le\Phi(W).
+$$
+
+消去前の最適分割を一つ選び、最小円盤が最初に動く区間と最後に動く区間から $v$ ずつ回収する。両方が同じ区間でもよい。消去後には、その分割で得た値が新しい最小値の上界になる。[解説](docs/potential-lean.md)では、この不等式から全円盤移動の下界の重みを倍にするまでを追える。
+
+[`Hanoi.Replay.AllPegWitness.Potential`](lean/HanoiPotentialExact.lean) の `frame_stewart_exact` と `grosu_exact` は、等号を達成する合法手順と全ての合法手順に対する下界を与える。[$F_p$ の定義と漸化式の一意性](lean/HanoiAllExact.lean)は両証明で共通である。
+
+## 主証明を検証する
+
+[Lean 4.19.0](lean-toolchain) を使い、リポジトリまたは[主証明の ZIP](output/review/frame_stewart_potential_lean.zip) を展開したディレクトリのルートで実行する。
 
 ~~~sh
-lake build HanoiAllExact
-lake env lean checks/CheckAllExact.lean
-lake env lean --run checks/ReplayAllKernel.lean
+lake build HanoiPotentialExact HanoiPotentialFormula
+lake env lean checks/CheckPotential.lean
+lake env lean --run checks/ReplayPotentialKernel.lean
 ~~~
 
-両最終定理の公理は `propext`、`Classical.choice`、`Quot.sound` のみ。カーネルによる再検査では `Init` と `Std` に加わる879宣言を確認する。[区間帰納法](lean/HanoiIntervalUpgrade.lean) によって全円盤移動の下界の傾きを倍にする。有限探索も外部の数学的仮定も不要。定式化と証明に対する第三者の確認を歓迎する。
+両最終定理の公理は `propext`、`Classical.choice`、`Quot.sound` のみ。[カーネル再検査](checks/ReplayPotentialKernel.lean)は漸化式と一意性、ポテンシャルの式、最終定理を含む925宣言を `Init` と `Std` の上で検証する。旧版の倍増定理・境界の支払い・最終定理への依存があれば検査は失敗する。有限探索は使わない。
+
+リポジトリで `python checks/pack-all-lean.py --potential --check` を実行すると、ZIP の全ファイルをソースと照合できる。`--check` を外すと ZIP を再作成する。
+
+## 旧版の区間帰納法と引用情報
+
+下の DOI は区間帰納法による公開版を指す。ポテンシャル版は別の [検証用 ZIP](output/review/frame_stewart_potential_lean.zip) に収録した。
+
+**検証済みの版を引用する** ・ [Zenodo v1.0.0 · DOI 10.5281/zenodo.25256920](https://doi.org/10.5281/zenodo.25256920) ・ [全バージョン共通の DOI](https://doi.org/10.5281/zenodo.25256919) ・ [引用情報](CITATION.cff)
+
+[**最終定理**](lean/HanoiAllExact.lean) ・ [証明の読み方](docs/all-peg-lean.md) ・ [検証用ソース ZIP](output/review/frame_stewart_all_lean.zip) ・ [定理の型と公理](checks/CheckAllExact.lean) ・ [カーネルでの再検査](checks/ReplayAllKernel.lean)
 
 [原稿と検算一式](output/review/frame_stewart_all_proofs.zip) ・ [原稿の検討と Lean での変更点](docs/all-peg-witness-review.md) ・ [中間補題の検査](checks/CheckAllPegWitness.lean) ・ [検証用 ZIP の作成](checks/pack-all-lean.py)
 
